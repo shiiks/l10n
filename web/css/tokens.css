@@ -1,0 +1,124 @@
+/* l10n design tokens. Two voices: indigo (side A, "me") and saffron (side B, "them"); the gradient is where they meet. */
+
+:root {
+  color-scheme: light;
+
+  /* ---- brand ---- */
+  --a: #4f46e5;            --a-fill: #5046e5;      --a-fill-strong: #4338ca;
+  --a-soft: #ecedff;       --a-ink: #3730a3;
+  --b: #d9480f;            --b-fill: #dd4f12;      --b-fill-strong: #c2410c;
+  --b-soft: #ffefe5;       --b-ink: #9a3412;
+  --grad: linear-gradient(135deg, #4f46e5 0%, #9333ea 55%, #f97316 100%);
+  --grad-soft: linear-gradient(135deg, #ecedff 0%, #f6ecff 55%, #fff0e6 100%);
+  --glow: 0 12px 32px rgba(92, 70, 229, .34);
+
+  /* ---- neutrals ---- */
+  --bg: #f4f5fa;
+  --surface: #ffffff;
+  --surface-2: #eef0f7;
+  --surface-3: #e3e6f0;
+  --line: rgba(20, 24, 56, .09);
+  --line-strong: rgba(20, 24, 56, .18);
+  --text: #14162e;
+  --text-2: #4a4f6e;
+  --text-3: #6e7392;
+  --on-fill: #ffffff;
+  --scrim: rgba(12, 14, 30, .5);
+
+  /* ---- semantic ---- */
+  --ok: #0b8a5d;     --ok-soft: #e2f7ee;
+  --warn: #a96708;   --warn-soft: #fdf2d5;
+  --bad: #d3224b;    --bad-soft: #fde7ec;
+  --info: #1b6fd0;   --info-soft: #e4effd;
+
+  /* ---- elevation ---- */
+  --shadow-1: 0 1px 2px rgba(20, 24, 56, .06), 0 1px 1px rgba(20, 24, 56, .04);
+  --shadow-2: 0 6px 16px rgba(20, 24, 56, .08), 0 1px 3px rgba(20, 24, 56, .06);
+  --shadow-3: 0 24px 56px rgba(20, 24, 56, .18), 0 6px 16px rgba(20, 24, 56, .08);
+
+  /* ---- type ---- */
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --fs-1: .75rem;     /* 12 */
+  --fs-2: .8125rem;   /* 13 */
+  --fs-3: .875rem;    /* 14 */
+  --fs-4: 1rem;       /* 16 */
+  --fs-5: 1.125rem;   /* 18 */
+  --fs-6: 1.375rem;   /* 22 */
+  --fs-7: 1.75rem;    /* 28 */
+  --fs-8: 2.25rem;    /* 36 */
+  --fs-say: clamp(1.125rem, .98rem + .7vw, 1.5rem);      /* a translated line in a conversation */
+  --fs-caption: clamp(1.5rem, 1rem + 2.2vw, 2.6rem);     /* live captions */
+  --lh: 1.5;
+  --lh-text: 1.55;    /* running text; raised per script in base.css */
+
+  /* ---- space (4 px grid) ---- */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.25rem; --s-6: 1.5rem;
+  --s-8: 2rem; --s-10: 2.5rem; --s-12: 3rem; --s-16: 4rem;
+
+  /* ---- shape ---- */
+  --r-sm: .5rem; --r-md: .75rem; --r-lg: 1rem; --r-xl: 1.375rem; --r-2xl: 1.75rem; --r-full: 999px;
+
+  /* ---- motion ---- */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 380ms;
+
+  /* ---- layout ---- */
+  --rail-w: 5.5rem;
+  --topbar-h: 3.75rem;
+  --tabbar-h: 0rem;          /* set on small screens */
+  --content-w: 62rem;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --a: #a9abff;            --a-fill: #5b54f0;      --a-fill-strong: #7069ff;
+  --a-soft: rgba(122, 118, 255, .17);              --a-ink: #d6d7ff;
+  --b: #ffa46b;            --b-fill: #dd5514;      --b-fill-strong: #f06a24;
+  --b-soft: rgba(255, 142, 82, .16);               --b-ink: #ffdcc6;
+  --grad-soft: linear-gradient(135deg, rgba(99, 91, 255, .24) 0%, rgba(168, 85, 247, .19) 55%, rgba(249, 115, 22, .19) 100%);
+  --glow: 0 12px 36px rgba(110, 96, 255, .42);
+
+  --bg: #090a11;
+  --surface: #11131d;
+  --surface-2: #181b29;
+  --surface-3: #222639;
+  --line: rgba(255, 255, 255, .08);
+  --line-strong: rgba(255, 255, 255, .17);
+  --text: #edeff9;
+  --text-2: #a7acc8;
+  --text-3: #858aa9;
+  --scrim: rgba(3, 4, 10, .66);
+
+  --ok: #3ddc97;     --ok-soft: rgba(61, 220, 151, .14);
+  --warn: #fbbf4a;   --warn-soft: rgba(251, 191, 74, .14);
+  --bad: #ff7a92;    --bad-soft: rgba(255, 122, 146, .15);
+  --info: #6cb0ff;   --info-soft: rgba(108, 176, 255, .15);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 8px 20px rgba(0, 0, 0, .42), 0 1px 3px rgba(0, 0, 0, .3);
+  --shadow-3: 0 28px 64px rgba(0, 0, 0, .6), 0 8px 20px rgba(0, 0, 0, .4);
+}
+
+/* High-contrast preference: stronger lines and text, no translucent surfaces. */
+:root[data-contrast="high"] {
+  --line: rgba(20, 24, 56, .32);
+  --line-strong: rgba(20, 24, 56, .6);
+  --text-2: #2a2e4a;
+  --text-3: #3c4060;
+}
+:root[data-theme="dark"][data-contrast="high"] {
+  --line: rgba(255, 255, 255, .34);
+  --line-strong: rgba(255, 255, 255, .62);
+  --text-2: #dfe2f3;
+  --text-3: #c5c9e0;
+  --surface: #0c0d15;
+}
+
+@media (max-width: 860px) {
+  :root { --tabbar-h: 4rem; --topbar-h: 3.5rem; }
+}

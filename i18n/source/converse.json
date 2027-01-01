@@ -1,0 +1,158 @@
+{
+  "empty.title": {
+    "message": "Talk with anyone",
+    "description": "Headline of the empty conversation screen."
+  },
+  "empty.body": {
+    "message": "Choose your two languages, tap the microphone and simply talk. l10n hears both of you and speaks each of you in the other's language.",
+    "description": "Explanation on the empty conversation screen."
+  },
+  "empty.demo": {
+    "message": "Watch a demo",
+    "description": "Button that plays a scripted sample conversation."
+  },
+  "demoBadge": {
+    "message": "Demo",
+    "description": "Small badge shown while a scripted sample conversation is playing."
+  },
+  "mode.standard": {
+    "message": "Standard",
+    "description": "Interpretation mode: speech-to-text, then translation, then text-to-speech. One word."
+  },
+  "mode.live": {
+    "message": "Live",
+    "description": "Interpretation mode: one real-time speech-to-speech model. One word."
+  },
+  "mode.standardHint": {
+    "message": "Works without any key. About a sentence behind.",
+    "description": "One-line explanation of Standard mode."
+  },
+  "mode.liveHint": {
+    "message": "Real-time voice that keeps your tone, about a second behind. Needs a Gemini key.",
+    "description": "One-line explanation of Live mode."
+  },
+  "mode.liveNeedsKey": {
+    "message": "Live mode needs a Gemini API key.",
+    "description": "Toast when the user switches to Live mode without a key."
+  },
+  "turn.auto": {
+    "message": "Hands-free",
+    "description": "Turn-taking option: the app detects who is speaking. Short."
+  },
+  "turn.manual": {
+    "message": "Take turns",
+    "description": "Turn-taking option: each person taps their own microphone button before speaking. Short."
+  },
+  "turn.autoHint": {
+    "message": "Just talk — l10n works out who is speaking.",
+    "description": "Explanation of hands-free turn-taking."
+  },
+  "turn.manualHint": {
+    "message": "Each of you taps your own button before speaking.",
+    "description": "Explanation of manual turn-taking."
+  },
+  "turn.autoUnavailable": {
+    "message": "Hands-free needs Live mode or an on-device speech model, because the standard recognizer listens for one language at a time.",
+    "description": "Why hands-free is disabled with the current engine."
+  },
+  "mic.start": {
+    "message": "Start the conversation",
+    "description": "aria-label of the main microphone button when idle."
+  },
+  "mic.stop": {
+    "message": "Stop the conversation",
+    "description": "aria-label of the main microphone button while a conversation is running."
+  },
+  "mic.speak": {
+    "message": "Speak {language}",
+    "description": "aria-label of one side's microphone button in take-turns mode. {language} is a language name."
+  },
+  "options.title": {
+    "message": "Conversation options",
+    "description": "Title of the options panel; also the aria-label of the button that opens it."
+  },
+  "options.speak": {
+    "message": "Speak translations aloud",
+    "description": "Toggle: read each translation aloud."
+  },
+  "options.table": {
+    "message": "Table mode",
+    "description": "Toggle/button: split the screen for two people sitting opposite each other."
+  },
+  "options.tableHint": {
+    "message": "Splits the screen so the person opposite reads their half the right way up.",
+    "description": "Explanation of table mode."
+  },
+  "options.clear": {
+    "message": "Clear conversation",
+    "description": "Button: remove all lines from the screen."
+  },
+  "options.export": {
+    "message": "Export transcript",
+    "description": "Button: save the conversation as a file."
+  },
+  "cleared": {
+    "message": "Conversation cleared",
+    "description": "Toast after clearing."
+  },
+  "earbuds.title": {
+    "message": "Who hears what",
+    "description": "Heading of the audio-routing options for a conversation."
+  },
+  "earbuds.default": {
+    "message": "One output",
+    "description": "Audio routing option: everything plays through the current speaker or headphones."
+  },
+  "earbuds.defaultHint": {
+    "message": "Everything plays through the speaker or headphones in use.",
+    "description": "Explanation of the default routing."
+  },
+  "earbuds.split": {
+    "message": "Share one pair of earbuds",
+    "description": "Audio routing option: each person wears one earbud of the same pair."
+  },
+  "earbuds.splitHint": {
+    "message": "You wear the left earbud, they wear the right. Each of you hears only your own language.",
+    "description": "Explanation of the shared-earbuds routing."
+  },
+  "earbuds.devices": {
+    "message": "My earbuds + speaker",
+    "description": "Audio routing option: the owner listens on earbuds, the other person hears the phone or laptop speaker."
+  },
+  "earbuds.devicesHint": {
+    "message": "You listen privately in your earbuds; they hear the device's speaker.",
+    "description": "Explanation of the two-device routing."
+  },
+  "earbuds.unavailable": {
+    "message": "Not available in this browser.",
+    "description": "Shown on a routing option the browser cannot do."
+  },
+  "earbuds.test": {
+    "message": "Test each ear",
+    "description": "Button: play a short tone left, then right, so both people can check their earbud."
+  },
+  "earbuds.mine": {
+    "message": "My earbuds",
+    "description": "Label of the output-device picker for the owner's side."
+  },
+  "earbuds.theirs": {
+    "message": "Their speaker",
+    "description": "Label of the output-device picker for the other person's side."
+  },
+  "intro.button": {
+    "message": "Introduce l10n",
+    "description": "aria-label/tooltip of the button that shows a greeting card, in the other person's language, explaining the app."
+  },
+  "table.exit": {
+    "message": "Leave table mode",
+    "description": "aria-label of the button that closes table mode."
+  },
+  "mode.label": {
+    "message": "Interpretation mode",
+    "description": "Accessible name of the Standard/Live switch."
+  },
+  "turn.label": {
+    "message": "Turn-taking",
+    "description": "Accessible name of the Hands-free/Take turns switch."
+  }
+}

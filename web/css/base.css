@@ -1,0 +1,140 @@
+/* Base: reset, typography per script, app frame, utilities. Logical properties only — the UI mirrors for RTL. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-size: calc(100% * var(--scale, 1));
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--fs-4);
+  line-height: var(--lh);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: anywhere;
+  overscroll-behavior-y: none;
+}
+
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: var(--a); text-underline-offset: .18em; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; border-radius: var(--r-sm); }
+::selection { background: color-mix(in srgb, var(--a) 28%, transparent); }
+
+/* ---- typography per script -------------------------------------------------------------------
+   Transcript text carries its own lang attribute, so these rules apply per line, not per page.
+   Stacked conjuncts, tall vowel signs and tone marks need more leading than Latin. */
+:lang(hi), :lang(mr), :lang(ne), :lang(sa), :lang(kok), :lang(mai), :lang(doi), :lang(brx),
+:lang(bn), :lang(as), :lang(mni), :lang(pa), :lang(gu), :lang(or), :lang(sat) { --lh-text: 1.75; --lh-say: 1.6; }
+:lang(ta), :lang(te), :lang(kn), :lang(ml), :lang(si) { --lh-text: 1.8; --lh-say: 1.65; }
+:lang(ar), :lang(fa), :lang(ps), :lang(sd), :lang(ckb), :lang(ks), :lang(ug) { --lh-text: 1.85; --lh-say: 1.7; }
+:lang(ur) { --lh-text: 2.05; --lh-say: 2; }
+:lang(th), :lang(lo), :lang(km), :lang(my), :lang(bo) { --lh-text: 1.9; --lh-say: 1.75; }
+:lang(zh), :lang(ja), :lang(ko) { --lh-text: 1.75; --lh-say: 1.55; }
+:lang(ja) { line-break: strict; }
+:lang(ko) { word-break: keep-all; }
+
+/* Running text in a language: use wherever model/user text is shown. */
+.text { line-height: var(--lh-text); }
+/* Urdu reads best in Nastaliq; only for content lines, never for compact controls. */
+.say:lang(ur), .text:lang(ur) {
+  font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", var(--font);
+}
+/* Arabic-script glyphs look smaller than Latin at the same size. */
+.say:lang(ar), .say:lang(fa), .say:lang(ur), .say:lang(ps), .say:lang(sd) { font-size: 1.12em; }
+
+/* ---- app frame ------------------------------------------------------------------------------ */
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.app-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+  padding-block-end: calc(var(--tabbar-h) + var(--safe-b));
+}
+.view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  max-width: var(--content-w);
+  margin-inline: auto;
+  animation: view-in var(--dur-3) var(--ease) both;
+}
+.view-pad { padding: var(--s-4) var(--s-4) var(--s-8); }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none !important; }
+  .tabbar { display: flex !important; }
+}
+
+/* ---- layout utilities ----------------------------------------------------------------------- */
+.stack { display: flex; flex-direction: column; gap: var(--gap, var(--s-4)); }
+.stack-1 { --gap: var(--s-1); } .stack-2 { --gap: var(--s-2); } .stack-3 { --gap: var(--s-3); } .stack-6 { --gap: var(--s-6); } .stack-8 { --gap: var(--s-8); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--s-2)); }
+.between { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.grow { flex: 1; min-width: 0; }
+.center { display: grid; place-items: center; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--s-4); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.muted { color: var(--text-2); } .faint { color: var(--text-3); }
+.small { font-size: var(--fs-3); } .tiny { font-size: var(--fs-1); }
+.strong { font-weight: 650; }
+.mono { font-family: var(--font-mono); font-size: .92em; }
+.nowrap { white-space: nowrap; }
+.tnum { font-variant-numeric: tabular-nums; }
+.flip-rtl:dir(rtl) { transform: scaleX(-1); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.h-page { font-size: var(--fs-7); font-weight: 780; letter-spacing: -.02em; line-height: 1.15; }
+.h-section { font-size: var(--fs-5); font-weight: 720; letter-spacing: -.01em; }
+.h-label { font-size: var(--fs-1); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:lang(hi) .h-label, :lang(bn) .h-label, :lang(ta) .h-label, :lang(te) .h-label, :lang(ar) .h-label, :lang(ur) .h-label,
+:lang(ja) .h-label, :lang(zh) .h-label, :lang(ko) .h-label, :lang(th) .h-label { letter-spacing: 0; }   /* tracking harms joined and stacked scripts */
+.lead { font-size: var(--fs-5); color: var(--text-2); line-height: 1.5; }
+.grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---- motion --------------------------------------------------------------------------------- */
+@keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes ring { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.55); opacity: 0; } }
+@keyframes eq { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pop { 0% { transform: scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+}
+
+/* Thin, unobtrusive scrollbars where supported. */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }

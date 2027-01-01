@@ -1,0 +1,7 @@
+{
+  "hello": { "message": "Hello!", "description": "Greeting at the top of the introduction card. The card is shown to the OTHER person, in THEIR language, so they understand why a phone is being held out to them. Warm and polite." },
+  "body": { "message": "I'm using an interpreter app so we can talk. Please speak normally — I will hear you in my language, and you will hear me in yours.", "description": "Main text of the introduction card shown to the other person, in their language. First person: the device owner is speaking. Use the polite/formal form of 'you'." },
+  "privacy": { "message": "Your voice is not recorded.", "description": "Reassurance on the introduction card shown to the other person." },
+  "ok": { "message": "OK, let's talk", "description": "Button on the introduction card that the other person taps to begin. In their language." },
+  "listen": { "message": "Hear this aloud", "description": "aria-label of the button that reads the introduction card aloud." }
+}

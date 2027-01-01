@@ -1,0 +1,17 @@
+{
+  "idle": { "message": "Tap the microphone to start", "description": "Status line under the microphone button when nothing is happening." },
+  "connecting": { "message": "Connecting…", "description": "Status: the session is being set up." },
+  "listening": { "message": "Listening…", "description": "Status: the microphone is open and the app is waiting for or hearing speech." },
+  "listeningIn": { "message": "Listening for {language}…", "description": "Status: listening for speech in a specific language. {language} is a language name." },
+  "listeningPair": { "message": "Listening for {a} and {b}…", "description": "Status in a two-way conversation: the app is listening for either language. {a} and {b} are language names." },
+  "thinking": { "message": "Translating…", "description": "Status: speech was heard and is being translated." },
+  "speaking": { "message": "Speaking…", "description": "Status: the app is speaking a translation aloud." },
+  "draining": { "message": "Finishing the last sentence…", "description": "Status after the user pressed stop while a translation was still in progress." },
+  "paused": { "message": "Paused", "description": "Status: the session is paused." },
+  "reconnecting": { "message": "Reconnecting…", "description": "Status: the connection dropped and is being re-established." },
+  "loadingModel": { "message": "Getting the speech model ready… {percent}", "description": "Status while an on-device speech model downloads. {percent} is an already formatted percentage such as 42%." },
+  "modelReady": { "message": "Speech model ready", "description": "Status: the on-device model finished loading." },
+  "pressPlay": { "message": "Press play to start translating", "description": "Status after a media file was chosen but not yet played." },
+  "tapSide": { "message": "Tap a side to speak", "description": "Status in manual turn-taking mode: each person taps their own button before speaking." },
+  "live": { "message": "Live", "description": "Short badge: a real-time session is active." }
+}

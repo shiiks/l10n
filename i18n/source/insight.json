@@ -1,0 +1,218 @@
+{
+  "adapt.title": {
+    "message": "In your terms",
+    "description": "Heading above localised quantities (units, money, numbers, times converted for the listener)."
+  },
+  "adapt.approx": {
+    "message": "about {value}",
+    "description": "Marks a converted quantity as approximate. {value} is an already formatted quantity such as '8 km'."
+  },
+  "adapt.fxStatic": {
+    "message": "Exchange rate from {date}",
+    "description": "Footnote when currency conversion used a saved rate. {date} is a formatted date."
+  },
+  "adapt.fxLive": {
+    "message": "Today's exchange rate",
+    "description": "Footnote when currency conversion used a fresh rate."
+  },
+  "adapt.nextDay": {
+    "message": "next day",
+    "description": "Appended to a converted clock time that falls on the following calendar day for the listener."
+  },
+  "adapt.prevDay": {
+    "message": "previous day",
+    "description": "Appended to a converted clock time that falls on the previous calendar day for the listener."
+  },
+  "adapt.dateAmbiguous": {
+    "message": "This date can be read two ways: {first} or {second}.",
+    "description": "Warning for numeric dates like 03/04/2027. {first} and {second} are formatted dates."
+  },
+  "adapt.kind.length": {
+    "message": "Distance",
+    "description": "Kind of quantity."
+  },
+  "adapt.kind.mass": {
+    "message": "Weight",
+    "description": "Kind of quantity."
+  },
+  "adapt.kind.temperature": {
+    "message": "Temperature",
+    "description": "Kind of quantity."
+  },
+  "adapt.kind.volume": {
+    "message": "Volume",
+    "description": "Kind of quantity."
+  },
+  "adapt.kind.speed": {
+    "message": "Speed",
+    "description": "Kind of quantity."
+  },
+  "adapt.kind.area": {
+    "message": "Area",
+    "description": "Kind of quantity."
+  },
+  "adapt.kind.currency": {
+    "message": "Money",
+    "description": "Kind of quantity."
+  },
+  "adapt.kind.magnitude": {
+    "message": "Number",
+    "description": "Kind of quantity: a large number re-expressed (million ↔ lakh/crore)."
+  },
+  "adapt.kind.time": {
+    "message": "Time",
+    "description": "Kind of quantity: a clock time converted to the listener's time zone."
+  },
+  "adapt.kind.date": {
+    "message": "Date",
+    "description": "Kind of quantity."
+  },
+  "tm.exact": {
+    "message": "From memory",
+    "description": "Chip: this translation was reused from the translation memory (instant, consistent)."
+  },
+  "tm.fuzzy": {
+    "message": "Similar to memory",
+    "description": "Chip: a close match existed in the translation memory."
+  },
+  "terms.ok": {
+    "message": "{count, plural, one {# glossary term applied} other {# glossary terms applied}}",
+    "description": "Chip: glossary terms were found and translated as required."
+  },
+  "terms.missed": {
+    "message": "{count, plural, one {# glossary term missed} other {# glossary terms missed}}",
+    "description": "Warning chip: the translation does not contain the required glossary rendering."
+  },
+  "verify.title": {
+    "message": "Meaning check",
+    "description": "Heading of the panel that shows the translation translated back."
+  },
+  "verify.ok": {
+    "message": "Meaning kept",
+    "description": "Chip: the back-translation matches the original well."
+  },
+  "verify.check": {
+    "message": "Worth a look",
+    "description": "Chip: the back-translation differs somewhat from the original."
+  },
+  "verify.risk": {
+    "message": "May have changed",
+    "description": "Chip: the back-translation differs a lot; the meaning may have been altered."
+  },
+  "verify.pending": {
+    "message": "Checking…",
+    "description": "Chip while the meaning check is running."
+  },
+  "verify.back": {
+    "message": "Translated back",
+    "description": "Label above the back-translation text."
+  },
+  "verify.original": {
+    "message": "What was said",
+    "description": "Label above the original text in the meaning-check panel."
+  },
+  "verify.flag.number-mismatch": {
+    "message": "A number differs",
+    "description": "Specific meaning-check warning."
+  },
+  "verify.flag.negation-mismatch": {
+    "message": "A “not” may have been lost or added",
+    "description": "Specific meaning-check warning about negation."
+  },
+  "verify.flag.length-mismatch": {
+    "message": "Something may be missing",
+    "description": "Specific meaning-check warning: very different lengths."
+  },
+  "verify.flag.empty": {
+    "message": "No back-translation came back",
+    "description": "Specific meaning-check warning."
+  },
+  "verify.explain": {
+    "message": "l10n translated the result back into the original language and compared the two. It can't prove a translation is right, but it catches many that are wrong.",
+    "description": "Explanation in the meaning-check panel."
+  },
+  "roman.label": {
+    "message": "How to say it",
+    "description": "Label above the romanised (Latin-letter) rendering of a translation."
+  },
+  "roman.approx": {
+    "message": "Approximate pronunciation",
+    "description": "Footnote when the romanisation is only approximate (e.g. Arabic script without vowels)."
+  },
+  "notes.title": {
+    "message": "Interpreter's notes",
+    "description": "Heading above AI-written notes about idioms, tone, ambiguity or cultural context."
+  },
+  "notes.type.idiom": {
+    "message": "Idiom",
+    "description": "Type of interpreter's note."
+  },
+  "notes.type.register": {
+    "message": "Tone",
+    "description": "Type of interpreter's note: formality/politeness level."
+  },
+  "notes.type.ambiguity": {
+    "message": "Ambiguous",
+    "description": "Type of interpreter's note."
+  },
+  "notes.type.culture": {
+    "message": "Context",
+    "description": "Type of interpreter's note: cultural background."
+  },
+  "notes.type.entity": {
+    "message": "Name",
+    "description": "Type of interpreter's note about a named person, place or organisation."
+  },
+  "notes.type.warning": {
+    "message": "Careful",
+    "description": "Type of interpreter's note: something that may offend or mislead."
+  },
+  "detail.title": {
+    "message": "About this line",
+    "description": "Title of the panel with everything known about one translated line."
+  },
+  "detail.latency": {
+    "message": "Hearing {stt} · translating {mt} · total {total}",
+    "description": "Per-stage timings for one line. Values are already formatted durations such as 0.4 s."
+  },
+  "detail.engine": {
+    "message": "Translated by {engine}",
+    "description": "Which engine produced the translation. {engine} is an engine name."
+  },
+  "action.replay": {
+    "message": "Play again",
+    "description": "aria-label: speak the translation again."
+  },
+  "action.copy": {
+    "message": "Copy translation",
+    "description": "aria-label: copy the translated text."
+  },
+  "action.star": {
+    "message": "Save to phrasebook",
+    "description": "aria-label: save the line to the phrasebook."
+  },
+  "action.unstar": {
+    "message": "Remove from phrasebook",
+    "description": "aria-label: remove the line from the phrasebook."
+  },
+  "action.details": {
+    "message": "Details",
+    "description": "aria-label: open the details panel of a line."
+  },
+  "action.practice": {
+    "message": "Say it yourself",
+    "description": "aria-label/button: open the pronunciation practice for this translation."
+  },
+  "starred": {
+    "message": "Saved to your phrasebook",
+    "description": "Toast after saving a line."
+  },
+  "unstarred": {
+    "message": "Removed from your phrasebook",
+    "description": "Toast after removing a line."
+  },
+  "terms.title": {
+    "message": "Glossary terms",
+    "description": "Heading in a line's details: the glossary terms that applied to this line."
+  }
+}

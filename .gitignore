@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.log
+/test/e2e/.artifacts/
+/edge/.venv/
+/edge/models/
+__pycache__/

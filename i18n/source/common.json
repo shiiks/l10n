@@ -1,0 +1,271 @@
+{
+  "appName": {
+    "message": "l10n",
+    "description": "Product name. Never translate.",
+    "notranslate": true
+  },
+  "tagline": {
+    "message": "The live interpreter that localizes, not just translates",
+    "description": "Product tagline shown on the welcome screen and in the About section."
+  },
+  "close": {
+    "message": "Close",
+    "description": "Button/aria-label: close a dialog or panel."
+  },
+  "cancel": {
+    "message": "Cancel",
+    "description": "Button: abandon the current action."
+  },
+  "confirm": {
+    "message": "Confirm",
+    "description": "Button: confirm the current action."
+  },
+  "done": {
+    "message": "Done",
+    "description": "Button: finish and close."
+  },
+  "save": {
+    "message": "Save",
+    "description": "Button: save changes."
+  },
+  "delete": {
+    "message": "Delete",
+    "description": "Button: delete an item."
+  },
+  "remove": {
+    "message": "Remove",
+    "description": "Button: remove an item from a list."
+  },
+  "edit": {
+    "message": "Edit",
+    "description": "Button: edit an item."
+  },
+  "add": {
+    "message": "Add",
+    "description": "Button: add a new item."
+  },
+  "copy": {
+    "message": "Copy",
+    "description": "Button/aria-label: copy text to the clipboard."
+  },
+  "copied": {
+    "message": "Copied",
+    "description": "Toast after text was copied to the clipboard."
+  },
+  "share": {
+    "message": "Share",
+    "description": "Button: open the device's share sheet."
+  },
+  "search": {
+    "message": "Search",
+    "description": "Placeholder/label of a search field."
+  },
+  "retry": {
+    "message": "Try again",
+    "description": "Button: retry a failed action."
+  },
+  "back": {
+    "message": "Back",
+    "description": "Button: go back one step."
+  },
+  "next": {
+    "message": "Next",
+    "description": "Button: go to the next step."
+  },
+  "skip": {
+    "message": "Skip",
+    "description": "Button: skip an optional step."
+  },
+  "start": {
+    "message": "Start",
+    "description": "Button: start an activity."
+  },
+  "stop": {
+    "message": "Stop",
+    "description": "Button: stop an activity."
+  },
+  "on": {
+    "message": "On",
+    "description": "State of a setting that is enabled."
+  },
+  "off": {
+    "message": "Off",
+    "description": "State of a setting that is disabled."
+  },
+  "auto": {
+    "message": "Automatic",
+    "description": "Option: let the app decide."
+  },
+  "more": {
+    "message": "More",
+    "description": "Button/aria-label: show more actions."
+  },
+  "learnMore": {
+    "message": "Learn more",
+    "description": "Link text to further explanation."
+  },
+  "openSettings": {
+    "message": "Open settings",
+    "description": "Button that navigates to the Settings screen."
+  },
+  "settings": {
+    "message": "Settings",
+    "description": "Name of the settings screen; also an aria-label on the gear button."
+  },
+  "download": {
+    "message": "Download",
+    "description": "Button: download a file."
+  },
+  "export": {
+    "message": "Export",
+    "description": "Button: export data to a file."
+  },
+  "import": {
+    "message": "Import",
+    "description": "Button: import data from a file."
+  },
+  "you": {
+    "message": "You",
+    "description": "Label for the device owner's side of a conversation. Short."
+  },
+  "them": {
+    "message": "Them",
+    "description": "Label for the other person's side of a conversation. Short."
+  },
+  "loading": {
+    "message": "Loading…",
+    "description": "Generic loading indicator text."
+  },
+  "offline": {
+    "message": "You're offline",
+    "description": "Banner shown when the device has no network connection."
+  },
+  "offlineHint": {
+    "message": "On-device engines keep working. Cloud engines will resume when you're back online.",
+    "description": "Explanation under the offline banner."
+  },
+  "lang.auto": {
+    "message": "Detect language",
+    "description": "Option in language pickers: detect the spoken or typed language automatically."
+  },
+  "new": {
+    "message": "New",
+    "description": "Small badge on a feature that is new."
+  },
+  "beta": {
+    "message": "Beta",
+    "description": "Small badge on an experimental feature."
+  },
+  "optional": {
+    "message": "Optional",
+    "description": "Marks a form field that may be left empty."
+  },
+  "never": {
+    "message": "Never",
+    "description": "Option meaning 'at no time'."
+  },
+  "always": {
+    "message": "Always",
+    "description": "Option meaning 'every time'."
+  },
+  "count.segments": {
+    "message": "{count, plural, one {# line} other {# lines}}",
+    "description": "Number of spoken lines (utterances) in a saved conversation."
+  },
+  "count.listeners": {
+    "message": "{count, plural, =0 {No listeners yet} one {# listener} other {# listeners}}",
+    "description": "Audience size of a room."
+  },
+  "count.languages": {
+    "message": "{count, plural, one {# language} other {# languages}}",
+    "description": "Number of languages, e.g. in a room's audience."
+  },
+  "count.terms": {
+    "message": "{count, plural, one {# term} other {# terms}}",
+    "description": "Number of glossary terms."
+  },
+  "export.title": {
+    "message": "Export",
+    "description": "Title of the export panel."
+  },
+  "export.lead": {
+    "message": "{count, plural, =0 {Nothing to export yet.} one {# line, ready to take with you.} other {# lines, ready to take with you.}}",
+    "description": "Intro of the export panel. {count} is the number of interpreted lines."
+  },
+  "export.which": {
+    "message": "Include",
+    "description": "Label of the choice of which text goes into the exported file."
+  },
+  "export.which.both": {
+    "message": "Both languages",
+    "description": "Export option: original and translation."
+  },
+  "export.which.target": {
+    "message": "Translation only",
+    "description": "Export option."
+  },
+  "export.which.source": {
+    "message": "Original only",
+    "description": "Export option."
+  },
+  "export.format.srt": {
+    "message": "Subtitles (SRT)",
+    "description": "File format name. Keep 'SRT'."
+  },
+  "export.format.vtt": {
+    "message": "Web subtitles (WebVTT)",
+    "description": "File format name. Keep 'WebVTT'."
+  },
+  "export.format.txt": {
+    "message": "Transcript (text)",
+    "description": "File format name."
+  },
+  "export.format.csv": {
+    "message": "Spreadsheet (CSV)",
+    "description": "File format name. Keep 'CSV'."
+  },
+  "export.format.tmx": {
+    "message": "Translation memory (TMX)",
+    "description": "File format name. TMX is the standard interchange format of translation tools. Keep 'TMX'."
+  },
+  "export.format.json": {
+    "message": "Everything (JSON)",
+    "description": "File format name. Keep 'JSON'."
+  },
+  "export.hint.srt": {
+    "message": "For video players and editors",
+    "description": "What the SRT export is good for."
+  },
+  "export.hint.vtt": {
+    "message": "For video on the web",
+    "description": "What the WebVTT export is good for."
+  },
+  "export.hint.txt": {
+    "message": "Easy to read, print or paste",
+    "description": "What the text export is good for."
+  },
+  "export.hint.csv": {
+    "message": "Opens in Excel, Numbers or Sheets",
+    "description": "What the CSV export is good for. Product names stay as they are."
+  },
+  "export.hint.tmx": {
+    "message": "Reuse these translations in professional translation tools",
+    "description": "What the TMX export is good for."
+  },
+  "export.hint.json": {
+    "message": "Every detail, for developers",
+    "description": "What the JSON export is good for."
+  },
+  "export.copy": {
+    "message": "Copy as text",
+    "description": "Button: copy the transcript to the clipboard."
+  },
+  "export.saved": {
+    "message": "{format} file saved",
+    "description": "Toast after saving an export. {format} is a file type such as SRT."
+  },
+  "export.local": {
+    "message": "Files are made on this device.",
+    "description": "Privacy reassurance in the export panel: nothing is uploaded."
+  }
+}

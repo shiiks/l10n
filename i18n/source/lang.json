@@ -1,0 +1,19 @@
+{
+  "pick.title": { "message": "Choose a language", "description": "Title of the language picker." },
+  "pick.mine": { "message": "I speak", "description": "Role label above the device owner's language in the language pair bar. Short." },
+  "pick.theirs": { "message": "They speak", "description": "Role label above the other person's language. Short." },
+  "pick.hear": { "message": "I want to hear", "description": "Role label above the language the user wants a talk or video translated into. Short." },
+  "pick.source": { "message": "Spoken language", "description": "Role label above the language of the speaker/video being listened to. Short." },
+  "pick.search": { "message": "Search 130+ languages", "description": "Placeholder of the search field in the language picker." },
+  "pick.recent": { "message": "Recent", "description": "Section heading: recently used languages." },
+  "pick.india": { "message": "Languages of India", "description": "Section heading: the Indian languages." },
+  "pick.all": { "message": "All languages", "description": "Section heading: every supported language." },
+  "pick.none": { "message": "No language matches “{query}”", "description": "Empty state of the language search. {query} is what the user typed." },
+  "pick.swap": { "message": "Swap languages", "description": "aria-label of the button that swaps the two languages." },
+  "tag.live": { "message": "Live", "description": "Tiny badge on a language that works with real-time speech-to-speech mode. One short word." },
+  "tag.liveHint": { "message": "Works with real-time speech-to-speech", "description": "Tooltip of the Live badge." },
+  "tag.device": { "message": "On-device", "description": "Tiny badge on a language that can be recognised or translated without sending data to a server." },
+  "tag.deviceHint": { "message": "Can run on this device without the cloud", "description": "Tooltip of the On-device badge." },
+  "tag.voice": { "message": "Voice", "description": "Tiny badge on a language for which this device has a speaking voice." },
+  "unsupported.live": { "message": "{language} isn't available in real-time mode yet, so this session uses the standard pipeline.", "description": "Notice when the chosen language does not work with real-time speech-to-speech. {language} is a language name." }
+}

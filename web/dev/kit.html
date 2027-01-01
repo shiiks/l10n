@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>l10n design kit</title>
+  <script src="../js/boot.js"></script>
+  <link rel="stylesheet" href="../css/tokens.css" />
+  <link rel="stylesheet" href="../css/base.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/views.css" />
+  <style>
+    body { padding: var(--s-6); }
+    .kit { max-width: 64rem; margin-inline: auto; display: grid; gap: var(--s-10); }
+    .kit-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+    .swatch { width: 5.5rem; height: 3.5rem; border-radius: var(--r-md); display: grid; place-items: end start; padding: .35rem .5rem; font-size: var(--fs-1); font-weight: 650; border: 1px solid var(--line); }
+    .iconcell { display: grid; justify-items: center; gap: .3rem; width: 5rem; font-size: .625rem; color: var(--text-3); }
+  </style>
+</head>
+<body>
+  <div id="kit" class="kit"></div>
+  <script type="module" src="kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "converse": { "message": "Converse", "description": "Navigation tab: two-way, face-to-face interpreted conversation. One short word." },
+  "listen": { "message": "Listen", "description": "Navigation tab: one-way interpretation of a speaker, a video or a browser tab. One short word." },
+  "text": { "message": "Text", "description": "Navigation tab: translate typed or pasted text. One short word." },
+  "rooms": { "message": "Rooms", "description": "Navigation tab: broadcast to many listeners, each in their own language. One short word." },
+  "library": { "message": "Library", "description": "Navigation tab: history, saved phrases, glossary and translation memory. One short word." },
+  "settings": { "message": "Settings", "description": "Navigation item: app settings. One short word." },
+  "main": { "message": "Main navigation", "description": "Accessible name of the navigation landmark. Not visible." },
+  "skipToContent": { "message": "Skip to content", "description": "Keyboard-only link that jumps over the navigation." }
+}

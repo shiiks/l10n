@@ -1,0 +1,12 @@
+{
+  "name": { "message": "l10n — live interpreter", "description": "Name of the installed app, shown in the install dialog and the app switcher. Keep 'l10n' unchanged; translate 'live interpreter'. Max 45 characters.", "maxLength": 45 },
+  "description": { "message": "Talk with anyone, follow any speech and share live captions — translated and localized for the listener.", "description": "One-sentence description shown in the browser's install dialog.", "maxLength": 160 },
+  "update.ready": { "message": "A new version is ready.", "description": "Toast shown when an app update has been downloaded in the background." },
+  "update.reload": { "message": "Update now", "description": "Button on the update toast: reload to use the new version." },
+  "offline.ready": { "message": "l10n now opens without a connection.", "description": "Toast shown once, after the app has been saved for offline use." },
+  "install.title": { "message": "Install l10n", "description": "Button/heading: install the web app on this device." },
+  "install.body": { "message": "Opens like any other app, works in its own window and starts faster.", "description": "One-sentence explanation next to the install button." },
+  "install.button": { "message": "Install", "description": "Button: install the app." },
+  "install.done": { "message": "Installed", "description": "Shown instead of the install button once the app is installed." },
+  "install.ios": { "message": "On iPhone or iPad: tap Share, then “Add to Home Screen”.", "description": "Install instructions for Safari on iOS, which has no install button. 'Share' and 'Add to Home Screen' are the labels iOS shows; use Apple's official wording in your language." }
+}
