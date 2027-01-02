@@ -12,14 +12,12 @@ const LATIN_LIKE = /[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}]/u;
 /**
  * Text as a search compares it: no case, no accents on Latin/Greek/Cyrillic letters, single spaces.
  * Vowel signs of Indic and Arabic scripts are letters' meaning, not decoration, so they stay.
- * @param {App} app @param {unknown} text
+ * (One rule for every string, so a line and the words searched in it always fold alike.)
+ * @param {App} _app @param {unknown} text
  */
-export function fold(app, text) {
+export function fold(_app, text) {
   const value = String(text ?? '');
   if (!value) return '';
-  try {
-    if (typeof app.langs?.foldForSearch === 'function' && !/[^\u0000-\u024F]/u.test(value)) return app.langs.foldForSearch(value);
-  } catch { /* fall through to the local fold */ }
   let out = '';
   for (const word of value.normalize('NFKC').split(/\s+/u)) {
     if (!word) continue;

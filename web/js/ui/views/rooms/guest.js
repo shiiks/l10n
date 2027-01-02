@@ -430,9 +430,9 @@ export async function mountGuest(root, ctx) {
     // The sample speaker talks English: start the sample in another language, so there is something to translate.
     if (app.demo && lang === 'en' && !route.query.get('lang')) lang = store.get('langs.b') && store.get('langs.b') !== 'en' ? store.get('langs.b') : 'hi';
     let joining = false;
-    const langSlot = h('div');
+    const langSlot = h('div.rooms-wide');
     const joinButton = h('button.btn.btn-grad.btn-lg.btn-block', { type: 'button', onclick: join });
-    const problem = h('div', { 'aria-live': 'polite' });
+    const problem = h('div.rooms-wide', { 'aria-live': 'polite' });
 
     function renderLang() {
       mount(langSlot, h('button.langbtn.side-a.rooms-langbtn', {
@@ -504,12 +504,13 @@ export async function mountGuest(root, ctx) {
     const captions = h('div.captions.rooms-captions', { 'aria-live': 'polite', 'aria-relevant': 'additions text' });
     const stateSlot = h('div.rooms-listen-state');
     const now = h('div.rooms-now', { hidden: true });
+    const leaveSlot = h('div');
     mount(root, h('div.rooms-listen', [
-      h('header.rooms-listen-head', [h('div.rooms-listen-title', [title, chip]), tools]),
+      h('header.rooms-listen-head', [h('div.rooms-listen-title', [title, chip, h('span.grow'), leaveSlot]), tools]),
       notice, captions, stateSlot, now,
     ]));
 
-    const leaveButton = h('button.btn.btn-outline', { type: 'button', onclick: leave }, t('rooms.listen.leave'));
+    mount(leaveSlot, h('button.btn.btn-outline', { type: 'button', onclick: leave }, t('rooms.listen.leave')));
     const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 200;
     const toBottom = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
 
@@ -549,11 +550,11 @@ export async function mountGuest(root, ctx) {
           h('button.btn.rooms-tool', {
             type: 'button', 'aria-pressed': String(room.speak), title: t('rooms.listen.speakHint'),
             onclick: () => setSpeak(room, !room.speak),
-          }, [icon(room.speak ? 'volume' : 'volume-x', { class: 'icon-sm' }), t('rooms.listen.speak')]),
+          }, [icon(room.speak ? 'volume' : 'volume-x'), h('span.rooms-tool-label', t('rooms.listen.speak'))]),
           h('button.btn.rooms-tool', {
             type: 'button', 'aria-pressed': String(room.showOriginal), title: t('rooms.listen.originalHint'),
             onclick: () => { room.showOriginal = !room.showOriginal; renderTools(); for (const line of room.lines) renderLine(line, true); },
-          }, [icon('languages', { class: 'icon-sm' }), t('rooms.listen.original')]),
+          }, [icon('languages'), h('span.rooms-tool-label', t('rooms.listen.original'))]),
           h('div.seg.rooms-size', { role: 'group', 'aria-label': t('rooms.listen.size') }, [
             h('button', { type: 'button', disabled: index <= 0, 'aria-label': t('rooms.listen.smaller'), title: t('rooms.listen.smaller'), onclick: () => resize(-1) }, [h('span.rooms-size-a.is-small', { 'aria-hidden': 'true' }, t('rooms.listen.sizeGlyph'))]),
             h('button', { type: 'button', disabled: index >= SCALES.length - 1, 'aria-label': t('rooms.listen.larger'), title: t('rooms.listen.larger'), onclick: () => resize(1) }, [h('span.rooms-size-a.is-large', { 'aria-hidden': 'true' }, t('rooms.listen.sizeGlyph'))]),
@@ -645,7 +646,7 @@ export async function mountGuest(root, ctx) {
         error: () => h('span.chip.chip-bad', [icon('alert'), t('rooms.listen.errorChip')]),
       }[state] || (() => null);
       mount(chip, chipOf());
-      ctx.setActions(state === 'ended' || state === 'error' ? [] : [leaveButton]);
+      leaveSlot.hidden = state === 'ended' || state === 'error';
       tools.hidden = ended || state === 'error';
 
       const empty = rows.size === 0;

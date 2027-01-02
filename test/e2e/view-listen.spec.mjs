@@ -175,6 +175,21 @@ try {
   check('"Speak the translation" is stored and mirrored in the dock', await page.evaluate(async () => (await import('./js/core/store.js')).store.get('audio.speak')) === false
     && await page.getAttribute('.listen-speak', 'aria-pressed') === 'false');
 
+  // drag a file onto the screen from another source: it opens and the source follows
+  await page.click('[data-source="mic"]');
+  const dataTransfer = await page.evaluateHandle((base64) => {
+    const bytes = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0));
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([bytes], 'dropped.wav', { type: 'audio/wav' }));
+    return transfer;
+  }, wavFile().buffer.toString('base64'));
+  await page.dispatchEvent('.view.listen', 'dragenter', { dataTransfer });
+  check('dragging a file over the screen shows where to drop it', await page.locator('.listen-veil').isVisible());
+  await page.dispatchEvent('.view.listen', 'drop', { dataTransfer });
+  await page.waitForSelector('.listen-player:not([hidden])', { timeout: 6000 });
+  check('a dropped file opens and switches the source to File', await page.getAttribute('[data-source="file"]', 'aria-pressed') === 'true'
+    && await page.locator('.listen-veil').isHidden() && (await page.locator('.listen-file-name').innerText()).includes('dropped'));
+
   // tab source (scripted in demo mode)
   await page.click('[data-source="tab"]');
   check('switching source pauses the file and hides the player', await page.locator('.listen-player').isHidden()

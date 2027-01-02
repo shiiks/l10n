@@ -61,7 +61,7 @@ export default {
         try { counts[name] = await db.count(name); } catch { counts[name] = 0; }
       }));
     }
-    const count = (name) => (db ? fmt.number(counts[name] || 0) : '—');
+    const count = (name) => counts[name] || 0;
     const place = (tone, iconName, text) => statusChip(tone, iconName, text);
     const where = [
       { what: t('settings.privacy.where.settings'), place: place('ok', 'cpu', t('settings.privacy.where.browser')), note: t('settings.privacy.where.settingsNote') },

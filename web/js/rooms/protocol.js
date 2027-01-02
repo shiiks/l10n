@@ -456,7 +456,11 @@ export class RoomHost extends Emitter {
     const final = source.final !== false;
     const now = this._clock.now();
     const state = this._outgoingFor(segment.id);
-    if (state.text === text && (state.final || !final)) return null;       // nothing new to tell
+    if (state.final && !final) return null;                                // a stale interim of a finished segment
+    if (state.text === text && state.final === final) {                    // guests already have exactly this
+      this._cancelPending(state);                                           // …so a held-back older wording is moot
+      return null;
+    }
     const lang = isLang(source.lang) ? source.lang : this._room.lang;
     const message = { t: 'seg', id: state.id, seq: state.seq, lang, text, final, ts: now };
 

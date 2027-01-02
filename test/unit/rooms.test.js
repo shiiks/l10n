@@ -456,6 +456,27 @@ describe('interim updates', () => {
     await host.close();
   });
 
+  test('what is put on the wire: no stale interim after a final, no held-back text the speaker took back', async () => {
+    const { host, rawGuest, clock, shut } = await openRoom();
+    const { peer, inbox } = await rawGuest();
+    peer.send({ t: 'join', v: 1, lang: 'hi' });
+    await settle();
+    const wire = () => inbox.filter((message) => message.t === 'seg').map((message) => [message.id, message.text, message.final]);
+
+    host.publish({ id: 'a', text: 'Done.', final: true });
+    host.publish({ id: 'a', text: 'Do', final: false });
+    await clock.advance(300);
+    assert.deepEqual(wire(), [['a', 'Done.', true]]);
+
+    host.publish({ id: 'b', text: 'I think', final: false });
+    await clock.advance(100);
+    host.publish({ id: 'b', text: 'I think that', final: false });     // held back…
+    host.publish({ id: 'b', text: 'I think', final: false });          // …then the recogniser went back to what was sent
+    await clock.advance(1000);
+    assert.deepEqual(wire().slice(1), [['b', 'I think', false]]);
+    await shut();
+  });
+
   test('long text is cut to 2000 code points before it is sent', async () => {
     const { host, join } = await openRoom();
     const { segs } = await join('hi');

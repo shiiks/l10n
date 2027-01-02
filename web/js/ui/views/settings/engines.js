@@ -538,7 +538,13 @@ function boxGroup(app, scope) {
     id, type: 'url', inputMode: 'url', value: store.get('engines.boxUrl') || '', placeholder: 'http://l10n-box.local:8642',
     autocomplete: 'off', autocapitalize: 'off', spellcheck: false, dir: 'ltr', dataset: { sid: 'engines.boxUrl' },
     'aria-describedby': `${id}-hint`,
-    onchange: () => store.set('engines.boxUrl', input.value.trim()),
+    // Only a well-formed address (or none) is ever saved: engines would otherwise try to reach whatever was typed.
+    onchange: async () => {
+      const typed = input.value.trim();
+      const local = await import('../../../engines/local.js').catch(() => null);
+      const url = typed && local ? local.normalizeBoxUrl(typed) : '';
+      if (!typed || url) store.set('engines.boxUrl', url);
+    },
     onkeydown: (event) => { if (event.key === 'Enter') { event.preventDefault(); connect(); } },
   }));
   const connectBtn = /** @type {HTMLButtonElement} */ (h('button.btn.btn-primary', { type: 'button', dataset: { action: 'box-connect' }, onclick: () => connect() }, t('settings.box.connect')));

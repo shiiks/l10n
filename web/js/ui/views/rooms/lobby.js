@@ -30,8 +30,8 @@ export async function mountLobby(root, ctx, hooks) {
     oninput: () => store.set('rooms.name', nameInput.value),
   }));
   const langSlot = h('div');
-  const viaSlot = h('div');
-  const hostNotice = h('div.stack.stack-2', { 'aria-live': 'polite' });
+  const viaSlot = h('div.rooms-slot');
+  const hostNotice = h('div.stack.stack-2.rooms-slot', { 'aria-live': 'polite' });
   const startButton = h('button.btn.btn-grad.btn-lg.btn-block', { type: 'submit' });
 
   function renderLang() {
@@ -124,7 +124,7 @@ export async function mountLobby(root, ctx, hooks) {
     spellcheck: false, enterkeyhint: 'go', placeholder: t('rooms.join.placeholder'), 'aria-describedby': 'rooms-code-hint rooms-code-error',
     oninput: () => { codeError.hidden = true; codeInput.removeAttribute('aria-invalid'); },
   }));
-  const scanSlot = h('div');
+  const scanSlot = h('div.rooms-slot');
 
   async function join(event) {
     event.preventDefault();
@@ -170,7 +170,7 @@ export async function mountLobby(root, ctx, hooks) {
   }).catch((err) => console.warn('[rooms] scanner unavailable', err));
 
   // ---- the room that just ended ---------------------------------------------------------------
-  const summarySlot = h('div');
+  const summarySlot = h('div.rooms-slot');
   function renderSummary() {
     const summary = lastSummary();
     if (!summary) { mount(summarySlot, []); return; }

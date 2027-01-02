@@ -105,7 +105,8 @@ try {
   await page.locator('[data-sid="locale.timeZone"]').click();
   await page.keyboard.type('zzzz');
   check('picker has an empty state', await page.locator('.settings-picker-none').isVisible());
-  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');   // in a search field the first Escape clears the text, the next one closes
+  if (await page.locator('dialog.settings-picker[open]').count()) await page.keyboard.press('Escape');
   await page.waitForSelector('dialog.settings-picker', { state: 'detached' });
 
   // ---- features --------------------------------------------------------------------------------------------

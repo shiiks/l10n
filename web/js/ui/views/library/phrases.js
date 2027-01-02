@@ -206,7 +206,7 @@ export default async function renderPhrases(panel, ctx) {
       type: 'button', disabled: busy,
       'aria-label': t(which === 'from' ? 'library.phrases.add.from' : 'library.phrases.add.to', { lang: i18n.langName(which === 'from' ? from : to) }),
       onclick: async () => {
-        const picked = await app.pickLanguage({ value: which === 'from' ? from : to, side: which === 'from' ? 'a' : 'b', exclude: [which === 'from' ? to : from] });
+        const picked = await app.pickLanguage(/** @type {any} */ ({ value: which === 'from' ? from : to, side: which === 'from' ? 'a' : 'b', exclude: [which === 'from' ? to : from] }));
         if (!picked) return;
         if (which === 'from') from = picked; else to = picked;
         sync();

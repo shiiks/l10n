@@ -147,3 +147,9 @@
   .textview-convslot { order: 3; flex: 1 1 100%; }
   .textview-convcopy { flex: 1; justify-content: center; }
 }
+.textview-banner-body > .btn { justify-self: start; }
+/* Phones: before anything is typed the cards stay compact, so the examples are in view. */
+@media (max-width: 860px) {
+  .textview-grid.is-empty .textview-card { min-height: 0; }
+  .textview-grid.is-empty .textview-out { min-height: 0; }
+}

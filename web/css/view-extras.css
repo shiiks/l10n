@@ -1,1 +1,192 @@
-/* extras view styles. Tokens and components come from ../tokens.css and ../components.css. */
+/* Onboarding (.onboard) and the pronunciation coach (.practice). Tokens and components come from tokens.css and components.css. */
+
+/* ================================================================================================
+   Onboarding — a full-screen flow on phones, a card on larger screens
+   ================================================================================================ */
+.onboard { padding: 0; overflow: hidden; background: var(--bg); color: var(--text); animation: fade var(--dur-2) both; }
+.onboard .onboard-glow { position: absolute; inset: 0; background: var(--grad-soft); opacity: 0; pointer-events: none; }
+.onboard .onboard-card {
+  position: relative; display: flex; flex-direction: column; gap: 0;
+  inline-size: 100%; block-size: 100dvh; max-block-size: 100dvh; min-block-size: 0;
+}
+@media (min-width: 40rem) and (min-height: 38rem) {
+  .onboard { padding: var(--s-6); }
+  .onboard .onboard-glow { opacity: 1; }
+  .onboard .onboard-card {
+    inline-size: min(100%, 30rem); block-size: min(47rem, 100%); max-block-size: 100%;
+    border: 1px solid var(--line); border-radius: var(--r-2xl); background: var(--bg); box-shadow: var(--shadow-3); overflow: hidden;
+  }
+}
+
+.onboard-top {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); flex: none;
+  padding: calc(var(--s-2) + var(--safe-t)) var(--s-3) var(--s-1);
+}
+.onboard-back-space { inline-size: 2.75rem; block-size: 2.75rem; }
+.onboard-skip { color: var(--text-2); }
+
+.onboard-body { display: flex; flex-direction: column; flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s-2) var(--s-5) var(--s-4); touch-action: pan-y; }
+.onboard-step { --shift: 1.5rem; display: flex; flex-direction: column; gap: var(--s-5); inline-size: 100%; margin-block: auto; animation: onboard-in var(--dur-3) var(--ease) both; }
+.onboard-step.from-start { --shift: -1.5rem; }
+.onboard-step:dir(rtl) { --shift: -1.5rem; }
+.onboard-step.from-start:dir(rtl) { --shift: 1.5rem; }
+@keyframes onboard-in { from { opacity: 0; transform: translateX(var(--shift)); } to { opacity: 1; transform: none; } }
+
+.onboard-foot { display: grid; gap: var(--s-4); flex: none; padding: var(--s-3) var(--s-5) calc(var(--s-5) + var(--safe-b)); }
+.onboard-ways { display: grid; gap: var(--s-1); }
+.onboard .onboard-dots i[aria-current="true"] { background: var(--a-fill); }
+
+/* ---- headings ---- */
+.onboard-head { display: grid; gap: var(--s-2); }
+.onboard-head-center { justify-items: center; text-align: center; }
+.onboard-title { font-size: var(--fs-7); font-weight: 780; letter-spacing: -.02em; line-height: 1.18; outline: none; text-wrap: balance; }
+.onboard-name { font-size: var(--fs-8); font-weight: 820; letter-spacing: -.035em; line-height: 1.1; }
+.onboard-tagline { font-size: var(--fs-5); font-weight: 680; line-height: 1.35; color: var(--text); text-wrap: balance; }
+.onboard-lead { font-size: var(--fs-4); line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
+.onboard-head-center .onboard-lead { max-inline-size: 34ch; }
+
+/* ---- step 1: welcome ---- */
+.onboard-hero {
+  position: relative; display: grid; place-items: center; overflow: hidden;
+  block-size: clamp(10.5rem, 28dvh, 14rem); border-radius: var(--r-2xl); background: var(--grad); box-shadow: var(--glow);
+}
+.onboard-mark {
+  position: relative; z-index: 1; display: grid; place-items: center; inline-size: 6.25rem; block-size: 6.25rem;
+  border-radius: 1.9rem; background: var(--surface); box-shadow: var(--shadow-3);
+}
+.onboard-hello {
+  position: absolute; padding: .3rem .8rem; border-radius: var(--r-full); white-space: nowrap;
+  background: color-mix(in srgb, var(--on-fill) 17%, transparent); color: var(--on-fill);
+  font-size: var(--fs-3); font-weight: 650; line-height: 1.5;
+  animation: onboard-float 7s ease-in-out infinite;
+}
+.onboard-hello.h1 { inset-block-start: 11%; inset-inline-start: 6%; font-size: var(--fs-5); font-weight: 750; background: color-mix(in srgb, var(--on-fill) 26%, transparent); }
+.onboard-hello.h2 { inset-block-start: 12%; inset-inline-end: 7%; animation-delay: -2s; }
+.onboard-hello.h3 { inset-block-start: 43%; inset-inline-start: -1%; animation-delay: -4s; opacity: .85; }
+.onboard-hello.h4 { inset-block-start: 41%; inset-inline-end: 2%; animation-delay: -1s; font-size: var(--fs-4); }
+.onboard-hello.h5 { inset-block-end: 11%; inset-inline-start: 10%; animation-delay: -3s; }
+.onboard-hello.h6 { inset-block-end: 12%; inset-inline-end: 9%; animation-delay: -5s; opacity: .9; }
+.onboard-hello.h7, .onboard-hello.h8 { display: none; }
+@keyframes onboard-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.35rem); } }
+.onboard-langbtn { flex: none; inline-size: 100%; }
+.onboard-langbtn .langdot { color: var(--a); }
+
+/* ---- step 2: who is talking ---- */
+.onboard-pair { display: grid; gap: var(--s-1); }
+.onboard-pairbtn { flex: none; inline-size: 100%; min-block-size: 4.5rem; padding-inline: var(--s-3) var(--s-4); gap: var(--s-3); }
+.onboard-pairbtn .langdot { inline-size: 2.75rem; block-size: 2.75rem; font-size: var(--fs-1); }
+.onboard-pairbtn .langbtn-role { font-size: var(--fs-2); }
+.onboard-pairbtn .langbtn-name { font-size: var(--fs-6); letter-spacing: -.01em; }
+.onboard-pair-link { display: grid; place-items: center; block-size: 1.5rem; color: var(--text-3); }
+.onboard-pair-link .icon { inline-size: 1.1rem; block-size: 1.1rem; transform: rotate(90deg); }
+.onboard-suggest { display: grid; gap: var(--s-3); }
+.onboard-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.onboard-chip {
+  display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2.75rem; padding-inline: var(--s-2) var(--s-4);
+  border: 1px solid var(--line-strong); border-radius: var(--r-full); background: var(--surface); color: var(--text);
+  font-size: var(--fs-4); font-weight: 650; line-height: 1.3;
+  transition: background-color var(--dur-1), border-color var(--dur-1), transform var(--dur-1);
+}
+.onboard-chip:hover { border-color: var(--b); }
+.onboard-chip:active { transform: scale(.97); }
+.onboard-chip[aria-pressed="true"] { border-color: var(--b); background: var(--b-soft); color: var(--b-ink); }
+.onboard-chip .icon { color: var(--b); }
+
+/* ---- step 3: it localizes ---- */
+.onboard .onboard-sample { align-self: stretch; max-inline-size: none; animation: none; }
+.onboard-sample-text { font-size: var(--fs-5); font-weight: 620; line-height: 1.45; color: var(--text); }
+.onboard-sample-get { display: flex; align-items: center; gap: .4rem; margin-block-start: var(--s-3); color: var(--tone); font-size: var(--fs-2); font-weight: 720; }
+.onboard .onboard-sample-chips { margin-block-start: var(--s-2); gap: var(--s-2); }
+.onboard .onboard-sample-chips .adapt { font-size: var(--fs-3); }
+.onboard-promises { display: grid; gap: var(--s-4); }
+.onboard-promise { display: flex; align-items: flex-start; gap: var(--s-3); }
+.onboard-promise-art { display: grid; place-items: center; flex: none; inline-size: 2.75rem; block-size: 2.75rem; border-radius: var(--r-md); }
+.onboard-promise-art.side-a { background: var(--a-soft); color: var(--a); }
+.onboard-promise-art.side-b { background: var(--b-soft); color: var(--b); }
+.onboard-promise-text { display: grid; gap: .15rem; min-inline-size: 0; }
+.onboard-promise-title { font-weight: 720; line-height: 1.35; }
+.onboard-promise-body { color: var(--text-2); font-size: var(--fs-3); line-height: 1.5; }
+
+/* ---- step 4: see it work ---- */
+.onboard-demo { display: flex; flex-direction: column; min-block-size: 0; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface-2); overflow: hidden; }
+.onboard-demo-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-block-size: 3.25rem; padding-inline: var(--s-4) var(--s-2); border-block-end: 1px solid var(--line); }
+.onboard-demo-state { display: inline-flex; align-items: center; gap: .5rem; min-inline-size: 0; color: var(--text-2); font-size: var(--fs-2); font-weight: 700; }
+.onboard-demo-state .eq { color: var(--a); }
+.onboard .onboard-demo-toggle { min-block-size: 2.75rem; flex: none; }
+.onboard-stream {
+  display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3);
+  block-size: clamp(13rem, 40dvh, 20rem); overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth;
+}
+.onboard-stream:focus-visible { outline-offset: -3px; }
+.onboard .bubble { max-inline-size: 94%; }
+.onboard .bubble-actions { display: none; }
+.onboard .onboard-stream .say { font-size: var(--fs-5); }
+.onboard-demo-idle { display: grid; justify-items: center; gap: var(--s-3); margin: auto; padding: var(--s-4); max-inline-size: 32ch; text-align: center; color: var(--text-2); line-height: 1.5; }
+.onboard-demo-idle .empty-art { inline-size: 4rem; block-size: 4rem; border-radius: 1.25rem; }
+.onboard-demo-idle .empty-art .icon { inline-size: 1.8rem; block-size: 1.8rem; }
+.onboard-privacy { display: flex; align-items: flex-start; gap: .6rem; color: var(--text-2); font-size: var(--fs-3); line-height: 1.5; }
+.onboard-privacy .icon { flex: none; color: var(--ok); margin-block-start: .1rem; }
+
+.onboard-langlist .langopt { inline-size: 100%; }
+
+/* Short screens: less air, smaller art. */
+@media (max-height: 40rem) {
+  .onboard-step { gap: var(--s-4); }
+  .onboard-hero { block-size: 9rem; }
+  .onboard-mark { inline-size: 5rem; block-size: 5rem; border-radius: 1.5rem; }
+  .onboard-stream { block-size: 11rem; }
+}
+
+/* ================================================================================================
+   Practice — "Say it yourself"
+   ================================================================================================ */
+.practice { display: flex; flex-direction: column; gap: var(--s-5); padding-block-end: var(--s-2); }
+
+.practice-card { display: grid; gap: var(--s-3); padding: var(--s-5); border-radius: var(--r-xl); background: var(--grad-soft); }
+.practice .practice-phrase { font-size: clamp(1.5rem, 1.15rem + 1.8vw, 2rem); line-height: 1.5; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.practice-roman { color: var(--text-2); font-size: var(--fs-4); font-style: italic; line-height: 1.5; overflow-wrap: anywhere; }
+.practice-voice { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-block-start: var(--s-2); }
+.practice-voice .btn { flex: 1 1 8rem; min-block-size: 3rem; }
+.practice-voice .btn .eq { block-size: 1rem; }
+.practice-note { display: flex; align-items: flex-start; gap: .6rem; color: var(--text-2); font-size: var(--fs-3); line-height: 1.5; }
+.practice-note .icon { flex: none; margin-block-start: .1rem; }
+
+/* What was heard: a solid line under words that came across, a dotted one (and a warmer colour) under the rest. */
+.practice-word { text-decoration-line: underline; text-decoration-thickness: .09em; text-underline-offset: .32em; text-decoration-skip-ink: none; }
+.practice-word.is-said { text-decoration-style: solid; text-decoration-color: var(--ok); }
+.practice-word.is-missed { text-decoration-style: dotted; text-decoration-thickness: .13em; text-decoration-color: var(--warn); color: var(--warn); }
+.practice-legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); color: var(--text-2); font-size: var(--fs-2); line-height: 1.5; }
+.practice-key { display: inline-flex; align-items: center; gap: .45rem; }
+.practice-key i { inline-size: 1.25rem; border-block-end: .16rem solid var(--ok); }
+.practice-key i.is-missed { border-block-end: .2rem dotted var(--warn); }
+
+.practice-turn { display: grid; gap: var(--s-3); }
+.practice-stage { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-3) var(--s-3); }
+.practice-live { display: grid; gap: .2rem; flex: 1; min-inline-size: 0; }
+.practice-status { font-weight: 650; line-height: 1.4; color: var(--text); }
+.practice-interim { min-block-size: 1.55em; color: var(--text-2); overflow-wrap: anywhere; }
+.practice .mic[disabled] { opacity: .55; }
+
+.practice-only { display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-4); border-radius: var(--r-lg); background: var(--surface-2); color: var(--text-2); font-size: var(--fs-3); line-height: 1.55; }
+.practice-only-art { display: grid; place-items: center; flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--r-md); background: var(--a-soft); color: var(--a); }
+.practice-only-text { display: grid; gap: var(--s-3); justify-items: start; min-inline-size: 0; }
+.practice-only-text .btn { min-block-size: 2.75rem; white-space: normal; text-align: start; }
+
+.practice-result { display: grid; gap: var(--s-4); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-1); animation: rise var(--dur-3) var(--ease) both; }
+.practice-score { --ring: var(--text-3); display: flex; align-items: center; gap: var(--s-4); }
+.practice-score[data-band="great"], .practice-score[data-band="good"] { --ring: var(--ok); }
+.practice-score[data-band="close"] { --ring: var(--warn); }
+.practice-ring { position: relative; display: grid; place-items: center; flex: none; inline-size: 5rem; block-size: 5rem; }
+.practice-ring svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; transform: rotate(-90deg); }
+.practice-ring svg:dir(rtl) { transform: scaleX(-1) rotate(-90deg); }
+.practice-ring circle { fill: none; stroke-width: 6; }
+.practice-ring-track { stroke: var(--surface-3); }
+.practice-ring-value { stroke: var(--ring); stroke-linecap: round; }
+.practice-ring-number { position: relative; font-size: var(--fs-5); font-weight: 780; letter-spacing: -.01em; }
+.practice-verdict { display: grid; gap: var(--s-2); min-inline-size: 0; }
+.practice-cheer { font-size: var(--fs-4); font-weight: 700; line-height: 1.4; }
+.practice-heard { display: grid; gap: .1rem; }
+.practice-heard-label { color: var(--text-3); font-size: var(--fs-1); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.practice-heard-text { color: var(--text-2); overflow-wrap: anywhere; }
+.practice-after { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.practice-best .icon { color: var(--warn); }

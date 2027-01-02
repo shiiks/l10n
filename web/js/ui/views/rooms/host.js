@@ -251,9 +251,8 @@ export function mountHost(root, ctx, hooks) {
   const dock = h('div.dock.rooms-dock', [problem, status, h('div.dock-row', [mic.el]), announce]);
   mount(root, h('div.rooms-host', [invite, audience, transcript, dock]));
 
-  ctx.setActions([
-    h('button.btn.btn-danger', { type: 'button', onclick: () => confirmEnd(null) }, [icon('x', { class: 'icon-sm' }), t('rooms.host.end')]),
-  ]);
+  // "End room" sits with the audience, not in the top bar: on a phone the bar has no room for a worded button.
+  const endButton = h('button.btn.btn-danger.rooms-end-btn', { type: 'button', onclick: () => confirmEnd(null) }, [icon('stop', { class: 'icon-sm' }), t('rooms.host.end')]);
 
   // ---- invitation -----------------------------------------------------------------------------
   /** @type {SVGElement|null|undefined} */ let qr;
@@ -343,6 +342,8 @@ export function mountHost(root, ctx, hooks) {
       h('div.rooms-audience-head', [
         h(`div.rooms-audience-count${grew ? '.is-new' : ''}`, [icon('users'), h('span', t('common.count.listeners', { count: total }))]),
         room.demo ? h('span.chip.chip-grad', [icon('sparkles'), t('rooms.demoBadge')]) : null,
+        h('span.grow'),
+        endButton,
       ]),
       total
         ? h('div.cluster.rooms-audience-langs', { role: 'group', 'aria-label': spoken }, langs.map(([code, count]) => h(`span.chip.chip-lg.rooms-langchip${shown.has(code) ? '' : '.is-new'}`, { 'data-lang': code, 'aria-hidden': 'true' }, [

@@ -367,7 +367,7 @@ export function openPractice(app, { text, lang, roman }) {
       h('span.practice-key', { 'aria-hidden': 'true' }, [h('i.is-said'), t('practice.legend.said')]),
       missed.length ? h('span.practice-key', { 'aria-hidden': 'true' }, [h('i.is-missed'), t('practice.legend.missed')]) : null,
       h('span.sr-only', t('practice.summary', { said: last.words.length - missed.length, total: last.words.length })),
-      missed.length ? h('span.sr-only', [t('practice.summary.missed'), ' ', h('span', { lang }, fmt.list(missed.map((word) => word.text)))]) : null,
+      missed.length ? h('span.sr-only', [t('practice.missedWords'), ' ', h('span', { lang }, fmt.list(missed.map((word) => word.text)))]) : null,
     ]);
   }
 

@@ -144,7 +144,7 @@ export default {
     /** @returns {Request} */
     const wanted = () => ({
       token: 0, text: input.value, key: fold(input.value), from: from(), to: to(),
-      opts: `${adaptOn()}|${toneOk ? store.get('features.formality') || 'auto' : ''}`,
+      opts: `${adaptOn()}|${toneOk ? store.get('features.formality') || 'auto' : 'auto'}`,
     });
     /** @param {Request|null} a @param {Request} b */
     const same = (a, b) => Boolean(a) && a.key === b.key && a.from === b.from && a.to === b.to && a.opts === b.opts;

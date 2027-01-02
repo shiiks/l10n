@@ -495,7 +495,7 @@ export default {
       let blocked = false;
       if (!navigator.onLine && !app.demo) {
         const route = await app.privacyRoute().catch(() => null);
-        blocked = !route || [route.stt, route.mt].filter(Boolean).some((stage_) => stage_.where !== 'device' && stage_.where !== 'box');
+        blocked = Boolean(route) && [route.stt, route.mt].filter(Boolean).some((part) => part.where !== 'device' && part.where !== 'box');
       }
       if (disposed) return;
       offline.hidden = !blocked;
