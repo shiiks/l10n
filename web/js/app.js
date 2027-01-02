@@ -255,13 +255,16 @@ export async function initApp() {
 
   await i18n.init();
   for (const entry of listDeviceLocales(store)) {
+    if (entry.overlay) continue;   // corrections to a locale that ships with the app
     const lang = app.langs?.getLang(entry.tag);
     i18n.addLocale({ tag: entry.tag, name: lang?.autonym || entry.tag, english: lang?.name || entry.tag });
   }
-  i18n.deviceLoader = async (tag) => {
+  const madeHere = async (tag) => {
     const made = await readDeviceLocale(await app.db, tag);
     return made ? freshMessages(made, i18n.fallback).messages : null;
   };
+  i18n.deviceLoader = madeHere;
+  i18n.overlayLoader = async (tag) => (listDeviceLocales(store).some((entry) => entry.overlay && entry.tag === tag) ? madeHere(tag) : null);
   const localeFor = (wanted) => (wanted === 'auto' ? i18n.negotiate(navigator.languages || [navigator.language]) : wanted);
   await i18n.setLocale(query.get('locale') || localeFor(store.get('ui.locale')), { region: app.region(), digits: store.get('ui.digits') });
   store.subscribe('ui.locale', (wanted) => {

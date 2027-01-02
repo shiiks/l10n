@@ -1275,6 +1275,8 @@ export const engines = [{
   /** @param {import('./registry.js').EngineContext} ctx */
   create(ctx) {
     return {
+      /** The glossary and register as a session instruction; pass the result as `systemInstruction`. */
+      buildInstruction,
       /**
        * A live session, not yet connected: `await session.connect()`, then `attachStream()` or `sendSamples()`.
        * Credentials and the model are read from the settings at this moment.

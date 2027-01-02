@@ -300,6 +300,15 @@ class I18n extends Emitter {
      * @type {((tag: string) => Promise<Record<string, string>|null>)|null}
      */
     this.deviceLoader = null;
+    /**
+     * Corrections made on this device to a locale that ships with the app; they win over the shipped text.
+     * @type {((tag: string) => Promise<Record<string, string>|null>)|null}
+     */
+    this.overlayLoader = null;
+    /** True while texts carry invisible marks naming their message (correcting in place). */
+    this.marking = false;
+    /** @type {Map<string, number>|null} */
+    this._keyIndex = null;
   }
 
   /**
@@ -325,7 +334,11 @@ class I18n extends Emitter {
       if (!this.deviceLoader) return null;
       try { return await this.deviceLoader(tag); } catch { return null; }
     }
-    return this._load(tag);
+    const shipped = await this._load(tag);
+    if (!shipped || !this.overlayLoader) return shipped;
+    let corrections = null;
+    try { corrections = await this.overlayLoader(tag); } catch { corrections = null; }
+    return corrections ? { ...shipped, ...corrections } : shipped;
   }
 
   /**
@@ -440,13 +453,37 @@ class I18n extends Emitter {
       if (!this._warned.has(key)) { this._warned.add(key); console.warn(`[i18n] missing message "${key}"`); }
       return key;
     }
+    const mark = this.marking ? this._markOf(key) : '';
     try {
-      return formatMessage(message, params, locale);
+      return formatMessage(message, params, locale) + mark;
     } catch (err) {
       if (!this._warned.has(key)) { this._warned.add(key); console.error(`[i18n] bad message "${key}"`, err); }
       const source = this.fallback[key];
-      try { return source ? formatMessage(source, params, 'en') : key; } catch { return key; }
+      try { return source ? formatMessage(source, params, 'en') + mark : key; } catch { return key; }
     }
+  }
+
+  /** @param {string} key */
+  _markOf(key) {
+    if (!this._keyIndex) this._keyIndex = new Map(Object.keys(this.fallback).map((name, index) => [name, index]));
+    const index = this._keyIndex.get(key);
+    return index === undefined ? '' : markFor(index);
+  }
+
+  /**
+   * Mark (or stop marking) every text with the message it came from, and redraw. See ui/incontext.js.
+   * @param {boolean} on
+   */
+  setMarking(on) {
+    if (this.marking === Boolean(on)) return;
+    this.marking = Boolean(on);
+    this.emit('change', { locale: this.locale, dir: this.dir });
+  }
+
+  /** The message keys whose text appears in `text` (only while marking is on). @param {string} text @returns {string[]} */
+  keysIn(text) {
+    const names = Object.keys(this.fallback);
+    return [...new Set(marksIn(text).map((index) => names[index]).filter(Boolean))];
   }
 
   /**
@@ -536,6 +573,40 @@ class I18n extends Emitter {
       return null;
     }
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Invisible marks: which message a piece of text on screen came from
+// ---------------------------------------------------------------------------------------------
+// While someone corrects the wording in place (ui/incontext.js), every text that t() returns ends with a few
+// invisible characters that spell the number of its message. They are default-ignorable format characters
+// (U+2060–U+2064): never drawn, no effect on joining or shaping, unlike the zero-width joiners.
+const MARK_EDGE = '\u2063';
+const MARK_DIGITS = ['\u2060', '\u2061', '\u2062', '\u2064'];
+const MARK_PATTERN = /\u2063([\u2060\u2061\u2062\u2064]+)\u2063/g;
+
+/** @param {number} index @returns {string} */
+export function markFor(index) {
+  let digits = '';
+  let rest = index;
+  do { digits = MARK_DIGITS[rest % 4] + digits; rest = Math.floor(rest / 4); } while (rest > 0);
+  return MARK_EDGE + digits + MARK_EDGE;
+}
+
+/** The message numbers marked in a text, in order of appearance. @param {string} text @returns {number[]} */
+export function marksIn(text) {
+  const found = [];
+  for (const match of String(text ?? '').matchAll(MARK_PATTERN)) {
+    let index = 0;
+    for (const ch of match[1]) index = index * 4 + MARK_DIGITS.indexOf(ch);
+    found.push(index);
+  }
+  return found;
+}
+
+/** The text without its marks. @param {string} text */
+export function stripMarks(text) {
+  return String(text ?? '').replace(MARK_PATTERN, '');
 }
 
 export const i18n = new I18n();

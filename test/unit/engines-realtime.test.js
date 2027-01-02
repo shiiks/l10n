@@ -1182,6 +1182,7 @@ describe('engine descriptor', () => {
     const turns = [];
     const rt = engine.open({ target: 'hi', id: 'a', endpoint: 'ws://mock.test/live', WebSocketImpl: FakeSocket, onTurn: (turn) => turns.push(turn) });
     assert.ok(rt instanceof RealtimeTranslator);
+    assert.equal(engine.buildInstruction, buildInstruction, 'the instruction builder travels with the engine');
     assert.equal(rt.active, false, 'not connected yet');
     assert.equal(rt.model, 'gemini-4-live-translate');
     const socket = await connected(rt);

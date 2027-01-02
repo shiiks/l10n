@@ -77,9 +77,10 @@ export const LIMITS = Object.freeze({
 const SYSTEM_CLOCK = {
   now: () => Date.now(),
   setTimeout: (fn, ms) => {
+    /** @type {any} */
     const handle = setTimeout(fn, ms);
     // Under Node a forgotten room must not keep the process alive; browsers return a number (no unref).
-    if (typeof handle === 'object' && typeof handle?.unref === 'function') handle.unref();
+    if (typeof handle?.unref === 'function') handle.unref();
     return handle;
   },
   clearTimeout: (handle) => clearTimeout(handle),
@@ -481,7 +482,7 @@ export class RoomHost extends Emitter {
     if (this._links.size) {
       // Guests hang up when they read `end`; wait for that, but not for long.
       await new Promise((resolve) => {
-        const timer = this._clock.setTimeout(resolve, this._opts.graceMs);
+        const timer = this._clock.setTimeout(() => resolve(undefined), this._opts.graceMs);
         this._allGone = () => { this._clock.clearTimeout(timer); resolve(undefined); };
       });
       this._allGone = null;
@@ -582,8 +583,9 @@ export class RoomHost extends Emitter {
     link.lastSeen = now;
     if (message.t === 'join') this._onJoin(link, message, now);
     else if (message.t === 'bye') this._drop(link, true);
+    else if (!link.member) this.stats.ignored += 1;   // not joined (or dropped): staying silent makes the guest rejoin
     else if (message.t === 'ping') this._send(link, { t: 'pong', ts: message.ts });
-    else if (message.t === 'lang' && link.member) {
+    else if (message.t === 'lang') {
       if (link.member.lang !== message.lang) {
         link.member.lang = message.lang;
         this.emit('audience', this.totals);

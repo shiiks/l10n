@@ -916,12 +916,14 @@ function buildMagnitudeRegex(words) {
 
 /**
  * Digits with the grouping the language writes: '.' and ',' always; no-break spaces always (nobody types one between
- * two numbers by accident); a plain space or an apostrophe only where that is the language's thousands separator.
+ * two numbers by accident); a plain space where the language groups with spaces or writes a decimal comma (the
+ * ISO style "1 234 567,89" is common across continental Europe); an apostrophe only where it is the thousands mark.
  * @param {string} lang
  */
 function buildDigitsRegex(lang) {
-  const group = foldKey(numberSeparators(lang).group);
-  const spaces = `\\u00A0\\u202F\\u2009${/^\s$/u.test(group) ? ' ' : ''}`;
+  const separators = numberSeparators(lang);
+  const group = foldKey(separators.group);
+  const spaces = `\\u00A0\\u202F\\u2009${/^\s$/u.test(group) || separators.decimal === ',' ? ' ' : ''}`;
   const apostrophe = group === "'" ? "|'\\d{3}(?!\\d)" : '';
   return new RegExp(`\\d+(?:[.,\\u066B\\u066C]\\d+|[${spaces}]\\d{3}(?!\\d)${apostrophe})*`, 'yu');
 }
@@ -1664,7 +1666,8 @@ export function detectQuantities(text, lang, opts) {
   const candidates = resolveOverlaps([...findDates(scan), ...findTimes(scan), ...findAmounts(scan)]);
   return candidates.map(({ from, to, ...rest }) => {
     const start = scan.f.starts[from];
-    const end = scan.f.ends[to - 1];
+    // Marks that folding dropped (a nukta, a combining accent) still belong to the last matched letter.
+    const end = scan.f.ends[to - 1] + /^\p{M}*/u.exec(text.slice(scan.f.ends[to - 1]))[0].length;
     /** @type {Quantity} */
     const quantity = { kind: rest.kind, start, end, source: text.slice(start, end), value: rest.value, unit: rest.unit };
     for (const [key, value] of Object.entries(rest)) if (value !== undefined) quantity[key] = value;

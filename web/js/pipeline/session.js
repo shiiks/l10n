@@ -882,18 +882,30 @@ export class Session extends Emitter {
     while (ear.queue.length && !ear.dead && run === this._run) {
       const { chunk, times } = ear.queue.shift();
       this._busy(1, ear.side);
-      const started = this.now();
-      let result = null;
       try {
-        result = await ear.stt.transcribe(chunk, ear.lang, { signal: this._abort.signal });
-      } catch (err) {
-        if (run === this._run) this._report(err, FATAL.has(codeOf(err)) && codeOf(err) !== 'unsupported-language');
+        await this._heard(ear, run, chunk, times);      // hands over to the chain before "thinking" is released
       } finally {
         if (run === this._run) this._busy(-1);
       }
-      if (run !== this._run || ear.dead) return;
-      const text = normaliseText(result?.text);
-      if (!text) continue;
+    }
+  }
+
+  /**
+   * Transcribe one captured utterance and pass it on.
+   * @param {any} ear @param {number} run @param {Float32Array} chunk @param {any} times
+   */
+  async _heard(ear, run, chunk, times) {
+    const started = this.now();
+    let result = null;
+    try {
+      result = await ear.stt.transcribe(chunk, ear.lang, { signal: this._abort.signal });
+    } catch (err) {
+      if (run === this._run) this._report(err, FATAL.has(codeOf(err)) && codeOf(err) !== 'unsupported-language');
+    }
+    if (run !== this._run || ear.dead) return;
+    const text = normaliseText(result?.text);
+    if (!text) return;
+    {
       /** @type {Side} */
       const side = ear.side || this._sideOf(text, result.lang);
       let lang = ear.lang;
@@ -1156,7 +1168,7 @@ export class Session extends Emitter {
     if (update.kind === 'input') {
       link.heard = text;
       link.heardLang = this._known(update.lang) || link.heardLang;
-      if (!link.startedAt) link.startedAt = this.now();
+      if (!link.startedAt) { link.startedAt = this.now(); link.heardAt = this._clock(); }
       if (link.seg && !update.final) { link.seg.source.text = text; this.emit('segment', link.seg); }
       return;
     }
@@ -1164,7 +1176,10 @@ export class Session extends Emitter {
     if (!link.seg) {
       link.seg = this._segment(link.speaker, this._liveSource(link));
       link.seg.target.engine = link.engine.id || 'gemini-live';
-      if (link.startedAt) link.seg.ms.total = Math.max(0, Math.round(this.now() - link.startedAt));
+      if (link.startedAt) {          // the turn began when its first words were heard, not when the translation did
+        link.seg.t0 = Math.min(link.seg.t0, link.heardAt);
+        link.seg.ms.total = Math.max(0, Math.round(this.now() - link.startedAt));
+      }
     }
     link.seg.source.text = link.heard;
     link.seg.target.text = text;
@@ -1299,6 +1314,7 @@ export class Session extends Emitter {
       return Promise.resolve();
     }
     this.emit('segment', seg);
+    this._busy(1, seg.side);         // counted from now, not from its turn in the queue: no flicker back to "listening"
     const job = () => (run === this._run ? this._process(seg, run, opts) : undefined);
     const next = this._chain.then(job, job);
     this._chain = next.catch(() => {});
@@ -1323,9 +1339,8 @@ export class Session extends Emitter {
   /** Translate, localise, publish and speak one utterance. @param {Segment} seg @param {number} run @param {{signal?: AbortSignal}} opts */
   async _process(seg, run, opts) {
     const signal = opts.signal || this._abort.signal;
-    if (!seg.source.text) { this.segments.delete(seg.id); return; }
-    this._busy(1, seg.side);
     try {
+      if (!seg.source.text) { this.segments.delete(seg.id); return; }
       await this._translate(seg, signal);
       if (run !== this._run || signal.aborted) throw new AppError('aborted');
       seg.ms.total = (seg.ms.stt || 0) + (seg.ms.mt || 0);

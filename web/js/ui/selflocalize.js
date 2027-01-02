@@ -7,7 +7,7 @@
  * string and exported as a locale file to contribute back.
  */
 import { h, mount } from '../core/dom.js';
-import { i18n, t, fmt, parseMessage, messageArgs } from '../core/i18n.js';
+import { i18n, t, fmt, parseMessage, messageArgs, stripMarks } from '../core/i18n.js';
 import { store } from '../core/store.js';
 import { downloadFile } from '../core/util.js';
 import { icon } from './icons.js';
@@ -175,6 +175,7 @@ export async function openSelfLocalize(app) {
     if (entries.length !== listDeviceLocales(store).length) {
       store.set('ui.deviceLocales', listDeviceLocales(store).filter((entry) => entries.some((known) => known.locale.tag === entry.tag)));
     }
+    const canCorrect = i18n.locale !== 'en' && !/-X[AB]$/.test(i18n.locale);
     mount(body, [
       h('p.muted.selfloc-lead', t('selfloc.intro')),
       app.demo ? h('div.banner', [icon('flask'), h('div', t('selfloc.demo'))]) : null,
@@ -184,6 +185,13 @@ export async function openSelfLocalize(app) {
           ? h('div.selfloc-list', entries.map(({ locale, counts }) => item(locale, counts)))
           : h('p.faint.selfloc-none', t('selfloc.list.empty')),
       ]),
+      canCorrect ? h('button.row.selfloc-inplace', {
+        type: 'button',
+        onclick: async () => { sheet.close(); (await import('./incontext.js')).startCorrecting(app); },
+      }, [
+        h('div.avatar-mark', [icon('edit')]),
+        h('div.row-main', [h('div.row-title', t('selfloc.incontext.start')), h('div.row-sub', t('selfloc.incontext.start.hint'))]),
+      ]) : null,
     ]);
     sheet.setFoot([
       h('button.btn.btn-primary', { type: 'button', onclick: add }, [icon('plus', { class: 'icon-sm' }), t('selfloc.add')]),
@@ -195,11 +203,29 @@ export async function openSelfLocalize(app) {
     const { own, here } = namesOf(app, locale.tag);
     const active = i18n.locale === locale.tag;
     const behind = counts.stale + counts.missing;
+    const title = h('div.row-title', { lang: locale.tag, dir: 'auto' }, [own, here ? h('span.faint.selfloc-here', { lang: i18n.locale }, ` · ${here}`) : null]);
+    if (locale.overlay) {
+      // Corrections to a language that ships with the app.
+      return h('article.selfloc-item', { class: active && 'is-active' }, [
+        h('div.selfloc-item-head', [
+          h('div.avatar-mark.selfloc-badge', { 'aria-hidden': 'true' }, langBadge(locale.tag)),
+          h('div.row-main', [title, h('div.row-sub', t('selfloc.overlay.status', { count: locale.edited.length, when: fmt.relative(locale.updatedAt) }))]),
+          active ? h('span.chip.chip-ok', t('selfloc.row.active')) : null,
+        ]),
+        h('div.cluster.selfloc-actions', [
+          h('button.btn.btn-outline.btn-sm', { type: 'button', onclick: () => { sheet.close(); openLocaleReview(app, locale.tag, { filter: 'edited' }); } }, [icon('edit', { class: 'icon-sm' }), t('selfloc.review')]),
+          h('button.btn.btn-ghost.btn-icon.btn-sm.selfloc-remove', {
+            type: 'button', 'aria-label': t('common.remove'), title: t('common.remove'),
+            onclick: () => remove(locale.tag),
+          }, [icon('trash')]),
+        ]),
+      ]);
+    }
     return h('article.selfloc-item', { class: active && 'is-active' }, [
       h('div.selfloc-item-head', [
         h('div.avatar-mark.selfloc-badge', { 'aria-hidden': 'true' }, langBadge(locale.tag)),
         h('div.row-main', [
-          h('div.row-title', { lang: locale.tag, dir: 'auto' }, [own, here ? h('span.faint.selfloc-here', { lang: i18n.locale }, ` · ${here}`) : null]),
+          title,
           h('div.row-sub', t('selfloc.row.status', { translated: counts.translated, total: counts.total, when: fmt.relative(locale.updatedAt) })),
           behind ? h('div.row-sub.selfloc-behind', t('selfloc.row.stale', { count: behind })) : null,
         ]),
@@ -226,22 +252,24 @@ export async function openSelfLocalize(app) {
 
   async function remove(tag) {
     const { own } = namesOf(app, tag);
-    const sure = await app.confirm({ title: t('selfloc.remove.title', { language: own }), message: t('selfloc.remove.message'), confirm: t('common.remove'), danger: true });
+    const sure = await app.confirm({ title: stripMarks(t('selfloc.remove.title', { language: own })), message: t('selfloc.remove.message'), confirm: t('common.remove'), danger: true });
     if (!sure) return;
+    const overlay = listDeviceLocales(store).some((entry) => entry.tag === tag && entry.overlay);
     await deleteDeviceLocale(db, store, tag);
-    i18n.removeLocale(tag);
+    if (!overlay) i18n.removeLocale(tag);
     if (i18n.locale === tag) {
-      store.set('ui.locale', 'auto');
-      await i18n.setLocale(i18n.negotiate(navigator.languages || [navigator.language]), { region: app.region(), digits: store.get('ui.digits') });
+      const next = overlay ? tag : i18n.negotiate(navigator.languages || [navigator.language]);
+      if (!overlay) store.set('ui.locale', 'auto');
+      await i18n.setLocale(next, { region: app.region(), digits: store.get('ui.digits') });
       sheet.close();
-      openSelfLocalize(app);   // every label here just changed language
+      openSelfLocalize(app);   // every label here just changed
       return;
     }
     await home();
   }
 
   async function add() {
-    const taken = listDeviceLocales(store).map((entry) => entry.tag);
+    const taken = listDeviceLocales(store).filter((entry) => !entry.overlay).map((entry) => entry.tag);
     const code = await pickLanguage(app, { title: t('selfloc.pick'), exclude: ['en', ...taken] });
     if (!code) return;
     const shipped = shippedFor(code);
@@ -376,35 +404,45 @@ export async function openSelfLocalize(app) {
 }
 
 /**
- * Read and correct a device-made interface language, string by string; export it to contribute.
- * @param {App} app @param {string} tag
+ * @typedef {Object} LocaleEditor   one interface language open for correction
+ * @property {string} tag
+ * @property {DeviceLocale} locale          the record kept on this device (made here, or corrections to a shipped one)
+ * @property {string[]} keys                every message key, in catalogue order
+ * @property {(key: string) => string} valueOf     the text in use for a message ('' when it is still in English)
+ * @property {(key: string) => boolean} hasText
+ * @property {(key: string) => HTMLElement} row    an editable row: English, the translation, what went wrong
+ * @property {() => Promise<void>} flush           resolves when every correction is saved
+ * @property {() => Record<string, string>} file   the whole locale as it would ship
  */
-export async function openLocaleReview(app, tag) {
+
+/**
+ * Open an interface language for correction. A language that ships with the app gets a record of its own on
+ * the first correction; that record holds only the corrected messages and is laid over the shipped text.
+ * @param {App} app @param {string} tag
+ * @returns {Promise<LocaleEditor|null>} null for English and for a language the app has no text in
+ */
+export async function openLocaleEditor(app, tag) {
+  if (!tag || tag === 'en' || /-X[AB]$/.test(tag)) return null;
   const db = await app.db;
-  const locale = await readDeviceLocale(db, tag).catch(() => null);
-  if (!locale) return null;
-  const { own } = namesOf(app, tag);
   const source = i18n.fallback;
   const keys = Object.keys(source);
-  const isDone = (key) => locale.sourceOf[key] === source[key] && locale.messages[key] !== undefined;
+  let locale = await readDeviceLocale(db, tag).catch(() => null);
+  const shipped = i18n.available.some((entry) => entry.tag === tag && !entry.device);
+  if (!locale && !shipped) return null;
+  const now = Date.now();
+  if (!locale) locale = { tag, overlay: true, messages: {}, sourceOf: {}, edited: [], engine: '', where: '', createdAt: now, updatedAt: now };
+  const base = locale.overlay ? (await i18n.loadJson(`${tag}.json`)) || {} : {};
+  const record = locale;
 
-  let filter = 'all';
-  let query = '';
-  let limit = PAGE;
-
-  const list = h('div.selfloc-rows');
-  const count = h('div.faint.selfloc-rows-count', { 'aria-live': 'polite' });
-  const filters = h('div.cluster', { role: 'group', 'aria-label': t('selfloc.review.title', { language: own }) });
-  const search = /** @type {HTMLInputElement} */ (h('input.input', {
-    type: 'search', placeholder: t('selfloc.review.search'), 'aria-label': t('selfloc.review.search'), autocomplete: 'off',
-    oninput: () => { query = search.value.trim().toLocaleLowerCase(); limit = PAGE; render(); },
-  }));
+  const isMine = (key) => record.sourceOf[key] === source[key] && record.messages[key] !== undefined;
+  const valueOf = (key) => (isMine(key) ? record.messages[key] : typeof base[key] === 'string' ? base[key] : '');
+  const hasText = (key) => isMine(key) || typeof base[key] === 'string';
 
   // Writes are serialised so a quick second correction cannot overtake the first.
   let saving = Promise.resolve();
   const persist = () => {
-    locale.updatedAt = Date.now();
-    saving = saving.then(async () => { await writeDeviceLocale(db, store, locale, source); }).catch((err) => console.warn('[selfloc] save failed', err));
+    record.updatedAt = Date.now();
+    saving = saving.then(async () => { await writeDeviceLocale(db, store, record, source); }).catch((err) => console.warn('[selfloc] save failed', err));
     return saving;
   };
 
@@ -415,15 +453,14 @@ export async function openLocaleReview(app, tag) {
     const field = /** @type {HTMLTextAreaElement} */ (h('textarea.textarea.selfloc-edit', {
       rows: Math.min(6, Math.max(1, Math.ceil(english.length / 48))),
       lang: tag, dir: 'auto', spellcheck: true,
-      'aria-label': t('selfloc.review.translation', { english }),
+      'aria-label': stripMarks(t('selfloc.review.translation', { english })),
       placeholder: english,
     }));
-    field.value = isDone(key) ? locale.messages[key] : '';
-    const mark = h('span.chip.chip-info.selfloc-mine', { hidden: !locale.edited.includes(key) }, t('selfloc.review.filter.edited'));
+    field.value = valueOf(key);
+    const mark = h('span.chip.chip-info.selfloc-mine', { hidden: !record.edited.includes(key) }, t('selfloc.review.filter.edited'));
     field.addEventListener('change', async () => {
       const value = field.value.trim();
-      const before = isDone(key) ? locale.messages[key] : '';
-      if (value === before) { field.removeAttribute('aria-invalid'); status.textContent = ''; return; }
+      if (value === valueOf(key)) { field.removeAttribute('aria-invalid'); status.textContent = ''; return; }
       const problem = checkEdit(english, value);
       if (problem) {
         field.setAttribute('aria-invalid', 'true');
@@ -433,9 +470,9 @@ export async function openLocaleReview(app, tag) {
         return;
       }
       field.removeAttribute('aria-invalid');
-      locale.messages[key] = value;
-      locale.sourceOf[key] = english;
-      if (!locale.edited.includes(key)) locale.edited.push(key);
+      record.messages[key] = value;
+      record.sourceOf[key] = english;
+      if (!record.edited.includes(key)) record.edited.push(key);
       mark.hidden = false;
       i18n.patch(tag, key, value);
       await persist();
@@ -449,38 +486,59 @@ export async function openLocaleReview(app, tag) {
     ]);
   }
 
+  return {
+    tag, locale: record, keys, valueOf, hasText, row,
+    flush: () => saving,
+    file: () => Object.fromEntries(keys.filter(hasText).map((key) => [key, valueOf(key)])),
+  };
+}
+
+/**
+ * Read and correct an interface language, phrase by phrase; export it to contribute.
+ * @param {App} app @param {string} tag
+ * @param {{filter?: 'all'|'missing'|'edited'}} [opts]
+ */
+export async function openLocaleReview(app, tag, opts = {}) {
+  const editor = await openLocaleEditor(app, tag);
+  if (!editor) return null;
+  const { own } = namesOf(app, tag);
+  const source = i18n.fallback;
+
+  let filter = opts.filter || 'all';
+  let query = '';
+  let limit = PAGE;
+
+  const list = h('div.selfloc-rows');
+  const count = h('div.faint.selfloc-rows-count', { 'aria-live': 'polite' });
+  const filters = h('div.cluster', { role: 'group', 'aria-label': t('selfloc.review.title', { language: own }) });
+  const search = /** @type {HTMLInputElement} */ (h('input.input', {
+    type: 'search', placeholder: t('selfloc.review.search'), 'aria-label': t('selfloc.review.search'), autocomplete: 'off',
+    oninput: () => { query = search.value.trim().toLocaleLowerCase(); limit = PAGE; render(); },
+  }));
+
   function matches(key) {
-    if (filter === 'missing' && isDone(key)) return false;
-    if (filter === 'edited' && !locale.edited.includes(key)) return false;
+    if (filter === 'missing' && editor.hasText(key)) return false;
+    if (filter === 'edited' && !editor.locale.edited.includes(key)) return false;
     if (!query) return true;
     return key.toLocaleLowerCase().includes(query)
       || source[key].toLocaleLowerCase().includes(query)
-      || String(locale.messages[key] ?? '').toLocaleLowerCase().includes(query);
+      || editor.valueOf(key).toLocaleLowerCase().includes(query);
   }
 
   function render() {
-    const shown = keys.filter(matches);
+    const shown = editor.keys.filter(matches);
     mount(filters, ['all', 'missing', 'edited'].map((value) => h('button.chip.chip-lg', {
       type: 'button', class: filter === value && 'chip-a', 'aria-pressed': String(filter === value),
       onclick: () => { filter = value; limit = PAGE; render(); },
     }, t(`selfloc.review.filter.${value}`))));
     count.textContent = t('selfloc.review.count', { count: shown.length });
     mount(list, [
-      ...shown.slice(0, limit).map(row),
+      ...shown.slice(0, limit).map(editor.row),
       shown.length > limit
         ? h('button.btn.btn-outline.selfloc-more', { type: 'button', onclick: () => { limit += PAGE; render(); } }, t('selfloc.review.more'))
         : null,
     ]);
   }
-
-  const exportFile = async () => {
-    await saving;
-    /** @type {Record<string, string>} */
-    const out = {};
-    for (const key of keys) if (isDone(key)) out[key] = locale.messages[key];
-    downloadFile(`${tag}.json`, 'application/json', `${JSON.stringify(out, null, 2)}\n`);
-    app.toast(t('common.export.saved', { format: `${tag}.json` }), { tone: 'ok' });
-  };
 
   const sheet = app.openSheet({
     title: t('selfloc.review.title', { language: own }),
@@ -494,7 +552,7 @@ export async function openLocaleReview(app, tag) {
     ]),
     foot: [
       h('div.selfloc-export', [
-        h('button.btn.btn-outline', { type: 'button', onclick: exportFile }, [icon('download', { class: 'icon-sm' }), t('selfloc.export')]),
+        h('button.btn.btn-outline', { type: 'button', onclick: () => exportLocale(app, editor) }, [icon('download', { class: 'icon-sm' }), t('selfloc.export')]),
         h('div.faint.selfloc-export-hint', t('selfloc.export.hint', { language: own })),
       ]),
       h('button.btn.btn-primary', { type: 'button', onclick: () => sheet.close() }, t('common.done')),
@@ -502,4 +560,14 @@ export async function openLocaleReview(app, tag) {
   });
   render();
   return sheet;
+}
+
+/**
+ * Save the locale as the file the project ships (`<tag>.json`), corrections included.
+ * @param {App} app @param {LocaleEditor} editor
+ */
+export async function exportLocale(app, editor) {
+  await editor.flush();
+  downloadFile(`${editor.tag}.json`, 'application/json', `${JSON.stringify(editor.file(), null, 2)}\n`);
+  app.toast(stripMarks(t('common.export.saved', { format: `${editor.tag}.json` })), { tone: 'ok' });
 }

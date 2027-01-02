@@ -1,0 +1,246 @@
+{
+  "from.role": {
+    "message": "From",
+    "description": "Small label above the name of the language being translated FROM, on the button at the top of the input card of the Text (typed translator) screen. One short word."
+  },
+  "to.role": {
+    "message": "To",
+    "description": "Small label above the name of the language being translated INTO, on the button at the top of the result card of the Text screen. One short word."
+  },
+  "from.pick": {
+    "message": "Translate from",
+    "description": "Title of the language picker that opens when the user chooses the language of the text they typed."
+  },
+  "to.pick": {
+    "message": "Translate into",
+    "description": "Title of the language picker that opens when the user chooses the language they want the translation in."
+  },
+  "from.detected": {
+    "message": "Detected: {language}",
+    "description": "Shown on the source-language button when the app worked out the language of the typed text by itself. {language} is a language name in the interface language, e.g. “Hindi”. Keep it short."
+  },
+  "input.label": {
+    "message": "Text to translate",
+    "description": "Accessible name (read by screen readers) of the large text box where the user types or pastes the message to translate."
+  },
+  "input.placeholder": {
+    "message": "Type or paste a message…",
+    "description": "Greyed-out prompt inside the empty text box on the Text screen."
+  },
+  "count": {
+    "message": "{count, plural, one {# character} other {# characters}}",
+    "description": "Running count under the text box. {count} is how many characters the user has typed."
+  },
+  "limit.notice": {
+    "message": "That's more than {limit} characters. Long texts take longer, and some translation services cut them short.",
+    "description": "Gentle warning under the text box when the typed text is very long. {limit} is an already formatted number such as “5,000”. The user can still translate."
+  },
+  "paste": {
+    "message": "Paste",
+    "description": "Button under the text box: inserts whatever is on the clipboard into the text box."
+  },
+  "paste.denied": {
+    "message": "Your browser didn't allow pasting with this button. Long-press the box, or use your keyboard, to paste.",
+    "description": "Short message shown when the browser refuses to read the clipboard after the user tapped Paste. Tells them how to paste by hand."
+  },
+  "paste.empty": {
+    "message": "There's no text on the clipboard.",
+    "description": "Short message shown when the user tapped Paste but the clipboard holds no text."
+  },
+  "clear": {
+    "message": "Clear",
+    "description": "Button under the text box: empties the text box and the translation."
+  },
+  "shortcut": {
+    "message": "{keys} translates right away",
+    "description": "Small hint under the text box on computers with a keyboard. {keys} is a key combination such as “Ctrl + Enter” or “⌘ + Enter”. The app normally translates by itself when the user pauses typing; this key combination skips the wait."
+  },
+  "swap": {
+    "message": "Translate the other way",
+    "description": "Accessible name and tooltip of the round button between the two cards. It moves the translation into the text box and exchanges the two languages."
+  },
+  "out.label": {
+    "message": "Translation",
+    "description": "Accessible name (read by screen readers) of the card that shows the translated text."
+  },
+  "out.placeholder": {
+    "message": "The translation appears here — with distances, prices, times and dates in the reader's own terms.",
+    "description": "Greyed-out text in the empty result card before anything has been translated. It explains the product's promise: quantities are converted for the reader, not just translated."
+  },
+  "same.notice": {
+    "message": "This already looks like {language}.",
+    "description": "Notice in the result card when the typed text is already in the language the user asked to translate into. {language} is a language name, e.g. “Spanish”."
+  },
+  "same.action": {
+    "message": "Translate into {language} instead",
+    "description": "Button next to the “already looks like…” notice. {language} is the user's own language. Tapping it changes the target language."
+  },
+  "action.speak": {
+    "message": "Listen",
+    "description": "Button under the translation: reads the translation aloud in the target language."
+  },
+  "speak.demo": {
+    "message": "Voices are switched off in the samples.",
+    "description": "Short message when the user taps Listen while the app is showing sample translations (demo mode), where nothing is spoken."
+  },
+  "practice.unavailable": {
+    "message": "Pronunciation practice isn't available right now.",
+    "description": "Short message when the “Say it yourself” pronunciation practice could not be opened."
+  },
+  "share.title": {
+    "message": "Translation",
+    "description": "Title passed to the phone's share sheet when the user shares a translation with another app."
+  },
+  "locale.summary": {
+    "message": "Localized for {region}: {measurement, select, us {US units} uk {British units} other {metric units}}, money in {currency}, times in {zone}.",
+    "description": "One plain sentence under the translation that names the conventions quantities are converted to for the reader. {region} is a country name (e.g. “India”), {currency} a currency name in the plural (e.g. “Indian rupees”), {zone} a time zone name (e.g. “India Standard Time”). The middle part names the measurement system: metric (kilometres, kilograms, °C), US (miles, pounds, °F) or British (miles, stones, °C)."
+  },
+  "locale.off": {
+    "message": "Quantities stay exactly as written. Switch this on to convert units, money, times and dates for the reader.",
+    "description": "Sentence shown in place of the “Localized for…” sentence when the user has switched quantity conversion off."
+  },
+  "locale.switch": {
+    "message": "Localize quantities",
+    "description": "Accessible name of the on/off switch next to the “Localized for…” sentence. On: distances, weights, temperatures, money, clock times and dates in the text are converted for the reader."
+  },
+  "locale.change": {
+    "message": "Change",
+    "description": "Link after the “Localized for…” sentence. Opens the settings page where region, units, currency and time zone are chosen. One short word."
+  },
+  "locale.copy": {
+    "message": "Copy with conversions",
+    "description": "Button shown when the translation contains converted quantities. Copies the translation together with the converted values (e.g. “5 miles (≈ 8 km)”)."
+  },
+  "locale.copied": {
+    "message": "Copied with conversions",
+    "description": "Confirmation after the user tapped “Copy with conversions”."
+  },
+  "conversions.inline": {
+    "message": "{source} ({value})",
+    "description": "How a converted value is written after the original quantity inside the copied translation. {source} is the quantity as written (e.g. “$20”), {value} the converted value (e.g. “₹1,870”). Use the brackets your language uses."
+  },
+  "conversions.inlineApprox": {
+    "message": "{source} (≈ {value})",
+    "description": "Same as the previous message, for a rounded or approximate conversion. {source} is the quantity as written (e.g. “5 miles”), {value} the converted value (e.g. “8 km”). ≈ means “about”."
+  },
+  "conversions.line": {
+    "message": "{source} = {value}",
+    "description": "One line of the list of conversions added under a copied translation when the values cannot be placed inside the text. {source} is the quantity as written (e.g. “3 PM EST”), {value} the converted value (e.g. “1:30 am IST”)."
+  },
+  "conversions.lineApprox": {
+    "message": "{source} ≈ {value}",
+    "description": "Same as the previous message, for a rounded or approximate conversion (e.g. “5 miles ≈ 8 km”)."
+  },
+  "conversions.lineNote": {
+    "message": "{line} ({note})",
+    "description": "A conversion line followed by a remark. {line} is the finished line (e.g. “3 PM EST = 1:30 am IST”), {note} a short remark such as “next day”."
+  },
+  "tone.label": {
+    "message": "Tone",
+    "description": "Accessible name of a three-way choice in the result card: how formal the translation should sound. Only shown with AI translation engines."
+  },
+  "tone.auto": {
+    "message": "Auto",
+    "description": "Tone choice: keep the tone of the original text. Very short, it sits on a small button."
+  },
+  "tone.formal": {
+    "message": "Formal",
+    "description": "Tone choice: polite, formal forms of address. Very short, it sits on a small button."
+  },
+  "tone.casual": {
+    "message": "Casual",
+    "description": "Tone choice: friendly, familiar forms of address. Very short, it sits on a small button."
+  },
+  "tone.autoHint": {
+    "message": "Match the tone of what you wrote",
+    "description": "Tooltip of the “Auto” tone choice."
+  },
+  "tone.formalHint": {
+    "message": "Polite forms, as for someone you don't know",
+    "description": "Tooltip of the “Formal” tone choice."
+  },
+  "tone.casualHint": {
+    "message": "Friendly forms, as for someone you know well",
+    "description": "Tooltip of the “Casual” tone choice."
+  },
+  "examples.title": {
+    "message": "See what localizing means",
+    "description": "Heading above a few example messages on the empty Text screen. “Localizing” = adapting a message to the reader's country, not only translating the words."
+  },
+  "examples.lead": {
+    "message": "Tap a message. It comes back translated — and with units, money, times and idioms in the reader's own terms.",
+    "description": "One or two short sentences under the examples heading, explaining what happens when an example is tapped."
+  },
+  "example.1.label": {
+    "message": "A meeting abroad",
+    "description": "Short label of the first example message (it contains a clock time with a time zone, a date, a distance and a price)."
+  },
+  "example.1.text": {
+    "message": "The meeting is at 3 PM EST on 03/04/2027. It is 5 miles from the hotel and the taxi is about $20.",
+    "description": "First example message the user can tap to see it translated. IMPORTANT: keep the American-style quantities exactly as they are (3 PM EST, 03/04/2027, 5 miles, $20) and write them the way an American would inside a sentence of your language — the app's job is to convert them for the reader."
+  },
+  "example.2.label": {
+    "message": "A recipe",
+    "description": "Short label of the second example message (an oven temperature and a weight)."
+  },
+  "example.2.text": {
+    "message": "Bake at 350°F for 45 minutes, then let the 2 lb loaf cool.",
+    "description": "Second example message the user can tap. IMPORTANT: keep 350°F and 2 lb exactly as written — the app converts them for the reader."
+  },
+  "example.3.label": {
+    "message": "A call across time zones",
+    "description": "Short label of the third example message (a clock time given in another time zone)."
+  },
+  "example.3.text": {
+    "message": "Our call starts at 9:30 am Eastern tomorrow — please join five minutes early.",
+    "description": "Third example message the user can tap. IMPORTANT: keep “9:30 am Eastern” (US Eastern Time) as written — the app converts it to the reader's time zone."
+  },
+  "example.4.label": {
+    "message": "An idiom",
+    "description": "Short label of the fourth example message (an expression that must not be translated word for word)."
+  },
+  "example.4.text": {
+    "message": "Break a leg tonight — the whole team is rooting for you!",
+    "description": "Fourth example message the user can tap. “Break a leg” is an English idiom meaning “good luck” (said to performers). Use an idiom of your own language that would be wrong if translated word for word."
+  },
+  "recent.title": {
+    "message": "Recent",
+    "description": "Heading of the list of the last few translations made on the Text screen."
+  },
+  "recent.clear": {
+    "message": "Clear all",
+    "description": "Button next to the “Recent” heading: removes every entry from the list of recent translations."
+  },
+  "recent.cleared": {
+    "message": "Recent translations cleared",
+    "description": "Confirmation after the list of recent translations was emptied. An “Undo” button follows it."
+  },
+  "recent.undo": {
+    "message": "Undo",
+    "description": "Button in the confirmation shown after clearing recent translations: brings the list back."
+  },
+  "recent.pair": {
+    "message": "{from} → {to}",
+    "description": "Small caption of one recent translation: the two languages. {from} and {to} are language names, e.g. “English → Hindi”. Keep the arrow pointing from the original language to the translation in your writing direction."
+  },
+  "recent.open": {
+    "message": "Open again: {text}",
+    "description": "Accessible name (read by screen readers) of one entry in the list of recent translations. {text} is the beginning of the original message."
+  },
+  "error.offline": {
+    "message": "You're offline, and this translation service needs the internet. It will try again as soon as you're back online.",
+    "description": "Message in the result card when a translation failed because the device has no connection."
+  },
+  "demo.badge": {
+    "message": "Sample translations",
+    "description": "Small badge shown on the Text screen while the app runs in demonstration mode: translations are prepared samples, not made live."
+  },
+  "demo.hint": {
+    "message": "You're looking at prepared samples. Tap an example to see a full translation.",
+    "description": "Tooltip of the “Sample translations” badge in demonstration mode."
+  },
+  "demo.note.idiom": {
+    "message": "“Break a leg” wishes someone good luck. It was translated by meaning, not word for word.",
+    "description": "Interpreter's note shown under the sample translation of the idiom example. Explains why the translation does not mention a leg."
+  }
+}

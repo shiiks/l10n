@@ -1429,6 +1429,490 @@
     ],
     "plural": false
   },
+  "listen.action.export": {
+    "message": "Export captions",
+    "description": "Accessible name and tooltip of the download button in the top bar of the Listen screen. Opens a panel to save the captions as subtitles or a transcript.",
+    "args": [],
+    "plural": false
+  },
+  "listen.action.popout": {
+    "message": "Pop out captions",
+    "description": "Accessible name and tooltip of a top-bar button (desktop only). Opens the captions in a small always-on-top window so they stay visible over another tab.",
+    "args": [],
+    "plural": false
+  },
+  "listen.action.stage": {
+    "message": "Stage mode",
+    "description": "Accessible name and tooltip of the full-screen button in the top bar of the Listen screen. Shows the captions very large on a black full screen, for an audience or an accessibility display.",
+    "args": [],
+    "plural": false
+  },
+  "listen.cleared": {
+    "message": "Captions cleared",
+    "description": "Short confirmation shown in a toast after the user clears the captions.",
+    "args": [],
+    "plural": false
+  },
+  "listen.elapsed": {
+    "message": "Listening for {time}",
+    "description": "Screen-reader label of the small timer next to the microphone button. {time} is an already formatted duration such as '1 min 15 sec'.",
+    "args": [
+      "time"
+    ],
+    "plural": false
+  },
+  "listen.empty.demo": {
+    "message": "Watch a demo",
+    "description": "Button on the empty Listen screen. Plays a scripted sample so the user can see captions without a microphone.",
+    "args": [],
+    "plural": false
+  },
+  "listen.empty.file.body": {
+    "message": "It plays here with subtitles in your language, and can be spoken aloud as a dub.",
+    "description": "Explanation under the headline inside the file drop area of the Listen screen. One sentence.",
+    "args": [],
+    "plural": false
+  },
+  "listen.empty.file.choose": {
+    "message": "Choose a file",
+    "description": "Button inside the file drop area that opens the device's file picker for audio and video files.",
+    "args": [],
+    "plural": false
+  },
+  "listen.empty.file.dropNow": {
+    "message": "Drop the file to open it",
+    "description": "Replaces the headline of the drop area while the user is dragging a file over the screen.",
+    "args": [],
+    "plural": false
+  },
+  "listen.empty.file.title": {
+    "message": "Drop a video or audio file",
+    "description": "Headline inside the large drop area of the Listen screen when 'File' is the chosen sound source. The user can drag a file onto it.",
+    "args": [],
+    "plural": false
+  },
+  "listen.empty.mic.body": {
+    "message": "Start listening and point this device at whoever is speaking. Their words appear here as large captions, with units, money and times converted for you.",
+    "description": "Explanation under the headline of the empty Listen screen (microphone source). Two short sentences at most.",
+    "args": [],
+    "plural": false
+  },
+  "listen.empty.mic.title": {
+    "message": "Follow anything, in your language",
+    "description": "Headline of the empty Listen screen when the microphone is the chosen sound source. One short line.",
+    "args": [],
+    "plural": false
+  },
+  "listen.empty.tab.body": {
+    "message": "Start, choose the tab that is playing a video, webinar or call, and turn on “Also share tab audio”. Captions stay here while you watch.",
+    "description": "Explanation under the headline of the empty Listen screen (tab audio source). The quoted words are the name of a checkbox in the browser's own sharing dialog; translate them the way your browser shows them if you know it.",
+    "args": [],
+    "plural": false
+  },
+  "listen.empty.tab.title": {
+    "message": "Caption any tab",
+    "description": "Headline of the empty Listen screen when 'Tab audio' is the chosen sound source. One short line.",
+    "args": [],
+    "plural": false
+  },
+  "listen.export.empty": {
+    "message": "Nothing to export yet. Captions are saved from the moment you start listening.",
+    "description": "Toast shown when the user presses Export before any caption exists.",
+    "args": [],
+    "plural": false
+  },
+  "listen.export.title": {
+    "message": "Listen",
+    "description": "Title written into exported subtitle and transcript files made from the Listen screen.",
+    "args": [],
+    "plural": false
+  },
+  "listen.file.audioOnly": {
+    "message": "Audio",
+    "description": "Small badge on the placeholder shown instead of a picture when the loaded file has sound only. One word.",
+    "args": [],
+    "plural": false
+  },
+  "listen.file.change": {
+    "message": "Choose another file",
+    "description": "Button next to the name of the loaded file; opens the file picker to replace it.",
+    "args": [],
+    "plural": false
+  },
+  "listen.file.name": {
+    "message": "File: {name}",
+    "description": "Screen-reader label of the loaded file's name shown under the player. {name} is the file name.",
+    "args": [
+      "name"
+    ],
+    "plural": false
+  },
+  "listen.file.unplayable": {
+    "message": "This browser cannot play that file. Try an MP4, WebM, MP3 or WAV version.",
+    "description": "Error shown when the browser fails to decode the chosen media file. The file-format names stay as they are.",
+    "args": [],
+    "plural": false
+  },
+  "listen.file.wrongType": {
+    "message": "That is not a video or audio file. Choose an MP4, WebM, MP3, M4A or WAV file.",
+    "description": "Error shown when the user drops or picks a file that is not audio or video. The file-format names stay as they are.",
+    "args": [],
+    "plural": false
+  },
+  "listen.jump": {
+    "message": "{count, plural, =0 {Jump to latest} one {# new caption} other {# new captions}}",
+    "description": "Floating pill button at the bottom of the caption area, shown when the user has scrolled up to read earlier captions. Tapping it returns to the newest caption. {count} is how many captions arrived since they scrolled up; with 0 it just says where the button goes.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "listen.line.details": {
+    "message": "Show details of this caption",
+    "description": "Tooltip of a finished caption line. Tapping the line opens a panel with the original words, converted units and the meaning check.",
+    "args": [],
+    "plural": false
+  },
+  "listen.media.pause": {
+    "message": "Pause",
+    "description": "Accessible name of the large round button at the bottom of the Listen screen while a file is playing.",
+    "args": [],
+    "plural": false
+  },
+  "listen.media.pick": {
+    "message": "Choose a file to play",
+    "description": "Accessible name of the large round button at the bottom of the Listen screen when 'File' is the source and no file is loaded yet. Opens the file picker.",
+    "args": [],
+    "plural": false
+  },
+  "listen.media.play": {
+    "message": "Play",
+    "description": "Accessible name of the large round button at the bottom of the Listen screen when a file is loaded and paused.",
+    "args": [],
+    "plural": false
+  },
+  "listen.mic.start": {
+    "message": "Start listening",
+    "description": "Accessible name of the large round microphone button at the bottom of the Listen screen when nothing is running.",
+    "args": [],
+    "plural": false
+  },
+  "listen.mic.startTab": {
+    "message": "Choose a tab and start listening",
+    "description": "Accessible name of the large round button at the bottom of the Listen screen when 'Tab audio' is the source. Pressing it opens the browser's tab-sharing dialog.",
+    "args": [],
+    "plural": false
+  },
+  "listen.mic.stop": {
+    "message": "Stop listening",
+    "description": "Accessible name of the large round button at the bottom of the Listen screen while it is listening.",
+    "args": [],
+    "plural": false
+  },
+  "listen.mixer.original": {
+    "message": "Original volume",
+    "description": "Label of the slider that sets how loud the file's own sound stays while the translation is spoken.",
+    "args": [],
+    "plural": false
+  },
+  "listen.mixer.originalValue": {
+    "message": "Original volume {percent}",
+    "description": "Screen-reader value text of the original-volume slider. {percent} is an already formatted percentage such as '12%'.",
+    "args": [
+      "percent"
+    ],
+    "plural": false
+  },
+  "listen.mixer.speakHint": {
+    "message": "A voice reads each subtitle over the quieter original.",
+    "description": "Hint under the 'Speak the translation' switch in the dubbing mixer.",
+    "args": [],
+    "plural": false
+  },
+  "listen.mixer.title": {
+    "message": "Dubbing",
+    "description": "Small heading of the two audio controls under a video or audio file: the volume of the original sound and whether the translation is spoken over it.",
+    "args": [],
+    "plural": false
+  },
+  "listen.panel.demo": {
+    "message": "Demo",
+    "description": "Small badge in the header of the caption area while a scripted sample (not the real microphone) is playing. One word.",
+    "args": [],
+    "plural": false
+  },
+  "listen.panel.label": {
+    "message": "Live captions",
+    "description": "Accessible name of the large caption area of the Listen screen. Not visible; read by screen readers.",
+    "args": [],
+    "plural": false
+  },
+  "listen.pip.away.body": {
+    "message": "Switch to the tab you are watching — the captions stay on top.",
+    "description": "Explanation under 'Captions are in the floating window'.",
+    "args": [],
+    "plural": false
+  },
+  "listen.pip.away.title": {
+    "message": "Captions are in the floating window",
+    "description": "Headline shown in the caption area of the main page while the captions are displayed in the separate always-on-top window.",
+    "args": [],
+    "plural": false
+  },
+  "listen.pip.failed": {
+    "message": "The floating window could not be opened. The captions stay here.",
+    "description": "Toast shown when the browser refuses to open the always-on-top caption window.",
+    "args": [],
+    "plural": false
+  },
+  "listen.pip.return": {
+    "message": "Bring captions back",
+    "description": "Button that closes the floating caption window and shows the captions in the page again.",
+    "args": [],
+    "plural": false
+  },
+  "listen.pip.title": {
+    "message": "Live captions — l10n",
+    "description": "Title of the small always-on-top caption window. 'l10n' is the product name and stays as it is.",
+    "args": [],
+    "plural": false
+  },
+  "listen.problem.chooseTab": {
+    "message": "Choose a tab again",
+    "description": "Button under the 'no sound in the shared tab' error; reopens the browser's tab-sharing dialog.",
+    "args": [],
+    "plural": false
+  },
+  "listen.problem.dismiss": {
+    "message": "Dismiss this message",
+    "description": "Accessible name of the small close button on an error message in the caption area.",
+    "args": [],
+    "plural": false
+  },
+  "listen.problem.micDenied": {
+    "message": "Allow the microphone for this site — use the lock or settings icon in the address bar — then try again.",
+    "description": "Hint shown under the error message when the browser blocked the microphone. Tells the user how to fix it.",
+    "args": [],
+    "plural": false
+  },
+  "listen.problem.offline": {
+    "message": "You are offline, and the engines you chose need the internet. Reconnect, or switch to on-device engines in Settings.",
+    "description": "Warning shown in the caption area when the device has no connection and the selected speech or translation services run in the cloud.",
+    "args": [],
+    "plural": false
+  },
+  "listen.problem.tabNoAudio": {
+    "message": "Choose a browser tab rather than a window or the whole screen, and turn on “Also share tab audio”.",
+    "description": "Hint shown under the error message when the shared tab or screen carried no sound. The quoted words are the name of a checkbox in the browser's sharing dialog.",
+    "args": [],
+    "plural": false
+  },
+  "listen.role.speak": {
+    "message": "They speak",
+    "description": "Small label above the language button that chooses the language being spoken by the person, video or tab the user is listening to. The language name (or 'Detect automatically') follows on the next line.",
+    "args": [],
+    "plural": false
+  },
+  "listen.role.want": {
+    "message": "Captions in",
+    "description": "Small label above the language button that chooses the language the captions are shown in (the user's own language). The language name follows on the next line, e.g. 'Captions in / English'.",
+    "args": [],
+    "plural": false
+  },
+  "listen.source.file": {
+    "message": "File",
+    "description": "Option in the sound-source switch of the Listen screen: open a video or audio file from the device. One word if possible.",
+    "args": [],
+    "plural": false
+  },
+  "listen.source.fileHint": {
+    "message": "Caption and dub a video or audio file",
+    "description": "Tooltip of the File option in the sound-source switch.",
+    "args": [],
+    "plural": false
+  },
+  "listen.source.label": {
+    "message": "Where the sound comes from",
+    "description": "Accessible name of the three-way switch at the top of the Listen screen (Microphone / Tab audio / File). Not visible; read by screen readers.",
+    "args": [],
+    "plural": false
+  },
+  "listen.source.mic": {
+    "message": "Microphone",
+    "description": "Option in the sound-source switch of the Listen screen: listen to the room through the device microphone. Keep it to one or two words.",
+    "args": [],
+    "plural": false
+  },
+  "listen.source.micHint": {
+    "message": "Caption someone speaking near you",
+    "description": "Tooltip of the Microphone option in the sound-source switch.",
+    "args": [],
+    "plural": false
+  },
+  "listen.source.tab": {
+    "message": "Tab audio",
+    "description": "Option in the sound-source switch of the Listen screen: listen to the sound of another browser tab (a video, a webinar, a call). Keep it to one or two words.",
+    "args": [],
+    "plural": false
+  },
+  "listen.source.tabHint": {
+    "message": "Caption a video, webinar or call playing in another tab",
+    "description": "Tooltip of the Tab audio option in the sound-source switch.",
+    "args": [],
+    "plural": false
+  },
+  "listen.speak.off": {
+    "message": "Captions only — nothing is spoken",
+    "description": "Toast after the user turns off speaking of the translation.",
+    "args": [],
+    "plural": false
+  },
+  "listen.speak.on": {
+    "message": "Translation will be spoken aloud",
+    "description": "Toast after the user turns on speaking of the translation.",
+    "args": [],
+    "plural": false
+  },
+  "listen.speak.toggle": {
+    "message": "Speak the translation",
+    "description": "Accessible name and tooltip of the loudspeaker toggle next to the microphone button, and label of the switch in the dubbing mixer under a video. When on, each caption is also read aloud in the user's language.",
+    "args": [],
+    "plural": false
+  },
+  "listen.stage.escape": {
+    "message": "Press Esc to exit",
+    "description": "Small hint at the top of the full-screen caption display on devices with a keyboard. Esc is the Escape key.",
+    "args": [],
+    "plural": false
+  },
+  "listen.stage.exit": {
+    "message": "Exit stage mode",
+    "description": "Button in the corner of the full-screen caption display; returns to the normal screen.",
+    "args": [],
+    "plural": false
+  },
+  "listen.stage.label": {
+    "message": "Stage mode",
+    "description": "Accessible name of the full-screen caption display. Not visible.",
+    "args": [],
+    "plural": false
+  },
+  "listen.stage.waiting": {
+    "message": "Waiting for speech…",
+    "description": "Shown dimmed on the full-screen caption display before anything has been said.",
+    "args": [],
+    "plural": false
+  },
+  "listen.subs.label": {
+    "message": "Subtitles",
+    "description": "Accessible name of the subtitle overlay drawn on top of the video. Not visible.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tab.browser.body": {
+    "message": "Chrome and Edge on a computer can. Here you can play the sound out loud and use the microphone, or open the file.",
+    "description": "Explanation under 'This browser cannot share tab audio'. Chrome and Edge are browser names and stay untranslated. Two buttons follow: 'Use the microphone' and 'Open a file'.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tab.browser.title": {
+    "message": "This browser cannot share tab audio",
+    "description": "Headline shown on a computer whose browser does not support sharing the sound of a tab.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tab.ended": {
+    "message": "Tab sharing ended. Start again to keep listening.",
+    "description": "Toast shown when the user (or the browser) stopped sharing the tab whose sound was being captioned.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tab.phone.body": {
+    "message": "Phones and tablets cannot share the sound of another tab. Play it out loud and use the microphone, or open the file here.",
+    "description": "Explanation under 'Tab audio needs a computer'. Says plainly why it is unavailable and what to do instead. Two buttons follow: 'Use the microphone' and 'Open a file'.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tab.phone.title": {
+    "message": "Tab audio needs a computer",
+    "description": "Headline shown on phones and tablets when the user chooses the 'Tab audio' source, which only works in desktop browsers.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tab.useFile": {
+    "message": "Open a file",
+    "description": "Button that switches the sound source of the Listen screen to a video or audio file.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tab.useMic": {
+    "message": "Use the microphone",
+    "description": "Button that switches the sound source of the Listen screen to the microphone.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tools.clear": {
+    "message": "Clear captions",
+    "description": "Accessible name and tooltip of the bin button in the caption area header. Removes all captions from the screen and stops listening.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tools.glyphLarger": {
+    "message": "A+",
+    "description": "Visible label of the 'larger captions' button: a capital letter that represents text in your script, followed by a plus sign. Use one representative letter of your alphabet.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tools.glyphSmaller": {
+    "message": "A−",
+    "description": "Visible label of the 'smaller captions' button: a capital letter that represents text in your script, followed by a minus sign. Use one representative letter of your alphabet.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tools.larger": {
+    "message": "Larger captions",
+    "description": "Accessible name and tooltip of the button (shown as a large letter A with a plus) that makes the caption text larger.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tools.original": {
+    "message": "Original",
+    "description": "Toggle button in the header of the caption area. When on, each caption also shows the words in the language that was actually spoken, above the translation. One word if possible.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tools.originalHint": {
+    "message": "Show the original words above each caption",
+    "description": "Tooltip and accessible name of the 'Original' toggle in the caption area header.",
+    "args": [],
+    "plural": false
+  },
+  "listen.tools.size": {
+    "message": "Caption size {percent}",
+    "description": "Announced by screen readers and shown briefly after the caption size is changed. {percent} is an already formatted percentage such as '120%'.",
+    "args": [
+      "percent"
+    ],
+    "plural": false
+  },
+  "listen.tools.smaller": {
+    "message": "Smaller captions",
+    "description": "Accessible name and tooltip of the button (shown as a small letter A with a minus) that makes the caption text smaller.",
+    "args": [],
+    "plural": false
+  },
+  "listen.waiting.file": {
+    "message": "Press play. Subtitles follow the file.",
+    "description": "Shown in the empty caption area when a file is loaded but has not been played yet.",
+    "args": [],
+    "plural": false
+  },
+  "listen.waiting.live": {
+    "message": "Listening. Captions appear here as soon as someone speaks.",
+    "description": "Shown in the empty caption area after listening has started but before anything was said.",
+    "args": [],
+    "plural": false
+  },
   "nav.converse": {
     "message": "Converse",
     "description": "Navigation tab: two-way, face-to-face interpreted conversation. One short word.",
@@ -1794,6 +2278,52 @@
     "args": [],
     "plural": false
   },
+  "selfloc.incontext.bar.mouse": {
+    "message": "Right-click any text to correct it",
+    "description": "Instruction in a small bar while the correction mode is on, for a mouse.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.incontext.bar.touch": {
+    "message": "Press and hold any text to correct it",
+    "description": "Instruction in a small bar while the correction mode is on, for touch screens.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.incontext.count": {
+    "message": "{count, plural, one {# correction so far} other {# corrections so far}}",
+    "description": "Shown in the bar of the correction mode: how many texts the user has corrected in this session.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "selfloc.incontext.saved": {
+    "message": "{count, plural, one {# correction saved on this device} other {# corrections saved on this device}}",
+    "description": "Confirmation when the correction mode ends.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "selfloc.incontext.start": {
+    "message": "Correct the wording in place",
+    "description": "Button that starts a mode in which the user can fix the translation of any text directly where it appears in the app.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.incontext.start.hint": {
+    "message": "Go through the app and fix any text where you see it.",
+    "description": "Hint under the button that starts correcting in place.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.incontext.title": {
+    "message": "Correct this text",
+    "description": "Title of the small dialog in which one piece of interface text is corrected.",
+    "args": [],
+    "plural": false
+  },
   "selfloc.intro": {
     "message": "l10n can put its own buttons and messages into a language that it does not come in yet. The text is translated once and saved on this device. After that it works offline. Your conversations are never sent for this.",
     "description": "Explanation at the top of the dialog. 'l10n' is the app name. Reassure: only the app's own interface text is translated; nothing the user says.",
@@ -1811,6 +2341,15 @@
     "description": "Heading above the list of interface languages that were machine-translated on this device.",
     "args": [],
     "plural": false
+  },
+  "selfloc.overlay.status": {
+    "message": "{count, plural, one {# correction of yours} other {# corrections of yours}} to the built-in translation · updated {when}",
+    "description": "Status line for a language that comes with the app and that the user has corrected on this device. {when} is a relative time such as '2 days ago'.",
+    "args": [
+      "count",
+      "when"
+    ],
+    "plural": true
   },
   "selfloc.pick": {
     "message": "Translate the app into…",
@@ -2085,6 +2624,409 @@
   "status.thinking": {
     "message": "Translating…",
     "description": "Status: speech was heard and is being translated.",
+    "args": [],
+    "plural": false
+  },
+  "text.action.speak": {
+    "message": "Listen",
+    "description": "Button under the translation: reads the translation aloud in the target language.",
+    "args": [],
+    "plural": false
+  },
+  "text.clear": {
+    "message": "Clear",
+    "description": "Button under the text box: empties the text box and the translation.",
+    "args": [],
+    "plural": false
+  },
+  "text.conversions.inline": {
+    "message": "{source} ({value})",
+    "description": "How a converted value is written after the original quantity inside the copied translation. {source} is the quantity as written (e.g. “$20”), {value} the converted value (e.g. “₹1,870”). Use the brackets your language uses.",
+    "args": [
+      "source",
+      "value"
+    ],
+    "plural": false
+  },
+  "text.conversions.inlineApprox": {
+    "message": "{source} (≈ {value})",
+    "description": "Same as the previous message, for a rounded or approximate conversion. {source} is the quantity as written (e.g. “5 miles”), {value} the converted value (e.g. “8 km”). ≈ means “about”.",
+    "args": [
+      "source",
+      "value"
+    ],
+    "plural": false
+  },
+  "text.conversions.line": {
+    "message": "{source} = {value}",
+    "description": "One line of the list of conversions added under a copied translation when the values cannot be placed inside the text. {source} is the quantity as written (e.g. “3 PM EST”), {value} the converted value (e.g. “1:30 am IST”).",
+    "args": [
+      "source",
+      "value"
+    ],
+    "plural": false
+  },
+  "text.conversions.lineApprox": {
+    "message": "{source} ≈ {value}",
+    "description": "Same as the previous message, for a rounded or approximate conversion (e.g. “5 miles ≈ 8 km”).",
+    "args": [
+      "source",
+      "value"
+    ],
+    "plural": false
+  },
+  "text.conversions.lineNote": {
+    "message": "{line} ({note})",
+    "description": "A conversion line followed by a remark. {line} is the finished line (e.g. “3 PM EST = 1:30 am IST”), {note} a short remark such as “next day”.",
+    "args": [
+      "line",
+      "note"
+    ],
+    "plural": false
+  },
+  "text.count": {
+    "message": "{count, plural, one {# character} other {# characters}}",
+    "description": "Running count under the text box. {count} is how many characters the user has typed.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "text.demo.badge": {
+    "message": "Sample translations",
+    "description": "Small badge shown on the Text screen while the app runs in demonstration mode: translations are prepared samples, not made live.",
+    "args": [],
+    "plural": false
+  },
+  "text.demo.hint": {
+    "message": "You're looking at prepared samples. Tap an example to see a full translation.",
+    "description": "Tooltip of the “Sample translations” badge in demonstration mode.",
+    "args": [],
+    "plural": false
+  },
+  "text.demo.note.idiom": {
+    "message": "“Break a leg” wishes someone good luck. It was translated by meaning, not word for word.",
+    "description": "Interpreter's note shown under the sample translation of the idiom example. Explains why the translation does not mention a leg.",
+    "args": [],
+    "plural": false
+  },
+  "text.error.offline": {
+    "message": "You're offline, and this translation service needs the internet. It will try again as soon as you're back online.",
+    "description": "Message in the result card when a translation failed because the device has no connection.",
+    "args": [],
+    "plural": false
+  },
+  "text.example.1.label": {
+    "message": "A meeting abroad",
+    "description": "Short label of the first example message (it contains a clock time with a time zone, a date, a distance and a price).",
+    "args": [],
+    "plural": false
+  },
+  "text.example.1.text": {
+    "message": "The meeting is at 3 PM EST on 03/04/2027. It is 5 miles from the hotel and the taxi is about $20.",
+    "description": "First example message the user can tap to see it translated. IMPORTANT: keep the American-style quantities exactly as they are (3 PM EST, 03/04/2027, 5 miles, $20) and write them the way an American would inside a sentence of your language — the app's job is to convert them for the reader.",
+    "args": [],
+    "plural": false
+  },
+  "text.example.2.label": {
+    "message": "A recipe",
+    "description": "Short label of the second example message (an oven temperature and a weight).",
+    "args": [],
+    "plural": false
+  },
+  "text.example.2.text": {
+    "message": "Bake at 350°F for 45 minutes, then let the 2 lb loaf cool.",
+    "description": "Second example message the user can tap. IMPORTANT: keep 350°F and 2 lb exactly as written — the app converts them for the reader.",
+    "args": [],
+    "plural": false
+  },
+  "text.example.3.label": {
+    "message": "A call across time zones",
+    "description": "Short label of the third example message (a clock time given in another time zone).",
+    "args": [],
+    "plural": false
+  },
+  "text.example.3.text": {
+    "message": "Our call starts at 9:30 am Eastern tomorrow — please join five minutes early.",
+    "description": "Third example message the user can tap. IMPORTANT: keep “9:30 am Eastern” (US Eastern Time) as written — the app converts it to the reader's time zone.",
+    "args": [],
+    "plural": false
+  },
+  "text.example.4.label": {
+    "message": "An idiom",
+    "description": "Short label of the fourth example message (an expression that must not be translated word for word).",
+    "args": [],
+    "plural": false
+  },
+  "text.example.4.text": {
+    "message": "Break a leg tonight — the whole team is rooting for you!",
+    "description": "Fourth example message the user can tap. “Break a leg” is an English idiom meaning “good luck” (said to performers). Use an idiom of your own language that would be wrong if translated word for word.",
+    "args": [],
+    "plural": false
+  },
+  "text.examples.lead": {
+    "message": "Tap a message. It comes back translated — and with units, money, times and idioms in the reader's own terms.",
+    "description": "One or two short sentences under the examples heading, explaining what happens when an example is tapped.",
+    "args": [],
+    "plural": false
+  },
+  "text.examples.title": {
+    "message": "See what localizing means",
+    "description": "Heading above a few example messages on the empty Text screen. “Localizing” = adapting a message to the reader's country, not only translating the words.",
+    "args": [],
+    "plural": false
+  },
+  "text.from.detected": {
+    "message": "Detected: {language}",
+    "description": "Shown on the source-language button when the app worked out the language of the typed text by itself. {language} is a language name in the interface language, e.g. “Hindi”. Keep it short.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "text.from.pick": {
+    "message": "Translate from",
+    "description": "Title of the language picker that opens when the user chooses the language of the text they typed.",
+    "args": [],
+    "plural": false
+  },
+  "text.from.role": {
+    "message": "From",
+    "description": "Small label above the name of the language being translated FROM, on the button at the top of the input card of the Text (typed translator) screen. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "text.input.label": {
+    "message": "Text to translate",
+    "description": "Accessible name (read by screen readers) of the large text box where the user types or pastes the message to translate.",
+    "args": [],
+    "plural": false
+  },
+  "text.input.placeholder": {
+    "message": "Type or paste a message…",
+    "description": "Greyed-out prompt inside the empty text box on the Text screen.",
+    "args": [],
+    "plural": false
+  },
+  "text.limit.notice": {
+    "message": "That's more than {limit} characters. Long texts take longer, and some translation services cut them short.",
+    "description": "Gentle warning under the text box when the typed text is very long. {limit} is an already formatted number such as “5,000”. The user can still translate.",
+    "args": [
+      "limit"
+    ],
+    "plural": false
+  },
+  "text.locale.change": {
+    "message": "Change",
+    "description": "Link after the “Localized for…” sentence. Opens the settings page where region, units, currency and time zone are chosen. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "text.locale.copied": {
+    "message": "Copied with conversions",
+    "description": "Confirmation after the user tapped “Copy with conversions”.",
+    "args": [],
+    "plural": false
+  },
+  "text.locale.copy": {
+    "message": "Copy with conversions",
+    "description": "Button shown when the translation contains converted quantities. Copies the translation together with the converted values (e.g. “5 miles (≈ 8 km)”).",
+    "args": [],
+    "plural": false
+  },
+  "text.locale.off": {
+    "message": "Quantities stay exactly as written. Switch this on to convert units, money, times and dates for the reader.",
+    "description": "Sentence shown in place of the “Localized for…” sentence when the user has switched quantity conversion off.",
+    "args": [],
+    "plural": false
+  },
+  "text.locale.summary": {
+    "message": "Localized for {region}: {measurement, select, us {US units} uk {British units} other {metric units}}, money in {currency}, times in {zone}.",
+    "description": "One plain sentence under the translation that names the conventions quantities are converted to for the reader. {region} is a country name (e.g. “India”), {currency} a currency name in the plural (e.g. “Indian rupees”), {zone} a time zone name (e.g. “India Standard Time”). The middle part names the measurement system: metric (kilometres, kilograms, °C), US (miles, pounds, °F) or British (miles, stones, °C).",
+    "args": [
+      "currency",
+      "measurement",
+      "region",
+      "zone"
+    ],
+    "plural": false
+  },
+  "text.locale.switch": {
+    "message": "Localize quantities",
+    "description": "Accessible name of the on/off switch next to the “Localized for…” sentence. On: distances, weights, temperatures, money, clock times and dates in the text are converted for the reader.",
+    "args": [],
+    "plural": false
+  },
+  "text.out.label": {
+    "message": "Translation",
+    "description": "Accessible name (read by screen readers) of the card that shows the translated text.",
+    "args": [],
+    "plural": false
+  },
+  "text.out.placeholder": {
+    "message": "The translation appears here — with distances, prices, times and dates in the reader's own terms.",
+    "description": "Greyed-out text in the empty result card before anything has been translated. It explains the product's promise: quantities are converted for the reader, not just translated.",
+    "args": [],
+    "plural": false
+  },
+  "text.paste": {
+    "message": "Paste",
+    "description": "Button under the text box: inserts whatever is on the clipboard into the text box.",
+    "args": [],
+    "plural": false
+  },
+  "text.paste.denied": {
+    "message": "Your browser didn't allow pasting with this button. Long-press the box, or use your keyboard, to paste.",
+    "description": "Short message shown when the browser refuses to read the clipboard after the user tapped Paste. Tells them how to paste by hand.",
+    "args": [],
+    "plural": false
+  },
+  "text.paste.empty": {
+    "message": "There's no text on the clipboard.",
+    "description": "Short message shown when the user tapped Paste but the clipboard holds no text.",
+    "args": [],
+    "plural": false
+  },
+  "text.practice.unavailable": {
+    "message": "Pronunciation practice isn't available right now.",
+    "description": "Short message when the “Say it yourself” pronunciation practice could not be opened.",
+    "args": [],
+    "plural": false
+  },
+  "text.recent.clear": {
+    "message": "Clear all",
+    "description": "Button next to the “Recent” heading: removes every entry from the list of recent translations.",
+    "args": [],
+    "plural": false
+  },
+  "text.recent.cleared": {
+    "message": "Recent translations cleared",
+    "description": "Confirmation after the list of recent translations was emptied. An “Undo” button follows it.",
+    "args": [],
+    "plural": false
+  },
+  "text.recent.open": {
+    "message": "Open again: {text}",
+    "description": "Accessible name (read by screen readers) of one entry in the list of recent translations. {text} is the beginning of the original message.",
+    "args": [
+      "text"
+    ],
+    "plural": false
+  },
+  "text.recent.pair": {
+    "message": "{from} → {to}",
+    "description": "Small caption of one recent translation: the two languages. {from} and {to} are language names, e.g. “English → Hindi”. Keep the arrow pointing from the original language to the translation in your writing direction.",
+    "args": [
+      "from",
+      "to"
+    ],
+    "plural": false
+  },
+  "text.recent.title": {
+    "message": "Recent",
+    "description": "Heading of the list of the last few translations made on the Text screen.",
+    "args": [],
+    "plural": false
+  },
+  "text.recent.undo": {
+    "message": "Undo",
+    "description": "Button in the confirmation shown after clearing recent translations: brings the list back.",
+    "args": [],
+    "plural": false
+  },
+  "text.same.action": {
+    "message": "Translate into {language} instead",
+    "description": "Button next to the “already looks like…” notice. {language} is the user's own language. Tapping it changes the target language.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "text.same.notice": {
+    "message": "This already looks like {language}.",
+    "description": "Notice in the result card when the typed text is already in the language the user asked to translate into. {language} is a language name, e.g. “Spanish”.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "text.share.title": {
+    "message": "Translation",
+    "description": "Title passed to the phone's share sheet when the user shares a translation with another app.",
+    "args": [],
+    "plural": false
+  },
+  "text.shortcut": {
+    "message": "{keys} translates right away",
+    "description": "Small hint under the text box on computers with a keyboard. {keys} is a key combination such as “Ctrl + Enter” or “⌘ + Enter”. The app normally translates by itself when the user pauses typing; this key combination skips the wait.",
+    "args": [
+      "keys"
+    ],
+    "plural": false
+  },
+  "text.speak.demo": {
+    "message": "Voices are switched off in the samples.",
+    "description": "Short message when the user taps Listen while the app is showing sample translations (demo mode), where nothing is spoken.",
+    "args": [],
+    "plural": false
+  },
+  "text.swap": {
+    "message": "Translate the other way",
+    "description": "Accessible name and tooltip of the round button between the two cards. It moves the translation into the text box and exchanges the two languages.",
+    "args": [],
+    "plural": false
+  },
+  "text.to.pick": {
+    "message": "Translate into",
+    "description": "Title of the language picker that opens when the user chooses the language they want the translation in.",
+    "args": [],
+    "plural": false
+  },
+  "text.to.role": {
+    "message": "To",
+    "description": "Small label above the name of the language being translated INTO, on the button at the top of the result card of the Text screen. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "text.tone.auto": {
+    "message": "Auto",
+    "description": "Tone choice: keep the tone of the original text. Very short, it sits on a small button.",
+    "args": [],
+    "plural": false
+  },
+  "text.tone.autoHint": {
+    "message": "Match the tone of what you wrote",
+    "description": "Tooltip of the “Auto” tone choice.",
+    "args": [],
+    "plural": false
+  },
+  "text.tone.casual": {
+    "message": "Casual",
+    "description": "Tone choice: friendly, familiar forms of address. Very short, it sits on a small button.",
+    "args": [],
+    "plural": false
+  },
+  "text.tone.casualHint": {
+    "message": "Friendly forms, as for someone you know well",
+    "description": "Tooltip of the “Casual” tone choice.",
+    "args": [],
+    "plural": false
+  },
+  "text.tone.formal": {
+    "message": "Formal",
+    "description": "Tone choice: polite, formal forms of address. Very short, it sits on a small button.",
+    "args": [],
+    "plural": false
+  },
+  "text.tone.formalHint": {
+    "message": "Polite forms, as for someone you don't know",
+    "description": "Tooltip of the “Formal” tone choice.",
+    "args": [],
+    "plural": false
+  },
+  "text.tone.label": {
+    "message": "Tone",
+    "description": "Accessible name of a three-way choice in the result card: how formal the translation should sound. Only shown with AI translation engines.",
     "args": [],
     "plural": false
   }

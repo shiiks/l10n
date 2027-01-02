@@ -182,5 +182,37 @@
   "demo": {
     "message": "Sample mode: the text is marked up instead of translated.",
     "description": "Note shown in the app's demonstration mode, where no real translation engine is used."
+  },
+  "overlay.status": {
+    "message": "{count, plural, one {# correction of yours} other {# corrections of yours}} to the built-in translation · updated {when}",
+    "description": "Status line for a language that comes with the app and that the user has corrected on this device. {when} is a relative time such as '2 days ago'."
+  },
+  "incontext.start": {
+    "message": "Correct the wording in place",
+    "description": "Button that starts a mode in which the user can fix the translation of any text directly where it appears in the app."
+  },
+  "incontext.start.hint": {
+    "message": "Go through the app and fix any text where you see it.",
+    "description": "Hint under the button that starts correcting in place."
+  },
+  "incontext.bar.touch": {
+    "message": "Press and hold any text to correct it",
+    "description": "Instruction in a small bar while the correction mode is on, for touch screens."
+  },
+  "incontext.bar.mouse": {
+    "message": "Right-click any text to correct it",
+    "description": "Instruction in a small bar while the correction mode is on, for a mouse."
+  },
+  "incontext.title": {
+    "message": "Correct this text",
+    "description": "Title of the small dialog in which one piece of interface text is corrected."
+  },
+  "incontext.count": {
+    "message": "{count, plural, one {# correction so far} other {# corrections so far}}",
+    "description": "Shown in the bar of the correction mode: how many texts the user has corrected in this session."
+  },
+  "incontext.saved": {
+    "message": "{count, plural, one {# correction saved on this device} other {# corrections saved on this device}}",
+    "description": "Confirmation when the correction mode ends."
   }
 }

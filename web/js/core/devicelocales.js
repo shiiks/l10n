@@ -15,6 +15,8 @@ import { parseMessage, messageArgs } from './i18n.js';
  * @property {string} engine                       translation engine id that made it
  * @property {string} where                        where that engine runs ('device', 'google', …)
  * @property {number} createdAt  @property {number} updatedAt   ms since the epoch
+ * @property {boolean} [overlay]                    true when this holds only corrections to a locale that ships
+ *                                                  with the app (`messages` then has just the corrected keys)
  */
 
 /** @typedef {{get: (store: string, key: string) => Promise<any>, put: (store: string, value: any) => Promise<any>, delete: (store: string, key: string) => Promise<any>}} DbLike */
@@ -63,7 +65,7 @@ export function freshMessages(locale, source) {
 export async function writeDeviceLocale(db, store, locale, source) {
   await db.put('kv', { key: keyOf(locale.tag), value: locale });
   const { translated, total } = freshMessages(locale, source);
-  const entry = { tag: locale.tag, updatedAt: locale.updatedAt, translated, total };
+  const entry = { tag: locale.tag, updatedAt: locale.updatedAt, translated, total, ...(locale.overlay ? { overlay: true } : {}) };
   const list = listDeviceLocales(store).filter((known) => known.tag !== locale.tag);
   store.set('ui.deviceLocales', [...list, entry]);
   return entry;
@@ -75,7 +77,7 @@ export async function deleteDeviceLocale(db, store, tag) {
   store.set('ui.deviceLocales', listDeviceLocales(store).filter((known) => known.tag !== tag));
 }
 
-/** @param {StoreLike} store @returns {Array<{tag: string, updatedAt: number, translated: number, total: number}>} */
+/** @param {StoreLike} store @returns {Array<{tag: string, updatedAt: number, translated: number, total: number, overlay?: boolean}>} */
 export function listDeviceLocales(store) {
   const list = store.get('ui.deviceLocales');
   return Array.isArray(list) ? list.filter((entry) => entry && typeof entry.tag === 'string') : [];
