@@ -34,3 +34,6 @@ export class Emitter {
 
   removeAll() { this._handlers.clear(); }
 }
+
+/** App-wide events that have no natural owner (e.g. 'engine:progress' while a model downloads). */
+export const bus = new Emitter();

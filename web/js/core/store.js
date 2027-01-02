@@ -22,6 +22,7 @@ export function defaultState() {
       onboarded: false,
       nav: 'converse',
       offlineAnnounced: false,   // the one-time "works offline now" toast has been shown
+      deviceLocales: [],         // interface languages made on this device: [{tag, updatedAt, translated, total}]
     },
     langs: {
       a: '',                     // my language (filled on first run from the browser)

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speech engines bench</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-inline-size: 46rem; margin: 2rem auto; padding-inline: 1rem; }
+  fieldset { border: 1px solid #8884; border-radius: 8px; margin-block: 1rem; padding: 0.75rem 1rem; }
+  label, button, select, input { font: inherit; margin-inline-end: 0.75rem; }
+  button { padding: 0.35rem 0.8rem; }
+  input[type="text"] { inline-size: 22rem; max-inline-size: 100%; }
+  .row { margin-block: 0.5rem; }
+  pre { background: #8881; border-radius: 8px; padding: 0.75rem 1rem; white-space: pre-wrap; min-block-size: 6rem; }
+</style>
+</head>
+<body>
+<h1>Speech engines bench</h1>
+<p>
+  Automated checks drive this page: <code>node test/e2e/engines-speech.spec.mjs</code> (they replace the browser's
+  recogniser and synthesiser with scripted fakes).<br>
+  By hand, with the real ones: pick a language, press <em>Listen</em> and talk; press <em>Speak</em> while listening to
+  check ducking (the recogniser must not hear the app's own voice).
+</p>
+
+<fieldset>
+  <legend>Real recogniser and voices</legend>
+  <div class="row">
+    <label>Language <input id="lang" type="text" value="en" size="8" style="inline-size: 6rem"></label>
+    <button id="listen" type="button">Listen</button>
+    <button id="stop" type="button">Stop</button>
+    <button id="install" type="button">Install on-device pack</button>
+  </div>
+  <div class="row">
+    <input id="say" type="text" value="The meeting starts at nine. Please bring the signed forms." dir="auto">
+    <button id="speak" type="button">Speak</button>
+    <button id="tone" type="button">Play a clip (tts-audio)</button>
+  </div>
+</fieldset>
+<pre id="log" aria-live="polite"></pre>
+
+<script type="module">
+import * as capture from '/web/js/audio/capture.js';
+import * as stt from '/web/js/engines/stt-webspeech.js';
+import * as ttsBrowser from '/web/js/engines/tts-browser.js';
+import * as ttsAudio from '/web/js/engines/tts-audio.js';
+
+const registry = await import('/web/js/engines/registry.js').catch((err) => ({ failed: String(err?.message || err) }));
+
+// ---------------------------------------------------------------------------------------------
+// Scripted stand-ins for the browser's recogniser and synthesiser
+// ---------------------------------------------------------------------------------------------
+
+/** The browser's own objects, kept so that checks can look at the real API shape. */
+const real = {
+  SpeechRecognition: window.SpeechRecognition,
+  webkitSpeechRecognition: window.webkitSpeechRecognition,
+  SpeechRecognitionPhrase: window.SpeechRecognitionPhrase,
+  speechSynthesis: window.speechSynthesis,
+  SpeechSynthesisUtterance: window.SpeechSynthesisUtterance,
+};
+
+/**
+ * A SpeechRecognition whose events the test fires. It has the current interface (track input, phrases, on-device
+ * members) unless `legacy` is set.
+ * @param {{availability?: Record<string, string>, legacy?: boolean}} [options]
+ */
+function makeRecognition({ availability = {}, legacy = false } = {}) {
+  class FakeRecognition {
+    static instances = [];
+    static availableCalls = [];
+    static installCalls = [];
+    constructor() { this.calls = []; this.running = false; FakeRecognition.instances.push(this); }
+    start(...args) {
+      if (this.running) throw new DOMException('already started', 'InvalidStateError');
+      this.running = true;
+      this.startArgs = args;
+      this.calls.push('start');
+    }
+    stop() { this.calls.push('stop'); }
+    abort() { this.calls.push('abort'); }
+    emitStart() { this.onstart?.(new Event('start')); this.onaudiostart?.(new Event('audiostart')); }
+    /** entries: [text, isFinal, confidence?] */
+    emitResult(entries, resultIndex = 0) {
+      const results = entries.map(([transcript, isFinal, confidence = isFinal ? 0.9 : 0.1]) => Object.assign([{ transcript, confidence }], { isFinal }));
+      this.onresult?.({ resultIndex, results });
+    }
+    emitError(error) { this.onerror?.({ error }); }
+    emitEnd() { this.running = false; this.onend?.(new Event('end')); }
+    static get last() { return FakeRecognition.instances.at(-1); }
+  }
+  if (!legacy) {
+    Object.defineProperty(FakeRecognition.prototype, 'phrases', {
+      get() { return this._phrases || []; }, set(value) { this._phrases = value; }, configurable: true,
+    });
+    FakeRecognition.available = async (options) => {
+      FakeRecognition.availableCalls.push(options);
+      return availability[options.langs[0]] || 'unavailable';
+    };
+    FakeRecognition.install = async (options) => {
+      FakeRecognition.installCalls.push(options);
+      availability[options.langs[0]] = 'available';
+      return true;
+    };
+  }
+  return FakeRecognition;
+}
+
+/** Put a recogniser constructor in the browser's place (null: restore the real one). */
+function installRecognition(Ctor) {
+  stt.resetOnDevice();
+  window.SpeechRecognition = Ctor || real.SpeechRecognition;
+  if (Ctor && !window.SpeechRecognitionPhrase) {
+    window.SpeechRecognitionPhrase = class { constructor(phrase, boost) { this.phrase = phrase; this.boost = boost; } };
+  }
+  return Ctor;
+}
+
+/** Stand-in for SpeechSynthesisUtterance (the real one only accepts the browser's own voice objects). */
+class FakeUtterance {
+  constructor(text) { this.text = text; this.lang = ''; this.voice = null; this.rate = 1; }
+}
+
+/** A speechSynthesis that "speaks" each utterance for `speakMs` and records what it was asked to do. */
+class FakeSynth extends EventTarget {
+  constructor(voices, { startMs = 20, speakMs = 60 } = {}) {
+    super();
+    this.voiceList = voices;
+    this.startMs = startMs;
+    this.speakMs = speakMs;
+    this.calls = [];
+    this.spoken = [];       // {text, lang, voice, rate, startedAt, endedAt}
+    this.speaking = false;
+    this.pending = false;
+    this.paused = false;
+    this.active = 0;
+    this.maxActive = 0;
+    this.timers = new Set();
+  }
+  getVoices() { return this.voiceList; }
+  resume() { this.calls.push('resume'); }
+  pause() { this.calls.push('pause'); }
+  speak(utterance) {
+    this.calls.push('speak');
+    const entry = { text: utterance.text, lang: utterance.lang, voice: utterance.voice?.name ?? null, rate: utterance.rate, startedAt: 0, endedAt: 0 };
+    this.spoken.push(entry);
+    if (!utterance.text) return;                 // the unlock utterance: nothing to hear
+    this.active += 1;
+    this.maxActive = Math.max(this.maxActive, this.active);
+    this.pending = true;
+    const later = (ms, fn) => { const id = setTimeout(() => { this.timers.delete(id); fn(); }, ms); this.timers.add(id); };
+    this.current = utterance;
+    later(this.startMs, () => {
+      this.pending = false; this.speaking = true; entry.startedAt = performance.now();
+      utterance.onstart?.({ type: 'start' });
+      later(this.speakMs, () => {
+        this.speaking = false; this.active -= 1; this.current = null; entry.endedAt = performance.now();
+        utterance.onend?.({ type: 'end' });
+      });
+    });
+  }
+  cancel() {
+    this.calls.push('cancel');
+    for (const id of this.timers) clearTimeout(id);
+    this.timers.clear();
+    this.active = 0; this.speaking = false; this.pending = false; this.current = null;
+  }
+}
+
+const fakeVoice = (name, lang, extra = {}) => ({ voiceURI: `urn:${name}`, name, lang, localService: true, default: false, ...extra });
+
+/** Put a synthesiser in the browser's place (null: restore the real one). */
+function installSynth(synth) {
+  Object.defineProperty(window, 'speechSynthesis', { value: synth || real.speechSynthesis, configurable: true, writable: true });
+  window.SpeechSynthesisUtterance = synth ? FakeUtterance : real.SpeechSynthesisUtterance;
+  return synth;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Sound
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * A WAV file made of tone bursts and silences: parts are [seconds, frequency] with frequency 0 for silence.
+ * @param {[number, number][]} parts @param {number} [rate]
+ * @returns {ArrayBuffer}
+ */
+function toneWav(parts, rate = 16000) {
+  const total = parts.reduce((sum, [seconds]) => sum + Math.round(seconds * rate), 0);
+  const samples = new Float32Array(total);
+  let at = 0;
+  for (const [seconds, frequency] of parts) {
+    const n = Math.round(seconds * rate);
+    for (let i = 0; i < n; i++) {
+      // 10 ms fades keep the bursts free of clicks.
+      const fade = Math.min(1, i / (rate * 0.01), (n - i) / (rate * 0.01));
+      samples[at + i] = frequency ? 0.5 * fade * Math.sin((2 * Math.PI * frequency * i) / rate) : 0;
+    }
+    at += n;
+  }
+  return capture.encodeWav(samples, rate);
+}
+
+/** Root mean square and dominant frequency at an AnalyserNode right now. */
+function hear(analyser) {
+  const wave = new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(wave);
+  const spectrum = new Float32Array(analyser.frequencyBinCount);
+  analyser.getFloatFrequencyData(spectrum);
+  let peak = 0;
+  for (let i = 1; i < spectrum.length; i++) if (spectrum[i] > spectrum[peak]) peak = i;
+  return { rms: capture.rmsOf(wave), hz: (peak * analyser.context.sampleRate) / analyser.fftSize };
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Wait until `test()` is truthy (polling), or fail after `timeout` ms. */
+async function until(test, timeout = 3000, what = 'condition') {
+  const deadline = performance.now() + timeout;
+  for (;;) {
+    const value = await test();
+    if (value) return value;
+    if (performance.now() > deadline) throw new Error(`timed out waiting for ${what}`);
+    await sleep(15);
+  }
+}
+
+const fakeStore = (values = {}) => ({ get: (path) => values[path] });
+
+window.bench = {
+  capture, stt, ttsBrowser, ttsAudio, registry, real,
+  makeRecognition, installRecognition, FakeSynth, fakeVoice, installSynth,
+  toneWav, hear, sleep, until, fakeStore,
+};
+
+// ---------------------------------------------------------------------------------------------
+// By hand
+// ---------------------------------------------------------------------------------------------
+
+const $ = (id) => document.getElementById(id);
+const log = (line) => { $('log').textContent = `${line}\n${$('log').textContent}`.slice(0, 4000); };
+const describe = (err) => `error ${err?.code || err?.name}: ${JSON.stringify(err?.data || {})}`;
+const engine = stt.createWebSpeechStt({ store: fakeStore() });
+const voice = ttsBrowser.createBrowserTts({ store: fakeStore() });
+let listening = null;
+
+$('listen').addEventListener('click', () => {
+  listening?.abort();
+  const lang = $('lang').value.trim();
+  listening = engine.listen({
+    lang,
+    onInterim: (text) => { if (text) log(`… ${text}`); },
+    onFinal: (text, meta) => log(`✔ ${text}   [${meta.where}, ${meta.lang}]`),
+    onState: (state) => log(`state: ${state}`),
+    onError: (err) => log(describe(err)),
+  });
+});
+$('stop').addEventListener('click', () => listening?.stop());
+$('install').addEventListener('click', async () => {
+  try { log(`on-device pack: ${await stt.installOnDevice($('lang').value.trim())}`); } catch (err) { log(describe(err)); }
+});
+$('speak').addEventListener('click', async () => {
+  listening?.pause();
+  try { await voice.speak($('say').value, $('lang').value.trim()); log('spoken'); } catch (err) { log(describe(err)); }
+  listening?.resume();
+});
+$('tone').addEventListener('click', async () => {
+  try {
+    await capture.getAudioContext().resume();
+    await ttsAudio.playAudio(toneWav([[0.4, 440], [0.1, 0], [0.4, 660]]));
+    log('clip played');
+  } catch (err) { log(describe(err)); }
+});
+
+window.benchReady = true;
+</script>
+</body>
+</html>

@@ -30,6 +30,7 @@
  * no detection — and allows ~500 bytes per request and a small daily allowance.
  */
 import { AppError } from '../core/util.js';
+import * as appLanguages from '../core/languages.js';
 
 export const GOOGLE_URL = 'https://translate.googleapis.com/translate_a/single';
 export const MYMEMORY_URL = 'https://api.mymemory.translated.net/get';
@@ -66,14 +67,6 @@ const UNSPACED = /^(ja|zh|yue|th|lo|km|my)\b/;
  * @property {(tag: string) => any} [resolveLang]
  * @property {{code: string, s?: Record<string, string>}[]} [LANGUAGES]
  */
-
-/** @type {Promise<LanguageRegistry|null>|null} */
-let languagesLoad = null;
-/** The app's language registry, when this build has one (it maps app codes to each engine's own codes). */
-function loadLanguages() {
-  languagesLoad ||= import(new URL('../core/languages.js', import.meta.url).href).catch(() => null);
-  return languagesLoad;
-}
 
 /** @type {Promise<any>|null} */
 let detectLoad = null;
@@ -264,15 +257,19 @@ async function stitch(pieces, tgt, translatePiece) {
 /**
  * @param {Object} [config]
  * @param {typeof fetch} [config.fetchImpl]
- * @param {boolean} [config.fallback=true]     use MyMemory when the Google endpoint fails
+ * @param {boolean|(() => boolean)} [config.fallback=true]   use MyMemory when the Google endpoint fails (a function
+ *   is asked on every call, so a setting can switch it)
  * @param {number} [config.timeoutMs=10000]    per request
  * @param {number} [config.maxChars=1800]
- * @param {LanguageRegistry|null} [config.languages]  language registry; default: the app's, loaded on first use
+ * @param {LanguageRegistry|null} [config.languages]  language registry; default: the app's (core/languages.js)
  * @param {string} [config.googleUrl]  @param {string} [config.myMemoryUrl]   endpoint overrides (tests)
- * @returns {{id: 'google', translate: (text: string, src: string, tgt: string, opts?: {signal?: AbortSignal}) => Promise<GoogleTranslation>, supports: (lang: string) => boolean}}
+ * @returns {{id: 'google', translate: (text: string, src: string, tgt: string, opts?: {signal?: AbortSignal}) => Promise<GoogleTranslation>,
+ *   supports: (lang: string) => boolean, readonly fallbackWhere: 'mymemory'|null}}
+ *   fallbackWhere: the second service text may be sent to (for the privacy sheet), or null when the fallback is off
  */
 export function createGoogleTranslator(config = {}) {
-  const { fallback = true, timeoutMs = DEFAULT_TIMEOUT_MS, maxChars = MAX_CHARS } = config;
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, maxChars = MAX_CHARS } = config;
+  const useFallback = () => (typeof config.fallback === 'function' ? config.fallback() : config.fallback) !== false;
   const googleUrl = config.googleUrl || GOOGLE_URL;
   const myMemoryUrl = config.myMemoryUrl || MYMEMORY_URL;
   const fetcher = () => config.fetchImpl || globalThis.fetch;
@@ -346,6 +343,7 @@ export function createGoogleTranslator(config = {}) {
   return {
     id: 'google',
     supports: () => true,
+    get fallbackWhere() { return useFallback() ? /** @type {'mymemory'} */ ('mymemory') : null; },
 
     /**
      * @param {string} text
@@ -359,7 +357,7 @@ export function createGoogleTranslator(config = {}) {
       if (!input.trim()) return { text: '', engine: 'google' };
       if (src !== 'auto' && src === tgt) return { text: input, detected: src, engine: 'google' };
 
-      const registry = config.languages === undefined ? await loadLanguages() : config.languages;
+      const registry = config.languages === undefined ? appLanguages : config.languages;
       const sl = toGoogleCode(src, registry);
       const tl = toGoogleCode(tgt, registry);
       const key = `${sl}\u0000${tl}\u0000${input}`;
@@ -374,7 +372,7 @@ export function createGoogleTranslator(config = {}) {
       try {
         result = await viaGoogle(input, sl, tl, src, tgt, registry, opts.signal);
       } catch (primary) {
-        if (!fallback || primary?.code === 'aborted') throw primary;
+        if (!useFallback() || primary?.code === 'aborted') throw primary;
         try {
           result = await viaMyMemory(input, src, tgt, opts.signal);
         } catch (secondary) {
@@ -391,3 +389,29 @@ export function createGoogleTranslator(config = {}) {
     },
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// Engine descriptor
+// ---------------------------------------------------------------------------------------------
+
+/** The endpoint's code for an app language, or '' when the language registry lists none. @param {string} lang */
+const googleCode = (lang) => (lang && lang !== 'auto' && appLanguages.getLang(lang)?.s?.gt) || '';
+
+/**
+ * The keyless default translator. Text goes to Google; when that endpoint fails it goes to MyMemory instead, unless
+ * the setting `engines.mtFallback` is false (undefined counts as on).
+ */
+export const mtGoogle = {
+  id: 'google',
+  kind: /** @type {'mt'} */ ('mt'),
+  where: /** @type {'google'} */ ('google'),
+  supports: (src, tgt) => (src === 'auto' || Boolean(googleCode(src))) && (tgt === undefined || Boolean(googleCode(tgt))),
+  /** @param {import('./registry.js').EngineContext} ctx */
+  create: (ctx) => createGoogleTranslator({
+    get fetchImpl() { return ctx.fetchImpl; },
+    fallback: () => ctx.store.get('engines.mtFallback') !== false,
+    languages: appLanguages,
+  }),
+};
+
+export const engines = [mtGoogle];

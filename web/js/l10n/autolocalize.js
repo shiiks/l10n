@@ -16,14 +16,15 @@
  */
 import { parseMessage, messageArgs } from '../core/i18n.js';
 import { restore } from './glossary.js';
+import { toDigits } from './numerals.js';
 
 /** @typedef {import('../core/i18n.js').MessageNode} MessageNode */
 
 /** Names that stay as they are in every language. Longest first so "Gemini Live" wins over "Gemini". */
 export const KEEP = [
-  'Gemini Live', 'Google Translate', 'Raspberry Pi', 'Web Speech', 'WebVTT', 'Bhashini', 'Anthropic', 'Whisper', 'Gemini',
-  'Claude', 'Google', 'Chrome', 'Safari', 'Firefox', 'Android', 'iPhone', 'iPad', 'GitHub', 'PeerJS', 'l10n', 'JSON',
-  'Excel', 'Numbers', 'Sheets', 'CSV', 'TMX', 'SRT', 'TXT', 'API', 'QR', 'URL', 'USB', 'Wi-Fi', 'Bluetooth',
+  'Gemini Live', 'Google Translate', 'Raspberry Pi', 'Web Speech', 'WebVTT', 'Bhashini', 'Anthropic', 'MyMemory', 'Whisper',
+  'Gemini', 'Claude', 'Google', 'Chrome', 'Safari', 'Firefox', 'Android', 'iPhone', 'iPad', 'GitHub', 'l10n',
+  'JSON', 'CSV', 'TMX', 'SRT', 'VTT', 'TXT', 'API', 'QR', 'URL', 'USB', 'Wi-Fi', 'Bluetooth', 'PWA',
 ];
 
 const SENTINEL = 'ZXQ';
@@ -71,14 +72,14 @@ export function serializeMessage(nodes, inPlural = false) {
 // Plural categories
 // ---------------------------------------------------------------------------------------------
 
-const SAMPLES = [...Array.from({ length: 201 }, (_, n) => n), 1000, 1000000];
+const SAMPLES = [...Array.from({ length: 201 }, (_, n) => n), 1000, 10000, 100000, 1000000, 2000000];
 
 /**
  * For every plural category of a locale, one example integer that selects it (categories that only fractions
  * reach are left out; the runtime falls back to "other" for them).
  * @param {string} tag
  * @param {'cardinal'|'ordinal'} type
- * @returns {Array<{category: string, sample: number, only: boolean}>} only: no other integer up to 200 selects it
+ * @returns {Array<{category: string, sample: number, only: boolean}>} only: no other integer selects the category
  */
 export function pluralSamples(tag, type) {
   let rules;
@@ -93,8 +94,10 @@ export function pluralSamples(tag, type) {
   const order = ['zero', 'one', 'two', 'few', 'many', 'other'];
   return order.filter((category) => byCategory.has(category)).map((category) => {
     const numbers = byCategory.get(category);
-    // "other" reads most naturally with a plain plural number; avoid 0 and 1 when there is a choice.
-    const sample = category === 'other' ? (numbers.find((n) => n >= 5) ?? numbers[numbers.length - 1]) : numbers[0];
+    // "other" reads most naturally with a plain plural number; elsewhere the smallest number above zero.
+    const sample = category === 'other'
+      ? (numbers.find((n) => n >= 5) ?? numbers[numbers.length - 1])
+      : (numbers.find((n) => n > 0) ?? numbers[0]);
     return { category, sample, only: numbers.length === 1 };
   });
 }
@@ -119,6 +122,9 @@ export function pluralSamples(tag, type) {
  * @property {MessageNode[]} nodes    strings, simple arguments and '#' marks only
  */
 
+/** `{count}` (or `{count, number}`) inside a plural on `count` without an offset shows the same number as `#`. */
+const isCountArg = (node, arg, offset) => !offset && node.arg === arg && !node.options && (node.type === undefined || (node.type === 'number' && !node.style));
+
 const EN_CARDINAL = new Intl.PluralRules('en');
 const EN_ORDINAL = new Intl.PluralRules('en', { type: 'ordinal' });
 
@@ -140,8 +146,12 @@ function branchesFor(node, tag) {
     if (!key.startsWith('=')) continue;
     out.push({ choice: { arg: node.arg, type: node.type, key, number: Number(key.slice(1)) - offset, only: true, offset }, nodes });
   }
+  const showsCount = (nodes) => nodes.some((part) => typeof part !== 'string' && (part.arg === '#' || isCountArg(part, node.arg, offset)));
   for (const { category, sample, only } of pluralSamples(tag, node.type === 'plural' ? 'cardinal' : 'ordinal')) {
-    const source = node.options[english.select(sample)] || node.options.other;
+    let source = node.options[english.select(sample)] || node.options.other;
+    // English "one {One file}" names the number in words: right for 1 alone. Where the target category holds more
+    // numbers (Russian "one" is 1, 21, 31…; Hindi and French "one" is 0 and 1) take the branch that shows the number.
+    if (!only && !showsCount(source) && showsCount(node.options.other)) source = node.options.other;
     out.push({ choice: { arg: node.arg, type: node.type, key: category, number: sample, only, offset }, nodes: source });
   }
   if (!out.some((branch) => branch.choice.key === 'other')) {
@@ -238,12 +248,13 @@ export function encodeSentence(sentence, keep) {
   };
   // The innermost plural choice owns '#'.
   const numbered = [...sentence.path].reverse().find((choice) => choice.type !== 'select' && choice.number !== null) || null;
-  const hasHash = sentence.nodes.some((node) => typeof node !== 'string' && node.arg === '#');
+  const isNumber = (node) => node.arg === '#' || Boolean(numbered && isCountArg(node, numbered.arg, numbered.offset));
+  const hasHash = sentence.nodes.some((node) => typeof node !== 'string' && isNumber(node));
   let text = '';
   for (const node of sentence.nodes) {
     if (typeof node === 'string') {
       text += keep ? node.replace(keep, (term) => slotFor(term, `keep:${term}`)) : node;
-    } else if (node.arg === '#') {
+    } else if (isNumber(node)) {
       text += numbered ? String(numbered.number) : slotFor(node, 'arg:#');
     } else {
       text += slotFor(node, `arg:${serializeMessage([node])}`);
@@ -254,9 +265,16 @@ export function encodeSentence(sentence, keep) {
   return { text: text.slice(lead.length, text.length - trail.length).replace(/\s*\n\s*/g, ' '), slots, lead, trail, numbered: hasHash ? numbered : null };
 }
 
-/** The digits of a number as the target locale writes them without grouping (e.g. "५" for 5 in hi-u-nu-deva). */
-function localDigits(number, tag) {
-  try { return new Intl.NumberFormat(tag, { useGrouping: false }).format(number); } catch { return String(number); }
+const GROUPING = "[\\s\\u00A0\\u202F.,'’٬]?";
+
+/**
+ * The example number as an engine may write it (digits already brought to ASCII): from 1000 up with any grouping
+ * ("1,000,000", "1 000 000", "10,00,000"). Never part of a longer number.
+ * @param {number} number
+ */
+function numberPattern(number) {
+  const digits = Array.from(String(number));
+  return new RegExp(`(?<![\\p{Nd}.,])${number >= 1000 ? digits.join(GROUPING) : digits.join('')}(?![\\p{Nd}])`, 'u');
 }
 
 /**
@@ -278,11 +296,9 @@ export function decodeSentence(unit, translated, tag) {
   const pushText = (value) => {
     if (!value) return;
     if (!unit.numbered) { nodes.push(value); return; }
-    // Find the example number (ASCII or the locale's own digits), standing alone.
-    const ascii = String(unit.numbered.number);
-    const local = localDigits(unit.numbered.number, tag);
-    const pattern = new RegExp(`(?<![\\p{Nd}.,])(?:${ascii}${local !== ascii ? `|${local}` : ''})(?![\\p{Nd}])`, 'u');
-    const match = pattern.exec(value);
+    // Engines may answer in the target's own digits ("५ फ़ाइलें", "٥ ملفات"): look at an ASCII-digit copy.
+    const ascii = toDigits(value, 'latn');
+    const match = numberPattern(unit.numbered.number).exec(ascii.length === value.length ? ascii : value);
     if (!match || state.hashPlaced) { nodes.push(value); return; }
     state.hashPlaced = true;
     if (match.index) nodes.push(value.slice(0, match.index));
@@ -386,10 +402,13 @@ export function finishMessage(plan, translated, tag) {
  * @param {Record<string, string>} [opts.existing]         earlier result for this locale…
  * @param {Record<string, string>} [opts.existingSource]   …and the English each of its messages was made from
  * @param {string[]} [opts.keep]            names never to translate (defaults to KEEP)
+ * @param {(key: string) => string[]|boolean|undefined} [opts.keepFor]   for one message: more names to keep as
+ *   written, or true when the whole message is a name and is copied as it is
  * @param {(done: number, total: number) => void} [opts.onProgress]
  * @param {AbortSignal} [opts.signal]
  * @param {number} [opts.batch]             units per translate() call (default 40)
- * @returns {Promise<{messages: Record<string, string>, sourceOf: Record<string, string>, translated: number, reused: number, kept: number, failed: string[]}>}
+ * @returns {Promise<{messages: Record<string, string>, sourceOf: Record<string, string>, translated: number, reused: number, kept: number, failed: string[], aborted: boolean}>}
+ *   messages has every key (English where a message failed or was not reached); sourceOf only the ones that are done
  */
 export async function localizeCatalogue(source, opts) {
   const keep = KEEP_PATTERN(opts.keep || KEEP);
@@ -412,7 +431,10 @@ export async function localizeCatalogue(source, opts) {
       continue;
     }
     let plan = null;
-    try { plan = planMessage(text, opts.tag, keep); } catch { plan = null; }
+    const extra = opts.keepFor?.(key);
+    if (extra === true) { messages[key] = text; sourceOf[key] = text; kept += 1; continue; }
+    const keepHere = Array.isArray(extra) && extra.length ? KEEP_PATTERN([...(opts.keep || KEEP), ...extra]) : keep;
+    try { plan = planMessage(text, opts.tag, keepHere); } catch { plan = null; }
     if (!plan) { messages[key] = text; sourceOf[key] = text; kept += 1; continue; }
     jobs.push({ key, plan });
   }
@@ -422,14 +444,14 @@ export async function localizeCatalogue(source, opts) {
   const lines = new Array(units.length);
   let done = 0;
   opts.onProgress?.(0, units.length);
+  let aborted = false;
   for (let at = 0; at < units.length; at += batchSize) {
-    if (opts.signal?.aborted) throw opts.signal.reason || new DOMException('Aborted', 'AbortError');
+    // Stopping keeps what is already translated: the messages that were not reached stay in English and are
+    // picked up by the next run.
+    if (opts.signal?.aborted) { aborted = true; break; }
     const slice = units.slice(at, at + batchSize);
     let out;
-    try { out = await opts.translate(slice, opts.tag); } catch (err) {
-      if (opts.signal?.aborted) throw err;
-      out = null;
-    }
+    try { out = await opts.translate(slice, opts.tag); } catch { out = null; }
     for (let i = 0; i < slice.length; i += 1) lines[at + i] = Array.isArray(out) && out.length === slice.length ? out[i] : '';
     done += slice.length;
     opts.onProgress?.(done, units.length);
@@ -440,13 +462,13 @@ export async function localizeCatalogue(source, opts) {
   for (const { key, plan } of jobs) {
     const mine = lines.slice(cursor, cursor + plan.units.length);
     cursor += plan.units.length;
-    const result = finishMessage(plan, mine, opts.tag);
+    const result = mine.every((line) => typeof line === 'string' && line) ? finishMessage(plan, mine, opts.tag) : null;
     if (result === null) { failed.push(key); messages[key] = source[key]; continue; }   // not recorded in sourceOf: retried next time
     messages[key] = result;
     sourceOf[key] = source[key];
     translated += 1;
   }
-  return { messages, sourceOf, translated, reused, kept, failed };
+  return { messages, sourceOf, translated, reused, kept, failed, aborted };
 }
 
 /**

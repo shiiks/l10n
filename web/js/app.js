@@ -8,6 +8,7 @@ import { router } from './core/router.js';
 import { regionOf, deviceTimeZone } from './core/util.js';
 import { toast } from './ui/toast.js';
 import { openSheet, confirmSheet } from './ui/sheet.js';
+import { listDeviceLocales, readDeviceLocale, freshMessages } from './core/devicelocales.js';
 
 /** Query flags (e.g. ?demo for scripted sessions, ?rtEndpoint= for tests). */
 const query = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
@@ -82,7 +83,7 @@ export const app = {
     }
     const [{ Session }, engines, audio] = await Promise.all([
       import('./pipeline/session.js'),
-      import('./engines/registry.js'),
+      this.engines(),
       this.audioRouter(),
     ]);
     return new Session(config, {
@@ -93,6 +94,33 @@ export const app = {
       prefs: () => this.prefs(),
       rates: () => this.rates,
     });
+  },
+
+  _engines: null,
+  /**
+   * The engine registry, set up once: it learns how to reach the audio context, reports model downloads on the
+   * bus, and follows the offline box chosen in settings.
+   * @returns {Promise<typeof import('./engines/registry.js')>}
+   */
+  engines() {
+    if (!this._engines) {
+      this._engines = (async () => {
+        const [registry, capture, local, { bus }] = await Promise.all([
+          import('./engines/registry.js'),
+          import('./audio/capture.js').catch(() => null),
+          import('./engines/local.js').catch(() => null),
+          import('./core/bus.js'),
+        ]);
+        registry.configure({
+          audioContext: capture ? () => capture.getAudioContext() : undefined,
+          onProgress: (info) => bus.emit('engine:progress', info),
+        });
+        try { local?.followStore?.(store); } catch (err) { console.warn('[app] offline box settings not followed', err); }
+        return registry;
+      })();
+      this._engines.catch(() => { this._engines = null; });
+    }
+    return this._engines;
   },
 
   _router: null,
@@ -117,7 +145,7 @@ export const app = {
    */
   async privacyRoute() {
     try {
-      const engines = await import('./engines/registry.js');
+      const engines = await this.engines();
       return engines.privacyRoute(store, { a: store.get('langs.a'), b: store.get('langs.b'), mode: store.get('engines.mode') });
     } catch {
       return null;
@@ -205,21 +233,7 @@ export async function initApp() {
     return lang ? lang.autonym || lang.name : undefined;
   };
 
-  await i18n.init();
-  const wanted = store.get('ui.locale');
-  const locale = query.get('locale') || (wanted === 'auto' ? i18n.negotiate(navigator.languages || [navigator.language]) : wanted);
-  await i18n.setLocale(locale, { region: app.region(), digits: store.get('ui.digits') });
-  store.subscribe('ui.digits', (digits) => i18n.setFormatting({ digits }));
-  store.subscribe('locale.region', () => i18n.setFormatting({ region: app.region() }));
-
-  seedLanguages();
-
-  try { app.adapt = await import('./l10n/adapt.js'); } catch (err) { console.warn('[app] locale adaptation unavailable', err); }
-  if (app.adapt) {
-    app.rates = app.adapt.STATIC_RATES ? { ...app.adapt.STATIC_RATES, source: 'static' } : null;
-    app.adapt.loadRates({ storage: safeLocalStorage() }).then((rates) => { app.rates = rates; }).catch(() => {});
-  }
-
+  // The database opens first: an interface language made on this device lives there.
   app.db = (async () => {
     const dbm = await import('./core/db.js');
     if (app.demo) return new dbm.MemoryDb();   // samples never touch the real database
@@ -231,6 +245,32 @@ export async function initApp() {
     }
   })();
   app.db.catch(() => {});
+
+  await i18n.init();
+  for (const entry of listDeviceLocales(store)) {
+    const lang = app.langs?.getLang(entry.tag);
+    i18n.addLocale({ tag: entry.tag, name: lang?.autonym || entry.tag, english: lang?.name || entry.tag });
+  }
+  i18n.deviceLoader = async (tag) => {
+    const made = await readDeviceLocale(await app.db, tag);
+    return made ? freshMessages(made, i18n.fallback).messages : null;
+  };
+  const localeFor = (wanted) => (wanted === 'auto' ? i18n.negotiate(navigator.languages || [navigator.language]) : wanted);
+  await i18n.setLocale(query.get('locale') || localeFor(store.get('ui.locale')), { region: app.region(), digits: store.get('ui.digits') });
+  store.subscribe('ui.locale', (wanted) => {
+    const tag = localeFor(wanted);
+    if (tag !== i18n.locale) i18n.setLocale(tag, { region: app.region(), digits: store.get('ui.digits') });
+  });
+  store.subscribe('ui.digits', (digits) => i18n.setFormatting({ digits }));
+  store.subscribe('locale.region', () => i18n.setFormatting({ region: app.region() }));
+
+  seedLanguages();
+
+  try { app.adapt = await import('./l10n/adapt.js'); } catch (err) { console.warn('[app] locale adaptation unavailable', err); }
+  if (app.adapt) {
+    app.rates = app.adapt.STATIC_RATES ? { ...app.adapt.STATIC_RATES, source: 'static' } : null;
+    app.adapt.loadRates({ storage: safeLocalStorage() }).then((rates) => { app.rates = rates; }).catch(() => {});
+  }
 
   return app;
 }

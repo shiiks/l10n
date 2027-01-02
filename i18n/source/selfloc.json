@@ -1,0 +1,182 @@
+{
+  "title": {
+    "message": "Translate the app",
+    "description": "Title of a dialog in which the app translates its own interface (buttons, labels, messages) into a language it is not yet available in."
+  },
+  "intro": {
+    "message": "l10n can put its own buttons and messages into a language that it does not come in yet. The text is translated once and saved on this device. After that it works offline. Your conversations are never sent for this.",
+    "description": "Explanation at the top of the dialog. 'l10n' is the app name. Reassure: only the app's own interface text is translated; nothing the user says."
+  },
+  "list.title": {
+    "message": "Made on this device",
+    "description": "Heading above the list of interface languages that were machine-translated on this device."
+  },
+  "list.empty": {
+    "message": "Nothing here yet. Choose a language, and the whole app changes to it.",
+    "description": "Shown when no interface language has been made on this device yet."
+  },
+  "row.status": {
+    "message": "{translated, number} of {total, plural, one {# phrase} other {# phrases}} · updated {when}",
+    "description": "Status line of one language. A 'phrase' is one piece of the app's interface text (a button label, a message). {when} is a relative time such as '2 days ago'."
+  },
+  "row.active": {
+    "message": "In use",
+    "description": "Badge on the interface language the app is currently shown in."
+  },
+  "row.stale": {
+    "message": "{count, plural, one {# phrase is new or changed since then} other {# phrases are new or changed since then}}",
+    "description": "Hint that the app has new or changed interface text that this language does not cover yet."
+  },
+  "use": {
+    "message": "Use",
+    "description": "Button: show the app in this language."
+  },
+  "update": {
+    "message": "Update",
+    "description": "Button: translate the interface text that is new or changed."
+  },
+  "review": {
+    "message": "Review",
+    "description": "Button: open the list of translated interface strings to read and correct them."
+  },
+  "add": {
+    "message": "Add a language",
+    "description": "Button that opens the language picker to translate the app into a new language."
+  },
+  "pick": {
+    "message": "Translate the app into…",
+    "description": "Title of the language picker opened from 'Add a language'."
+  },
+  "already": {
+    "message": "{language} is already built in. The app now uses it.",
+    "description": "Shown when the chosen language is one the app ships with; the app switched to it. {language} is a language name."
+  },
+  "engine.device": {
+    "message": "Translated on this device. Nothing is sent anywhere.",
+    "description": "Privacy note when the translation engine runs locally."
+  },
+  "engine.cloud": {
+    "message": "Translated by {provider}. Only the app's own text is sent. What you say or type is never sent.",
+    "description": "Privacy note when a cloud engine translates the interface. {provider} is a company or service name such as Google."
+  },
+  "engine.none": {
+    "message": "No translation engine can translate into {language} right now.",
+    "description": "Error when the configured translation engines do not support the chosen language. {language} is a language name."
+  },
+  "engine.none.hint": {
+    "message": "Choose another translation engine in Settings, or add the key it needs.",
+    "description": "Advice under the previous error. 'Key' means an API key."
+  },
+  "working": {
+    "message": "Translating the app into {language}…",
+    "description": "Progress heading. {language} is a language name."
+  },
+  "working.count": {
+    "message": "{done, number} of {total, number}",
+    "description": "Progress counter next to a progress bar: sentences translated so far, of all sentences."
+  },
+  "working.stop": {
+    "message": "Stop",
+    "description": "Button that stops the translation in progress. What is already translated is kept."
+  },
+  "done.title": {
+    "message": "{language} is ready",
+    "description": "Heading when the interface has been translated. {language} is a language name."
+  },
+  "done.all": {
+    "message": "{total, plural, one {# phrase was translated.} other {All # phrases were translated.}}",
+    "description": "Result: every piece of interface text was translated."
+  },
+  "done.some": {
+    "message": "{translated, number} of {total, plural, one {# phrase was translated} other {# phrases were translated}}. The rest stay in English until the next update.",
+    "description": "Result: some pieces of interface text could not be translated safely and remain in English."
+  },
+  "done.stopped": {
+    "message": "Stopped. {translated, number} of {total, plural, one {# phrase is translated} other {# phrases are translated}}. Press Update to continue from here.",
+    "description": "Result after the user stopped the translation. 'Update' is the name of a button."
+  },
+  "done.hint": {
+    "message": "Machine translation makes mistakes. You can correct any phrase under Review. You can also share your corrections, so that everyone gets a better {language}.",
+    "description": "Encouragement after translation. 'Review' is the name of a button. {language} is a language name."
+  },
+  "use.language": {
+    "message": "Use {language}",
+    "description": "Primary button: show the app in the newly translated language. {language} is a language name."
+  },
+  "applied": {
+    "message": "The app now speaks {language}.",
+    "description": "Confirmation after switching the interface language. {language} is a language name."
+  },
+  "failed": {
+    "message": "The translation couldn't start. Check your connection and try again.",
+    "description": "Error when nothing could be translated."
+  },
+  "remove.title": {
+    "message": "Remove {language}?",
+    "description": "Confirmation title before deleting a device-made interface language. {language} is a language name."
+  },
+  "remove.message": {
+    "message": "Your corrections are removed with it. You can translate the app again at any time.",
+    "description": "Confirmation text before deleting a device-made interface language."
+  },
+  "review.title": {
+    "message": "Review {language}",
+    "description": "Title of the screen listing every translated interface string. {language} is a language name."
+  },
+  "review.search": {
+    "message": "Search the text",
+    "description": "Placeholder of the search field above the list of interface strings."
+  },
+  "review.filter.all": {
+    "message": "All",
+    "description": "Filter: show every interface string."
+  },
+  "review.filter.missing": {
+    "message": "Still in English",
+    "description": "Filter: show pieces of interface text that are not translated yet."
+  },
+  "review.filter.edited": {
+    "message": "Corrected by you",
+    "description": "Filter: show interface strings the user has corrected by hand."
+  },
+  "review.count": {
+    "message": "{count, plural, =0 {Nothing matches} one {# phrase} other {# phrases}}",
+    "description": "Number of pieces of interface text shown in the list."
+  },
+  "review.more": {
+    "message": "Show more",
+    "description": "Button that shows more rows of the list."
+  },
+  "review.translation": {
+    "message": "Translation of: {english}",
+    "description": "Accessible label of the text field holding the translation of one interface string. {english} is the English text."
+  },
+  "review.saved": {
+    "message": "Saved",
+    "description": "Brief confirmation after a correction was saved."
+  },
+  "review.error.empty": {
+    "message": "Write the translation, or leave it as it was.",
+    "description": "Validation error: the corrected translation is empty."
+  },
+  "review.error.syntax": {
+    "message": "A curly brace is not closed. Copy the parts in curly braces exactly from the English text.",
+    "description": "Validation error: the corrected translation has unbalanced curly braces."
+  },
+  "review.error.arguments": {
+    "message": "Keep the parts in curly braces, such as {example}, exactly as they are in the English text. The app fills them in.",
+    "description": "Validation error: a placeholder was changed or removed. {example} is a placeholder copied from the English text, shown literally."
+  },
+  "export": {
+    "message": "Export to share",
+    "description": "Button: save the translated interface as a file that can be contributed to the project."
+  },
+  "export.hint": {
+    "message": "Saves a file that you can send to the project. Then {language} can come with the app for everyone.",
+    "description": "Hint under the export button. {language} is a language name."
+  },
+  "demo": {
+    "message": "Sample mode: the text is marked up instead of translated.",
+    "description": "Note shown in the app's demonstration mode, where no real translation engine is used."
+  }
+}

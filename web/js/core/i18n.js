@@ -176,7 +176,8 @@ function render(ast, params, locale, pluralValue) {
       out += pluralValue == null ? '#' : numberFormat(locale).format(pluralValue);
       continue;
     }
-    const value = params[node.arg];
+    // Own properties only: an argument or select value named "constructor" must not reach Object.prototype.
+    const value = Object.hasOwn(params, node.arg) ? params[node.arg] : undefined;
     switch (node.type) {
       case undefined:
         if (value == null) out += `{${node.arg}}`;
@@ -192,7 +193,7 @@ function render(ast, params, locale, pluralValue) {
         out += dateFormat(locale, { timeStyle: DATE_STYLES[node.style] || 'short' }).format(value);
         break;
       case 'select': {
-        const option = node.options[String(value)] || node.options.other;
+        const option = Object.hasOwn(node.options, String(value)) ? node.options[String(value)] : node.options.other;
         out += render(option, params, locale, pluralValue);
         break;
       }
@@ -255,6 +256,7 @@ function mapText(ast, transform) {
   return ast.map((node) => {
     if (typeof node === 'string') return transform(node);
     if (!node.options) return node;
+    /** @type {Record<string, MessageNode[]>} */
     const options = {};
     for (const [key, option] of Object.entries(node.options)) options[key] = mapText(option, transform);
     return { ...node, options };
@@ -284,7 +286,7 @@ class I18n extends Emitter {
     this.fallback = {};
     /** @type {Record<string, string|MessageNode[]>} */
     this.messages = {};
-    /** @type {Array<{tag: string, name: string, english: string, progress?: number}>} */
+    /** @type {Array<{tag: string, name: string, english: string, progress?: number, dir?: string, device?: boolean}>} */
     this.available = [{ tag: 'en', name: 'English', english: 'English' }];
     // Resolved against this module, so pages in sub-folders (dev/, tests) find the catalogues too.
     this.baseUrl = new URL('../../locales/', import.meta.url).href;
@@ -293,6 +295,37 @@ class I18n extends Emitter {
     /** @type {(code: string) => string|undefined} */
     this.langFallback = () => undefined;
     this._warned = new Set();
+    /**
+     * Messages of an interface language made on this device (see l10n/autolocalize.js), or null.
+     * @type {((tag: string) => Promise<Record<string, string>|null>)|null}
+     */
+    this.deviceLoader = null;
+  }
+
+  /**
+   * List a locale that is not shipped with the app (made on this device). Replaces an entry with the same tag.
+   * @param {{tag: string, name?: string, english?: string, progress?: number, device?: boolean}} entry
+   */
+  addLocale(entry) {
+    const index = this.available.findIndex((known) => known.tag === entry.tag);
+    if (index >= 0 && !this.available[index].device) return;   // a shipped locale wins
+    const full = { name: entry.tag, english: entry.tag, ...entry, device: true };
+    if (index >= 0) this.available[index] = full; else this.available.push(full);
+  }
+
+  /** Stop listing a device-made locale. @param {string} tag */
+  removeLocale(tag) {
+    this.available = this.available.filter((entry) => !(entry.device && entry.tag === tag));
+  }
+
+  /** Messages for a listed locale: shipped ones are fetched, device-made ones come from the loader. @param {string} tag */
+  async _messagesFor(tag) {
+    const entry = this.available.find((known) => known.tag === tag);
+    if (entry?.device) {
+      if (!this.deviceLoader) return null;
+      try { return await this.deviceLoader(tag); } catch { return null; }
+    }
+    return this._load(tag);
   }
 
   /**
@@ -337,6 +370,8 @@ class I18n extends Emitter {
   async setLocale(tag, opts = {}) {
     if (opts.region !== undefined) this.region = opts.region;
     if (opts.digits !== undefined) this.digits = opts.digits;
+    // Loads can finish out of order; only the most recent call may apply its result.
+    const request = (this._request = (this._request || 0) + 1);
     let messages;
     if (tag === 'en-XA' || tag === 'ar-XB') {
       messages = {};
@@ -346,7 +381,8 @@ class I18n extends Emitter {
     } else if (tag === 'en') {
       messages = this.fallback;
     } else {
-      messages = await this._load(tag);
+      messages = await this._messagesFor(tag);
+      if (request !== this._request) return;
       if (!messages) { tag = 'en'; messages = this.fallback; }
     }
     this.locale = tag;
@@ -390,13 +426,19 @@ class I18n extends Emitter {
    */
   t(key, params) {
     let message = this.messages[key];
-    if (message === undefined) message = this.fallback[key];
+    let locale = this.fmtLocale;
+    if (message === undefined) {
+      // An untranslated key is shown in English, so it must follow English plural rules
+      // ("1 files" in Japanese and "0 file" in French otherwise).
+      message = this.fallback[key];
+      locale = this._formatLocale('en');
+    }
     if (message === undefined) {
       if (!this._warned.has(key)) { this._warned.add(key); console.warn(`[i18n] missing message "${key}"`); }
       return key;
     }
     try {
-      return formatMessage(message, params, this.fmtLocale);
+      return formatMessage(message, params, locale);
     } catch (err) {
       if (!this._warned.has(key)) { this._warned.add(key); console.error(`[i18n] bad message "${key}"`, err); }
       const source = this.fallback[key];
@@ -413,7 +455,7 @@ class I18n extends Emitter {
   async bundle(tag) {
     const match = this.negotiate([tag]);
     if (match === 'en' && tag.split('-')[0].toLowerCase() !== 'en') return null;
-    const messages = match === 'en' ? this.fallback : await this._load(match);
+    const messages = match === 'en' ? this.fallback : await this._messagesFor(match);
     if (!messages) return null;
     return (key, params) => {
       const message = messages[key];
@@ -464,6 +506,20 @@ class I18n extends Emitter {
   async _load(tag) {
     const data = await this._loadJson(`${tag}.json`);
     return data && typeof data === 'object' && !Array.isArray(data) ? data : null;
+  }
+
+  /**
+   * Replace one message of the locale in use (a correction made on this device shows at once).
+   * @param {string} tag @param {string} key @param {string} message
+   */
+  patch(tag, key, message) {
+    if (tag !== this.locale || this.messages === this.fallback) return;
+    this.messages[key] = message;
+  }
+
+  /** A JSON file that ships next to the locale files, or null. @param {string} file */
+  loadJson(file) {
+    return this._loadJson(file);
   }
 
   /** @param {string} file */

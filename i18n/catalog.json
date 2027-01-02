@@ -1,0 +1,1926 @@
+{
+  "common.add": {
+    "message": "Add",
+    "description": "Button: add a new item.",
+    "args": [],
+    "plural": false
+  },
+  "common.always": {
+    "message": "Always",
+    "description": "Option meaning 'every time'.",
+    "args": [],
+    "plural": false
+  },
+  "common.appName": {
+    "message": "l10n",
+    "description": "Product name. Never translate.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "common.auto": {
+    "message": "Automatic",
+    "description": "Option: let the app decide.",
+    "args": [],
+    "plural": false
+  },
+  "common.back": {
+    "message": "Back",
+    "description": "Button: go back one step.",
+    "args": [],
+    "plural": false
+  },
+  "common.beta": {
+    "message": "Beta",
+    "description": "Small badge on an experimental feature.",
+    "args": [],
+    "plural": false
+  },
+  "common.cancel": {
+    "message": "Cancel",
+    "description": "Button: abandon the current action.",
+    "args": [],
+    "plural": false
+  },
+  "common.close": {
+    "message": "Close",
+    "description": "Button/aria-label: close a dialog or panel.",
+    "args": [],
+    "plural": false
+  },
+  "common.confirm": {
+    "message": "Confirm",
+    "description": "Button: confirm the current action.",
+    "args": [],
+    "plural": false
+  },
+  "common.copied": {
+    "message": "Copied",
+    "description": "Toast after text was copied to the clipboard.",
+    "args": [],
+    "plural": false
+  },
+  "common.copy": {
+    "message": "Copy",
+    "description": "Button/aria-label: copy text to the clipboard.",
+    "args": [],
+    "plural": false
+  },
+  "common.count.languages": {
+    "message": "{count, plural, one {# language} other {# languages}}",
+    "description": "Number of languages, e.g. in a room's audience.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "common.count.listeners": {
+    "message": "{count, plural, =0 {No listeners yet} one {# listener} other {# listeners}}",
+    "description": "Audience size of a room.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "common.count.segments": {
+    "message": "{count, plural, one {# line} other {# lines}}",
+    "description": "Number of spoken lines (utterances) in a saved conversation.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "common.count.terms": {
+    "message": "{count, plural, one {# term} other {# terms}}",
+    "description": "Number of glossary terms.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "common.delete": {
+    "message": "Delete",
+    "description": "Button: delete an item.",
+    "args": [],
+    "plural": false
+  },
+  "common.done": {
+    "message": "Done",
+    "description": "Button: finish and close.",
+    "args": [],
+    "plural": false
+  },
+  "common.download": {
+    "message": "Download",
+    "description": "Button: download a file.",
+    "args": [],
+    "plural": false
+  },
+  "common.edit": {
+    "message": "Edit",
+    "description": "Button: edit an item.",
+    "args": [],
+    "plural": false
+  },
+  "common.export": {
+    "message": "Export",
+    "description": "Button: export data to a file.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.copy": {
+    "message": "Copy as text",
+    "description": "Button: copy the transcript to the clipboard.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.format.csv": {
+    "message": "Spreadsheet (CSV)",
+    "description": "File format name. Keep 'CSV'.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.format.json": {
+    "message": "Everything (JSON)",
+    "description": "File format name. Keep 'JSON'.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.format.srt": {
+    "message": "Subtitles (SRT)",
+    "description": "File format name. Keep 'SRT'.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.format.tmx": {
+    "message": "Translation memory (TMX)",
+    "description": "File format name. TMX is the standard interchange format of translation tools. Keep 'TMX'.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.format.txt": {
+    "message": "Transcript (text)",
+    "description": "File format name.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.format.vtt": {
+    "message": "Web subtitles (WebVTT)",
+    "description": "File format name. Keep 'WebVTT'.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.hint.csv": {
+    "message": "Opens in Excel, Numbers or Sheets",
+    "description": "What the CSV export is good for. Product names stay as they are.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.hint.json": {
+    "message": "Every detail, for developers",
+    "description": "What the JSON export is good for.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.hint.srt": {
+    "message": "For video players and editors",
+    "description": "What the SRT export is good for.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.hint.tmx": {
+    "message": "Reuse these translations in professional translation tools",
+    "description": "What the TMX export is good for.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.hint.txt": {
+    "message": "Easy to read, print or paste",
+    "description": "What the text export is good for.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.hint.vtt": {
+    "message": "For video on the web",
+    "description": "What the WebVTT export is good for.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.lead": {
+    "message": "{count, plural, =0 {Nothing to export yet.} one {# line, ready to take with you.} other {# lines, ready to take with you.}}",
+    "description": "Intro of the export panel. {count} is the number of interpreted lines.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "common.export.local": {
+    "message": "Files are made on this device.",
+    "description": "Privacy reassurance in the export panel: nothing is uploaded.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.saved": {
+    "message": "{format} file saved",
+    "description": "Toast after saving an export. {format} is a file type such as SRT.",
+    "args": [
+      "format"
+    ],
+    "plural": false
+  },
+  "common.export.title": {
+    "message": "Export",
+    "description": "Title of the export panel.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.which": {
+    "message": "Include",
+    "description": "Label of the choice of which text goes into the exported file.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.which.both": {
+    "message": "Both languages",
+    "description": "Export option: original and translation.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.which.source": {
+    "message": "Original only",
+    "description": "Export option.",
+    "args": [],
+    "plural": false
+  },
+  "common.export.which.target": {
+    "message": "Translation only",
+    "description": "Export option.",
+    "args": [],
+    "plural": false
+  },
+  "common.import": {
+    "message": "Import",
+    "description": "Button: import data from a file.",
+    "args": [],
+    "plural": false
+  },
+  "common.lang.auto": {
+    "message": "Detect language",
+    "description": "Option in language pickers: detect the spoken or typed language automatically.",
+    "args": [],
+    "plural": false
+  },
+  "common.learnMore": {
+    "message": "Learn more",
+    "description": "Link text to further explanation.",
+    "args": [],
+    "plural": false
+  },
+  "common.loading": {
+    "message": "Loading…",
+    "description": "Generic loading indicator text.",
+    "args": [],
+    "plural": false
+  },
+  "common.more": {
+    "message": "More",
+    "description": "Button/aria-label: show more actions.",
+    "args": [],
+    "plural": false
+  },
+  "common.never": {
+    "message": "Never",
+    "description": "Option meaning 'at no time'.",
+    "args": [],
+    "plural": false
+  },
+  "common.new": {
+    "message": "New",
+    "description": "Small badge on a feature that is new.",
+    "args": [],
+    "plural": false
+  },
+  "common.next": {
+    "message": "Next",
+    "description": "Button: go to the next step.",
+    "args": [],
+    "plural": false
+  },
+  "common.off": {
+    "message": "Off",
+    "description": "State of a setting that is disabled.",
+    "args": [],
+    "plural": false
+  },
+  "common.offline": {
+    "message": "You're offline",
+    "description": "Banner shown when the device has no network connection.",
+    "args": [],
+    "plural": false
+  },
+  "common.offlineHint": {
+    "message": "On-device engines keep working. Cloud engines will resume when you're back online.",
+    "description": "Explanation under the offline banner.",
+    "args": [],
+    "plural": false
+  },
+  "common.on": {
+    "message": "On",
+    "description": "State of a setting that is enabled.",
+    "args": [],
+    "plural": false
+  },
+  "common.openSettings": {
+    "message": "Open settings",
+    "description": "Button that navigates to the Settings screen.",
+    "args": [],
+    "plural": false
+  },
+  "common.optional": {
+    "message": "Optional",
+    "description": "Marks a form field that may be left empty.",
+    "args": [],
+    "plural": false
+  },
+  "common.remove": {
+    "message": "Remove",
+    "description": "Button: remove an item from a list.",
+    "args": [],
+    "plural": false
+  },
+  "common.retry": {
+    "message": "Try again",
+    "description": "Button: retry a failed action.",
+    "args": [],
+    "plural": false
+  },
+  "common.save": {
+    "message": "Save",
+    "description": "Button: save changes.",
+    "args": [],
+    "plural": false
+  },
+  "common.search": {
+    "message": "Search",
+    "description": "Placeholder/label of a search field.",
+    "args": [],
+    "plural": false
+  },
+  "common.settings": {
+    "message": "Settings",
+    "description": "Name of the settings screen; also an aria-label on the gear button.",
+    "args": [],
+    "plural": false
+  },
+  "common.share": {
+    "message": "Share",
+    "description": "Button: open the device's share sheet.",
+    "args": [],
+    "plural": false
+  },
+  "common.skip": {
+    "message": "Skip",
+    "description": "Button: skip an optional step.",
+    "args": [],
+    "plural": false
+  },
+  "common.start": {
+    "message": "Start",
+    "description": "Button: start an activity.",
+    "args": [],
+    "plural": false
+  },
+  "common.stop": {
+    "message": "Stop",
+    "description": "Button: stop an activity.",
+    "args": [],
+    "plural": false
+  },
+  "common.tagline": {
+    "message": "The live interpreter that localizes, not just translates",
+    "description": "Product tagline shown on the welcome screen and in the About section.",
+    "args": [],
+    "plural": false
+  },
+  "common.them": {
+    "message": "Them",
+    "description": "Label for the other person's side of a conversation. Short.",
+    "args": [],
+    "plural": false
+  },
+  "common.you": {
+    "message": "You",
+    "description": "Label for the device owner's side of a conversation. Short.",
+    "args": [],
+    "plural": false
+  },
+  "converse.cleared": {
+    "message": "Conversation cleared",
+    "description": "Toast after clearing.",
+    "args": [],
+    "plural": false
+  },
+  "converse.demoBadge": {
+    "message": "Demo",
+    "description": "Small badge shown while a scripted sample conversation is playing.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.default": {
+    "message": "One output",
+    "description": "Audio routing option: everything plays through the current speaker or headphones.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.defaultHint": {
+    "message": "Everything plays through the speaker or headphones in use.",
+    "description": "Explanation of the default routing.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.devices": {
+    "message": "My earbuds + speaker",
+    "description": "Audio routing option: the owner listens on earbuds, the other person hears the phone or laptop speaker.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.devicesHint": {
+    "message": "You listen privately in your earbuds; they hear the device's speaker.",
+    "description": "Explanation of the two-device routing.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.mine": {
+    "message": "My earbuds",
+    "description": "Label of the output-device picker for the owner's side.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.split": {
+    "message": "Share one pair of earbuds",
+    "description": "Audio routing option: each person wears one earbud of the same pair.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.splitHint": {
+    "message": "You wear the left earbud, they wear the right. Each of you hears only your own language.",
+    "description": "Explanation of the shared-earbuds routing.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.test": {
+    "message": "Test each ear",
+    "description": "Button: play a short tone left, then right, so both people can check their earbud.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.theirs": {
+    "message": "Their speaker",
+    "description": "Label of the output-device picker for the other person's side.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.title": {
+    "message": "Who hears what",
+    "description": "Heading of the audio-routing options for a conversation.",
+    "args": [],
+    "plural": false
+  },
+  "converse.earbuds.unavailable": {
+    "message": "Not available in this browser.",
+    "description": "Shown on a routing option the browser cannot do.",
+    "args": [],
+    "plural": false
+  },
+  "converse.empty.body": {
+    "message": "Choose your two languages, tap the microphone and simply talk. l10n hears both of you and speaks each of you in the other's language.",
+    "description": "Explanation on the empty conversation screen.",
+    "args": [],
+    "plural": false
+  },
+  "converse.empty.demo": {
+    "message": "Watch a demo",
+    "description": "Button that plays a scripted sample conversation.",
+    "args": [],
+    "plural": false
+  },
+  "converse.empty.title": {
+    "message": "Talk with anyone",
+    "description": "Headline of the empty conversation screen.",
+    "args": [],
+    "plural": false
+  },
+  "converse.intro.button": {
+    "message": "Introduce l10n",
+    "description": "aria-label/tooltip of the button that shows a greeting card, in the other person's language, explaining the app.",
+    "args": [],
+    "plural": false
+  },
+  "converse.mic.speak": {
+    "message": "Speak {language}",
+    "description": "aria-label of one side's microphone button in take-turns mode. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "converse.mic.start": {
+    "message": "Start the conversation",
+    "description": "aria-label of the main microphone button when idle.",
+    "args": [],
+    "plural": false
+  },
+  "converse.mic.stop": {
+    "message": "Stop the conversation",
+    "description": "aria-label of the main microphone button while a conversation is running.",
+    "args": [],
+    "plural": false
+  },
+  "converse.mode.label": {
+    "message": "Interpretation mode",
+    "description": "Accessible name of the Standard/Live switch.",
+    "args": [],
+    "plural": false
+  },
+  "converse.mode.live": {
+    "message": "Live",
+    "description": "Interpretation mode: one real-time speech-to-speech model. One word.",
+    "args": [],
+    "plural": false
+  },
+  "converse.mode.liveHint": {
+    "message": "Real-time voice that keeps your tone, about a second behind. Needs a Gemini key.",
+    "description": "One-line explanation of Live mode.",
+    "args": [],
+    "plural": false
+  },
+  "converse.mode.liveNeedsKey": {
+    "message": "Live mode needs a Gemini API key.",
+    "description": "Toast when the user switches to Live mode without a key.",
+    "args": [],
+    "plural": false
+  },
+  "converse.mode.standard": {
+    "message": "Standard",
+    "description": "Interpretation mode: speech-to-text, then translation, then text-to-speech. One word.",
+    "args": [],
+    "plural": false
+  },
+  "converse.mode.standardHint": {
+    "message": "Works without any key. About a sentence behind.",
+    "description": "One-line explanation of Standard mode.",
+    "args": [],
+    "plural": false
+  },
+  "converse.options.clear": {
+    "message": "Clear conversation",
+    "description": "Button: remove all lines from the screen.",
+    "args": [],
+    "plural": false
+  },
+  "converse.options.export": {
+    "message": "Export transcript",
+    "description": "Button: save the conversation as a file.",
+    "args": [],
+    "plural": false
+  },
+  "converse.options.speak": {
+    "message": "Speak translations aloud",
+    "description": "Toggle: read each translation aloud.",
+    "args": [],
+    "plural": false
+  },
+  "converse.options.table": {
+    "message": "Table mode",
+    "description": "Toggle/button: split the screen for two people sitting opposite each other.",
+    "args": [],
+    "plural": false
+  },
+  "converse.options.tableHint": {
+    "message": "Splits the screen so the person opposite reads their half the right way up.",
+    "description": "Explanation of table mode.",
+    "args": [],
+    "plural": false
+  },
+  "converse.options.title": {
+    "message": "Conversation options",
+    "description": "Title of the options panel; also the aria-label of the button that opens it.",
+    "args": [],
+    "plural": false
+  },
+  "converse.table.exit": {
+    "message": "Leave table mode",
+    "description": "aria-label of the button that closes table mode.",
+    "args": [],
+    "plural": false
+  },
+  "converse.turn.auto": {
+    "message": "Hands-free",
+    "description": "Turn-taking option: the app detects who is speaking. Short.",
+    "args": [],
+    "plural": false
+  },
+  "converse.turn.autoHint": {
+    "message": "Just talk — l10n works out who is speaking.",
+    "description": "Explanation of hands-free turn-taking.",
+    "args": [],
+    "plural": false
+  },
+  "converse.turn.autoUnavailable": {
+    "message": "Hands-free needs Live mode or an on-device speech model, because the standard recognizer listens for one language at a time.",
+    "description": "Why hands-free is disabled with the current engine.",
+    "args": [],
+    "plural": false
+  },
+  "converse.turn.label": {
+    "message": "Turn-taking",
+    "description": "Accessible name of the Hands-free/Take turns switch.",
+    "args": [],
+    "plural": false
+  },
+  "converse.turn.manual": {
+    "message": "Take turns",
+    "description": "Turn-taking option: each person taps their own microphone button before speaking. Short.",
+    "args": [],
+    "plural": false
+  },
+  "converse.turn.manualHint": {
+    "message": "Each of you taps your own button before speaking.",
+    "description": "Explanation of manual turn-taking.",
+    "args": [],
+    "plural": false
+  },
+  "error.box-unreachable": {
+    "message": "Can't reach the l10n box at {url}.",
+    "description": "Error: the offline engine box did not answer. {url} is its address.",
+    "args": [
+      "url"
+    ],
+    "plural": false
+  },
+  "error.file-unreadable": {
+    "message": "That file couldn't be played. Try an MP3, WAV, MP4 or WebM file.",
+    "description": "Error: the chosen media file is not playable.",
+    "args": [],
+    "plural": false
+  },
+  "error.generic": {
+    "message": "Something went wrong. Please try again.",
+    "description": "Fallback error message.",
+    "args": [],
+    "plural": false
+  },
+  "error.insecure": {
+    "message": "The microphone only works on a secure (https) page. On this connection you can still listen in rooms.",
+    "description": "Error: the page is not served over HTTPS so microphone access is impossible.",
+    "args": [],
+    "plural": false
+  },
+  "error.key-invalid": {
+    "message": "The API key was rejected. Check it in Settings.",
+    "description": "Error: the service refused the API key.",
+    "args": [],
+    "plural": false
+  },
+  "error.key-missing": {
+    "message": "This engine needs an API key. Add it in Settings.",
+    "description": "Error: the chosen engine requires a key that has not been entered.",
+    "args": [],
+    "plural": false
+  },
+  "error.mic-denied": {
+    "message": "Microphone access is blocked. Allow it in your browser's site settings to continue.",
+    "description": "Error: the user or browser denied microphone permission.",
+    "args": [],
+    "plural": false
+  },
+  "error.mic-unavailable": {
+    "message": "No microphone was found on this device.",
+    "description": "Error: no audio input device.",
+    "args": [],
+    "plural": false
+  },
+  "error.needs-gesture": {
+    "message": "Tap once more to let the browser download the language pack.",
+    "description": "Error: the browser requires a direct user tap before downloading an on-device language pack.",
+    "args": [],
+    "plural": false
+  },
+  "error.network": {
+    "message": "Can't reach the service. Check your connection.",
+    "description": "Error: a network request failed.",
+    "args": [],
+    "plural": false
+  },
+  "error.no-voice": {
+    "message": "This device has no voice for {language}. The translation is shown as text.",
+    "description": "Warning: text-to-speech has no voice for the language. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "error.not-supported": {
+    "message": "This browser doesn't support that feature. Chrome or Edge works best.",
+    "description": "Error: a required browser capability is missing.",
+    "args": [],
+    "plural": false
+  },
+  "error.overloaded": {
+    "message": "The service is busy right now. Trying again in a moment usually works.",
+    "description": "Error: provider temporarily overloaded.",
+    "args": [],
+    "plural": false
+  },
+  "error.pair-unavailable": {
+    "message": "On-device translation isn't available for this language pair yet.",
+    "description": "Error: no on-device model exists for the language pair.",
+    "args": [],
+    "plural": false
+  },
+  "error.quota": {
+    "message": "The service's usage limit was reached. Check your plan, then try again.",
+    "description": "Error: quota or rate limit exceeded at the provider.",
+    "args": [],
+    "plural": false
+  },
+  "error.room-not-found": {
+    "message": "That room isn't open. Check the code or ask the host to start it.",
+    "description": "Error when joining a room that does not exist.",
+    "args": [],
+    "plural": false
+  },
+  "error.room-taken": {
+    "message": "That room code is already in use. Try again.",
+    "description": "Error: hosting failed because the code is taken.",
+    "args": [],
+    "plural": false
+  },
+  "error.session-lost": {
+    "message": "The live session was lost. Tap the microphone to reconnect.",
+    "description": "Error: a real-time session ended unexpectedly and retries failed.",
+    "args": [],
+    "plural": false
+  },
+  "error.storage": {
+    "message": "This browser is blocking storage, so history and settings won't be kept.",
+    "description": "Warning: IndexedDB/localStorage unavailable (private mode).",
+    "args": [],
+    "plural": false
+  },
+  "error.tab-no-audio": {
+    "message": "That tab isn't sharing audio. Choose a browser tab and tick “Share tab audio”.",
+    "description": "Error after the user shared a tab without audio. The quoted label is Chrome's own checkbox; translate it as Chrome does in your language if you know it.",
+    "args": [],
+    "plural": false
+  },
+  "error.timeout": {
+    "message": "That took too long. Please try again.",
+    "description": "Error: an operation timed out.",
+    "args": [],
+    "plural": false
+  },
+  "error.tts-failed": {
+    "message": "The translation couldn't be spoken aloud.",
+    "description": "Error: text-to-speech failed.",
+    "args": [],
+    "plural": false
+  },
+  "error.unsupported-language": {
+    "message": "{engine} doesn't support {language}. Pick another engine in Settings.",
+    "description": "Error: the selected engine cannot handle the chosen language. {engine} is an engine name, {language} a language name.",
+    "args": [
+      "engine",
+      "language"
+    ],
+    "plural": false
+  },
+  "insight.action.copy": {
+    "message": "Copy translation",
+    "description": "aria-label: copy the translated text.",
+    "args": [],
+    "plural": false
+  },
+  "insight.action.details": {
+    "message": "Details",
+    "description": "aria-label: open the details panel of a line.",
+    "args": [],
+    "plural": false
+  },
+  "insight.action.practice": {
+    "message": "Say it yourself",
+    "description": "aria-label/button: open the pronunciation practice for this translation.",
+    "args": [],
+    "plural": false
+  },
+  "insight.action.replay": {
+    "message": "Play again",
+    "description": "aria-label: speak the translation again.",
+    "args": [],
+    "plural": false
+  },
+  "insight.action.star": {
+    "message": "Save to phrasebook",
+    "description": "aria-label: save the line to the phrasebook.",
+    "args": [],
+    "plural": false
+  },
+  "insight.action.unstar": {
+    "message": "Remove from phrasebook",
+    "description": "aria-label: remove the line from the phrasebook.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.approx": {
+    "message": "about {value}",
+    "description": "Marks a converted quantity as approximate. {value} is an already formatted quantity such as '8 km'.",
+    "args": [
+      "value"
+    ],
+    "plural": false
+  },
+  "insight.adapt.dateAmbiguous": {
+    "message": "This date can be read two ways: {first} or {second}.",
+    "description": "Warning for numeric dates like 03/04/2027. {first} and {second} are formatted dates.",
+    "args": [
+      "first",
+      "second"
+    ],
+    "plural": false
+  },
+  "insight.adapt.fxLive": {
+    "message": "Today's exchange rate",
+    "description": "Footnote when currency conversion used a fresh rate.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.fxStatic": {
+    "message": "Exchange rate from {date}",
+    "description": "Footnote when currency conversion used a saved rate. {date} is a formatted date.",
+    "args": [
+      "date"
+    ],
+    "plural": false
+  },
+  "insight.adapt.kind.area": {
+    "message": "Area",
+    "description": "Kind of quantity.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.currency": {
+    "message": "Money",
+    "description": "Kind of quantity.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.date": {
+    "message": "Date",
+    "description": "Kind of quantity.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.length": {
+    "message": "Distance",
+    "description": "Kind of quantity.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.magnitude": {
+    "message": "Number",
+    "description": "Kind of quantity: a large number re-expressed (million ↔ lakh/crore).",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.mass": {
+    "message": "Weight",
+    "description": "Kind of quantity.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.speed": {
+    "message": "Speed",
+    "description": "Kind of quantity.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.temperature": {
+    "message": "Temperature",
+    "description": "Kind of quantity.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.time": {
+    "message": "Time",
+    "description": "Kind of quantity: a clock time converted to the listener's time zone.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.kind.volume": {
+    "message": "Volume",
+    "description": "Kind of quantity.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.nextDay": {
+    "message": "next day",
+    "description": "Appended to a converted clock time that falls on the following calendar day for the listener.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.prevDay": {
+    "message": "previous day",
+    "description": "Appended to a converted clock time that falls on the previous calendar day for the listener.",
+    "args": [],
+    "plural": false
+  },
+  "insight.adapt.title": {
+    "message": "In your terms",
+    "description": "Heading above localised quantities (units, money, numbers, times converted for the listener).",
+    "args": [],
+    "plural": false
+  },
+  "insight.detail.engine": {
+    "message": "Translated by {engine}",
+    "description": "Which engine produced the translation. {engine} is an engine name.",
+    "args": [
+      "engine"
+    ],
+    "plural": false
+  },
+  "insight.detail.latency": {
+    "message": "Hearing {stt} · translating {mt} · total {total}",
+    "description": "Per-stage timings for one line. Values are already formatted durations such as 0.4 s.",
+    "args": [
+      "mt",
+      "stt",
+      "total"
+    ],
+    "plural": false
+  },
+  "insight.detail.title": {
+    "message": "About this line",
+    "description": "Title of the panel with everything known about one translated line.",
+    "args": [],
+    "plural": false
+  },
+  "insight.notes.title": {
+    "message": "Interpreter's notes",
+    "description": "Heading above AI-written notes about idioms, tone, ambiguity or cultural context.",
+    "args": [],
+    "plural": false
+  },
+  "insight.notes.type.ambiguity": {
+    "message": "Ambiguous",
+    "description": "Type of interpreter's note.",
+    "args": [],
+    "plural": false
+  },
+  "insight.notes.type.culture": {
+    "message": "Context",
+    "description": "Type of interpreter's note: cultural background.",
+    "args": [],
+    "plural": false
+  },
+  "insight.notes.type.entity": {
+    "message": "Name",
+    "description": "Type of interpreter's note about a named person, place or organisation.",
+    "args": [],
+    "plural": false
+  },
+  "insight.notes.type.idiom": {
+    "message": "Idiom",
+    "description": "Type of interpreter's note.",
+    "args": [],
+    "plural": false
+  },
+  "insight.notes.type.register": {
+    "message": "Tone",
+    "description": "Type of interpreter's note: formality/politeness level.",
+    "args": [],
+    "plural": false
+  },
+  "insight.notes.type.warning": {
+    "message": "Careful",
+    "description": "Type of interpreter's note: something that may offend or mislead.",
+    "args": [],
+    "plural": false
+  },
+  "insight.roman.approx": {
+    "message": "Approximate pronunciation",
+    "description": "Footnote when the romanisation is only approximate (e.g. Arabic script without vowels).",
+    "args": [],
+    "plural": false
+  },
+  "insight.roman.label": {
+    "message": "How to say it",
+    "description": "Label above the romanised (Latin-letter) rendering of a translation.",
+    "args": [],
+    "plural": false
+  },
+  "insight.starred": {
+    "message": "Saved to your phrasebook",
+    "description": "Toast after saving a line.",
+    "args": [],
+    "plural": false
+  },
+  "insight.terms.missed": {
+    "message": "{count, plural, one {# glossary term missed} other {# glossary terms missed}}",
+    "description": "Warning chip: the translation does not contain the required glossary rendering.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "insight.terms.ok": {
+    "message": "{count, plural, one {# glossary term applied} other {# glossary terms applied}}",
+    "description": "Chip: glossary terms were found and translated as required.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "insight.terms.title": {
+    "message": "Glossary terms",
+    "description": "Heading in a line's details: the glossary terms that applied to this line.",
+    "args": [],
+    "plural": false
+  },
+  "insight.tm.exact": {
+    "message": "From memory",
+    "description": "Chip: this translation was reused from the translation memory (instant, consistent).",
+    "args": [],
+    "plural": false
+  },
+  "insight.tm.fuzzy": {
+    "message": "Similar to memory",
+    "description": "Chip: a close match existed in the translation memory.",
+    "args": [],
+    "plural": false
+  },
+  "insight.unstarred": {
+    "message": "Removed from your phrasebook",
+    "description": "Toast after removing a line.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.back": {
+    "message": "Translated back",
+    "description": "Label above the back-translation text.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.check": {
+    "message": "Worth a look",
+    "description": "Chip: the back-translation differs somewhat from the original.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.explain": {
+    "message": "l10n translated the result back into the original language and compared the two. It can't prove a translation is right, but it catches many that are wrong.",
+    "description": "Explanation in the meaning-check panel.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.flag.empty": {
+    "message": "No back-translation came back",
+    "description": "Specific meaning-check warning.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.flag.length-mismatch": {
+    "message": "Something may be missing",
+    "description": "Specific meaning-check warning: very different lengths.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.flag.negation-mismatch": {
+    "message": "A “not” may have been lost or added",
+    "description": "Specific meaning-check warning about negation.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.flag.number-mismatch": {
+    "message": "A number differs",
+    "description": "Specific meaning-check warning.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.ok": {
+    "message": "Meaning kept",
+    "description": "Chip: the back-translation matches the original well.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.original": {
+    "message": "What was said",
+    "description": "Label above the original text in the meaning-check panel.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.pending": {
+    "message": "Checking…",
+    "description": "Chip while the meaning check is running.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.risk": {
+    "message": "May have changed",
+    "description": "Chip: the back-translation differs a lot; the meaning may have been altered.",
+    "args": [],
+    "plural": false
+  },
+  "insight.verify.title": {
+    "message": "Meaning check",
+    "description": "Heading of the panel that shows the translation translated back.",
+    "args": [],
+    "plural": false
+  },
+  "intro.body": {
+    "message": "I'm using an interpreter app so we can talk. Please speak normally — I will hear you in my language, and you will hear me in yours.",
+    "description": "Main text of the introduction card shown to the other person, in their language. First person: the device owner is speaking. Use the polite/formal form of 'you'.",
+    "args": [],
+    "plural": false
+  },
+  "intro.hello": {
+    "message": "Hello!",
+    "description": "Greeting at the top of the introduction card. The card is shown to the OTHER person, in THEIR language, so they understand why a phone is being held out to them. Warm and polite.",
+    "args": [],
+    "plural": false
+  },
+  "intro.listen": {
+    "message": "Hear this aloud",
+    "description": "aria-label of the button that reads the introduction card aloud.",
+    "args": [],
+    "plural": false
+  },
+  "intro.ok": {
+    "message": "OK, let's talk",
+    "description": "Button on the introduction card that the other person taps to begin. In their language.",
+    "args": [],
+    "plural": false
+  },
+  "intro.privacy": {
+    "message": "Your voice is not recorded.",
+    "description": "Reassurance on the introduction card shown to the other person.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.all": {
+    "message": "All languages",
+    "description": "Section heading: every supported language.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.hear": {
+    "message": "I want to hear",
+    "description": "Role label above the language the user wants a talk or video translated into. Short.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.india": {
+    "message": "Languages of India",
+    "description": "Section heading: the Indian languages.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.mine": {
+    "message": "I speak",
+    "description": "Role label above the device owner's language in the language pair bar. Short.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.none": {
+    "message": "No language matches “{query}”",
+    "description": "Empty state of the language search. {query} is what the user typed.",
+    "args": [
+      "query"
+    ],
+    "plural": false
+  },
+  "lang.pick.recent": {
+    "message": "Recent",
+    "description": "Section heading: recently used languages.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.search": {
+    "message": "Search 130+ languages",
+    "description": "Placeholder of the search field in the language picker.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.source": {
+    "message": "Spoken language",
+    "description": "Role label above the language of the speaker/video being listened to. Short.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.swap": {
+    "message": "Swap languages",
+    "description": "aria-label of the button that swaps the two languages.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.theirs": {
+    "message": "They speak",
+    "description": "Role label above the other person's language. Short.",
+    "args": [],
+    "plural": false
+  },
+  "lang.pick.title": {
+    "message": "Choose a language",
+    "description": "Title of the language picker.",
+    "args": [],
+    "plural": false
+  },
+  "lang.tag.device": {
+    "message": "On-device",
+    "description": "Tiny badge on a language that can be recognised or translated without sending data to a server.",
+    "args": [],
+    "plural": false
+  },
+  "lang.tag.deviceHint": {
+    "message": "Can run on this device without the cloud",
+    "description": "Tooltip of the On-device badge.",
+    "args": [],
+    "plural": false
+  },
+  "lang.tag.live": {
+    "message": "Live",
+    "description": "Tiny badge on a language that works with real-time speech-to-speech mode. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "lang.tag.liveHint": {
+    "message": "Works with real-time speech-to-speech",
+    "description": "Tooltip of the Live badge.",
+    "args": [],
+    "plural": false
+  },
+  "lang.tag.voice": {
+    "message": "Voice",
+    "description": "Tiny badge on a language for which this device has a speaking voice.",
+    "args": [],
+    "plural": false
+  },
+  "lang.unsupported.live": {
+    "message": "{language} isn't available in real-time mode yet, so this session uses the standard pipeline.",
+    "description": "Notice when the chosen language does not work with real-time speech-to-speech. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "nav.converse": {
+    "message": "Converse",
+    "description": "Navigation tab: two-way, face-to-face interpreted conversation. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "nav.library": {
+    "message": "Library",
+    "description": "Navigation tab: history, saved phrases, glossary and translation memory. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "nav.listen": {
+    "message": "Listen",
+    "description": "Navigation tab: one-way interpretation of a speaker, a video or a browser tab. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "nav.main": {
+    "message": "Main navigation",
+    "description": "Accessible name of the navigation landmark. Not visible.",
+    "args": [],
+    "plural": false
+  },
+  "nav.rooms": {
+    "message": "Rooms",
+    "description": "Navigation tab: broadcast to many listeners, each in their own language. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "nav.settings": {
+    "message": "Settings",
+    "description": "Navigation item: app settings. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "nav.skipToContent": {
+    "message": "Skip to content",
+    "description": "Keyboard-only link that jumps over the navigation.",
+    "args": [],
+    "plural": false
+  },
+  "nav.text": {
+    "message": "Text",
+    "description": "Navigation tab: translate typed or pasted text. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.change": {
+    "message": "Change engines",
+    "description": "Button in the privacy panel that opens the engine settings.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.history.note": {
+    "message": "History, glossary and translation memory are stored only in this browser.",
+    "description": "Footnote in the privacy panel.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.note.box": {
+    "message": "Stays on your local network.",
+    "description": "Explanation for a stage handled by the offline box.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.note.cloud": {
+    "message": "Sent to {provider} to be processed.",
+    "description": "Explanation for a cloud stage. {provider} is a company/service name.",
+    "args": [
+      "provider"
+    ],
+    "plural": false
+  },
+  "privacy.note.device": {
+    "message": "Never leaves this device.",
+    "description": "Explanation for a local stage.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.route.cloud": {
+    "message": "Cloud",
+    "description": "Chip/label: some processing happens at a cloud provider.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.route.device": {
+    "message": "On this device",
+    "description": "Chip/label: all processing happens locally.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.route.lead": {
+    "message": "Each step of interpretation runs on one engine. You choose them; nothing else is involved — l10n has no servers.",
+    "description": "Intro paragraph of the privacy panel.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.route.mixed": {
+    "message": "{providers}",
+    "description": "Chip listing the providers involved, already formatted as a list, e.g. 'Google, Gemini'.",
+    "args": [
+      "providers"
+    ],
+    "plural": false,
+    "notranslate": true
+  },
+  "privacy.route.title": {
+    "message": "Where your words go",
+    "description": "Title of the privacy panel that shows which services process the audio and text.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.stage.live": {
+    "message": "Hearing, translating and speaking",
+    "description": "Pipeline stage when one real-time model does everything.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.stage.mt": {
+    "message": "Translating",
+    "description": "Pipeline stage: machine translation. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.stage.stt": {
+    "message": "Hearing",
+    "description": "Pipeline stage: speech recognition. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.stage.tts": {
+    "message": "Speaking",
+    "description": "Pipeline stage: speech synthesis. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.where.anthropic": {
+    "message": "Anthropic Claude",
+    "description": "Where a pipeline stage runs: the Claude API with the user's key.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "privacy.where.bhashini": {
+    "message": "Bhashini",
+    "description": "Where a pipeline stage runs: India's Bhashini platform.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "privacy.where.box": {
+    "message": "Your l10n box",
+    "description": "Where a pipeline stage runs: the user's own offline engine box on the local network.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.where.device": {
+    "message": "This device",
+    "description": "Where a pipeline stage runs: locally.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.where.gemini": {
+    "message": "Google Gemini",
+    "description": "Where a pipeline stage runs: the Gemini API with the user's key.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "privacy.where.google": {
+    "message": "Google",
+    "description": "Where a pipeline stage runs: Google's speech/translate services.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "pwa.description": {
+    "message": "Talk with anyone, follow any speech and share live captions — translated and localized for the listener.",
+    "description": "One-sentence description shown in the browser's install dialog.",
+    "args": [],
+    "plural": false,
+    "maxLength": 160
+  },
+  "pwa.install.body": {
+    "message": "Opens like any other app, works in its own window and starts faster.",
+    "description": "One-sentence explanation next to the install button.",
+    "args": [],
+    "plural": false
+  },
+  "pwa.install.button": {
+    "message": "Install",
+    "description": "Button: install the app.",
+    "args": [],
+    "plural": false
+  },
+  "pwa.install.done": {
+    "message": "Installed",
+    "description": "Shown instead of the install button once the app is installed.",
+    "args": [],
+    "plural": false
+  },
+  "pwa.install.ios": {
+    "message": "On iPhone or iPad: tap Share, then “Add to Home Screen”.",
+    "description": "Install instructions for Safari on iOS, which has no install button. 'Share' and 'Add to Home Screen' are the labels iOS shows; use Apple's official wording in your language.",
+    "args": [],
+    "plural": false
+  },
+  "pwa.install.title": {
+    "message": "Install l10n",
+    "description": "Button/heading: install the web app on this device.",
+    "args": [],
+    "plural": false
+  },
+  "pwa.name": {
+    "message": "l10n — live interpreter",
+    "description": "Name of the installed app, shown in the install dialog and the app switcher. Keep 'l10n' unchanged; translate 'live interpreter'. Max 45 characters.",
+    "args": [],
+    "plural": false,
+    "maxLength": 45
+  },
+  "pwa.offline.ready": {
+    "message": "l10n now opens without a connection.",
+    "description": "Toast shown once, after the app has been saved for offline use.",
+    "args": [],
+    "plural": false
+  },
+  "pwa.update.ready": {
+    "message": "A new version is ready.",
+    "description": "Toast shown when an app update has been downloaded in the background.",
+    "args": [],
+    "plural": false
+  },
+  "pwa.update.reload": {
+    "message": "Update now",
+    "description": "Button on the update toast: reload to use the new version.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.add": {
+    "message": "Add a language",
+    "description": "Button that opens the language picker to translate the app into a new language.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.already": {
+    "message": "{language} is already built in. The app now uses it.",
+    "description": "Shown when the chosen language is one the app ships with; the app switched to it. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.applied": {
+    "message": "The app now speaks {language}.",
+    "description": "Confirmation after switching the interface language. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.demo": {
+    "message": "Sample mode: the text is marked up instead of translated.",
+    "description": "Note shown in the app's demonstration mode, where no real translation engine is used.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.done.all": {
+    "message": "{total, plural, one {# phrase was translated.} other {All # phrases were translated.}}",
+    "description": "Result: every piece of interface text was translated.",
+    "args": [
+      "total"
+    ],
+    "plural": true
+  },
+  "selfloc.done.hint": {
+    "message": "Machine translation makes mistakes. You can correct any phrase under Review. You can also share your corrections, so that everyone gets a better {language}.",
+    "description": "Encouragement after translation. 'Review' is the name of a button. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.done.some": {
+    "message": "{translated, number} of {total, plural, one {# phrase was translated} other {# phrases were translated}}. The rest stay in English until the next update.",
+    "description": "Result: some pieces of interface text could not be translated safely and remain in English.",
+    "args": [
+      "total",
+      "translated"
+    ],
+    "plural": true
+  },
+  "selfloc.done.stopped": {
+    "message": "Stopped. {translated, number} of {total, plural, one {# phrase is translated} other {# phrases are translated}}. Press Update to continue from here.",
+    "description": "Result after the user stopped the translation. 'Update' is the name of a button.",
+    "args": [
+      "total",
+      "translated"
+    ],
+    "plural": true
+  },
+  "selfloc.done.title": {
+    "message": "{language} is ready",
+    "description": "Heading when the interface has been translated. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.engine.cloud": {
+    "message": "Translated by {provider}. Only the app's own text is sent. What you say or type is never sent.",
+    "description": "Privacy note when a cloud engine translates the interface. {provider} is a company or service name such as Google.",
+    "args": [
+      "provider"
+    ],
+    "plural": false
+  },
+  "selfloc.engine.device": {
+    "message": "Translated on this device. Nothing is sent anywhere.",
+    "description": "Privacy note when the translation engine runs locally.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.engine.none": {
+    "message": "No translation engine can translate into {language} right now.",
+    "description": "Error when the configured translation engines do not support the chosen language. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.engine.none.hint": {
+    "message": "Choose another translation engine in Settings, or add the key it needs.",
+    "description": "Advice under the previous error. 'Key' means an API key.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.export": {
+    "message": "Export to share",
+    "description": "Button: save the translated interface as a file that can be contributed to the project.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.export.hint": {
+    "message": "Saves a file that you can send to the project. Then {language} can come with the app for everyone.",
+    "description": "Hint under the export button. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.failed": {
+    "message": "The translation couldn't start. Check your connection and try again.",
+    "description": "Error when nothing could be translated.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.intro": {
+    "message": "l10n can put its own buttons and messages into a language that it does not come in yet. The text is translated once and saved on this device. After that it works offline. Your conversations are never sent for this.",
+    "description": "Explanation at the top of the dialog. 'l10n' is the app name. Reassure: only the app's own interface text is translated; nothing the user says.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.list.empty": {
+    "message": "Nothing here yet. Choose a language, and the whole app changes to it.",
+    "description": "Shown when no interface language has been made on this device yet.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.list.title": {
+    "message": "Made on this device",
+    "description": "Heading above the list of interface languages that were machine-translated on this device.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.pick": {
+    "message": "Translate the app into…",
+    "description": "Title of the language picker opened from 'Add a language'.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.remove.message": {
+    "message": "Your corrections are removed with it. You can translate the app again at any time.",
+    "description": "Confirmation text before deleting a device-made interface language.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.remove.title": {
+    "message": "Remove {language}?",
+    "description": "Confirmation title before deleting a device-made interface language. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.review": {
+    "message": "Review",
+    "description": "Button: open the list of translated interface strings to read and correct them.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.count": {
+    "message": "{count, plural, =0 {Nothing matches} one {# phrase} other {# phrases}}",
+    "description": "Number of pieces of interface text shown in the list.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "selfloc.review.error.arguments": {
+    "message": "Keep the parts in curly braces, such as {example}, exactly as they are in the English text. The app fills them in.",
+    "description": "Validation error: a placeholder was changed or removed. {example} is a placeholder copied from the English text, shown literally.",
+    "args": [
+      "example"
+    ],
+    "plural": false
+  },
+  "selfloc.review.error.empty": {
+    "message": "Write the translation, or leave it as it was.",
+    "description": "Validation error: the corrected translation is empty.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.error.syntax": {
+    "message": "A curly brace is not closed. Copy the parts in curly braces exactly from the English text.",
+    "description": "Validation error: the corrected translation has unbalanced curly braces.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.filter.all": {
+    "message": "All",
+    "description": "Filter: show every interface string.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.filter.edited": {
+    "message": "Corrected by you",
+    "description": "Filter: show interface strings the user has corrected by hand.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.filter.missing": {
+    "message": "Still in English",
+    "description": "Filter: show pieces of interface text that are not translated yet.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.more": {
+    "message": "Show more",
+    "description": "Button that shows more rows of the list.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.saved": {
+    "message": "Saved",
+    "description": "Brief confirmation after a correction was saved.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.search": {
+    "message": "Search the text",
+    "description": "Placeholder of the search field above the list of interface strings.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.title": {
+    "message": "Review {language}",
+    "description": "Title of the screen listing every translated interface string. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.review.translation": {
+    "message": "Translation of: {english}",
+    "description": "Accessible label of the text field holding the translation of one interface string. {english} is the English text.",
+    "args": [
+      "english"
+    ],
+    "plural": false
+  },
+  "selfloc.row.active": {
+    "message": "In use",
+    "description": "Badge on the interface language the app is currently shown in.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.row.stale": {
+    "message": "{count, plural, one {# phrase is new or changed since then} other {# phrases are new or changed since then}}",
+    "description": "Hint that the app has new or changed interface text that this language does not cover yet.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "selfloc.row.status": {
+    "message": "{translated, number} of {total, plural, one {# phrase} other {# phrases}} · updated {when}",
+    "description": "Status line of one language. A 'phrase' is one piece of the app's interface text (a button label, a message). {when} is a relative time such as '2 days ago'.",
+    "args": [
+      "total",
+      "translated",
+      "when"
+    ],
+    "plural": true
+  },
+  "selfloc.title": {
+    "message": "Translate the app",
+    "description": "Title of a dialog in which the app translates its own interface (buttons, labels, messages) into a language it is not yet available in.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.update": {
+    "message": "Update",
+    "description": "Button: translate the interface text that is new or changed.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.use": {
+    "message": "Use",
+    "description": "Button: show the app in this language.",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.use.language": {
+    "message": "Use {language}",
+    "description": "Primary button: show the app in the newly translated language. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.working": {
+    "message": "Translating the app into {language}…",
+    "description": "Progress heading. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "selfloc.working.count": {
+    "message": "{done, number} of {total, number}",
+    "description": "Progress counter next to a progress bar: sentences translated so far, of all sentences.",
+    "args": [
+      "done",
+      "total"
+    ],
+    "plural": false
+  },
+  "selfloc.working.stop": {
+    "message": "Stop",
+    "description": "Button that stops the translation in progress. What is already translated is kept.",
+    "args": [],
+    "plural": false
+  },
+  "status.connecting": {
+    "message": "Connecting…",
+    "description": "Status: the session is being set up.",
+    "args": [],
+    "plural": false
+  },
+  "status.draining": {
+    "message": "Finishing the last sentence…",
+    "description": "Status after the user pressed stop while a translation was still in progress.",
+    "args": [],
+    "plural": false
+  },
+  "status.idle": {
+    "message": "Tap the microphone to start",
+    "description": "Status line under the microphone button when nothing is happening.",
+    "args": [],
+    "plural": false
+  },
+  "status.listening": {
+    "message": "Listening…",
+    "description": "Status: the microphone is open and the app is waiting for or hearing speech.",
+    "args": [],
+    "plural": false
+  },
+  "status.listeningIn": {
+    "message": "Listening for {language}…",
+    "description": "Status: listening for speech in a specific language. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "status.listeningPair": {
+    "message": "Listening for {a} and {b}…",
+    "description": "Status in a two-way conversation: the app is listening for either language. {a} and {b} are language names.",
+    "args": [
+      "a",
+      "b"
+    ],
+    "plural": false
+  },
+  "status.live": {
+    "message": "Live",
+    "description": "Short badge: a real-time session is active.",
+    "args": [],
+    "plural": false
+  },
+  "status.loadingModel": {
+    "message": "Getting the speech model ready… {percent}",
+    "description": "Status while an on-device speech model downloads. {percent} is an already formatted percentage such as 42%.",
+    "args": [
+      "percent"
+    ],
+    "plural": false
+  },
+  "status.modelReady": {
+    "message": "Speech model ready",
+    "description": "Status: the on-device model finished loading.",
+    "args": [],
+    "plural": false
+  },
+  "status.paused": {
+    "message": "Paused",
+    "description": "Status: the session is paused.",
+    "args": [],
+    "plural": false
+  },
+  "status.pressPlay": {
+    "message": "Press play to start translating",
+    "description": "Status after a media file was chosen but not yet played.",
+    "args": [],
+    "plural": false
+  },
+  "status.reconnecting": {
+    "message": "Reconnecting…",
+    "description": "Status: the connection dropped and is being re-established.",
+    "args": [],
+    "plural": false
+  },
+  "status.speaking": {
+    "message": "Speaking…",
+    "description": "Status: the app is speaking a translation aloud.",
+    "args": [],
+    "plural": false
+  },
+  "status.tapSide": {
+    "message": "Tap a side to speak",
+    "description": "Status in manual turn-taking mode: each person taps their own button before speaking.",
+    "args": [],
+    "plural": false
+  },
+  "status.thinking": {
+    "message": "Translating…",
+    "description": "Status: speech was heard and is being translated.",
+    "args": [],
+    "plural": false
+  }
+}
