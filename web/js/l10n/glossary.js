@@ -11,6 +11,8 @@
  * Pure module: no DOM, no network, no ambient locale; runs in browsers and under Node 22.
  */
 
+import { scriptOf } from './detect.js';
+
 /**
  * @typedef {Object} Term
  * @property {string} id
@@ -88,6 +90,9 @@
 //      en → the nine languages of A: indices 25, 99 and 137, eight in one sentence,
 //        a placeholder alone, before "/", ":", "!" and inside brackets                    180 / 180
 //      QXZ<n>QXZ, the fallback when a text already contains "ZXQ", same as A             288 / 288
+//      2027-01-02, 5 more requests: the source's own clitics and endings written onto the placeholder, as
+//        protect() leaves them ("الZXQ0ZXQ", "بالZXQ1ZXQ", "בZXQ0ZXQ", "ZXQ0ZXQக்கு", "ZXQ0ZXQसे"),
+//        ar→en ar→hi he→en ta→en hi→en; every clitic was translated as such ("in", "for", "'s")    24 / 24
 //
 // C. What engines did around an intact placeholder, which restore() therefore puts right:
 //      ja zh-CN th km: spaces on both sides of the Latin token ("在 ZXQ0ZXQ 中") where the same sentence with a
@@ -131,6 +136,10 @@ const PATTERNS = new Map();
  *   group 3  one that lost its opening sentinel                  "12ZXQ"
  *   no group a sentinel with no number left                      "ZXQ"
  * The one-sided forms allow no gap, so a number that merely stands next to a leftover sentinel is not swallowed.
+ * A number glued to the front of a sentinel is read as group 3 unless another number follows at once ("2024ZXQ0ZXQ"
+ * is 2024 and a whole placeholder); the caller gives it back to the text when no slot has that number.
+ * For the same reason a sentinel that stands apart from the number before it and runs straight into another number
+ * does not close a placeholder: in "ZXQ0 ZXQ1" it opens the second of two that each lost their closing sentinel.
  * @param {string} sentinel
  */
 function patternsFor(sentinel) {
@@ -140,9 +149,9 @@ function patternsFor(sentinel) {
     const tight = letters.join('');
     const loose = letters.join(GAP);
     const number = '(\\p{Nd}+)';
-    const whole = `${loose}${GAP}${number}${GAP}${loose}`;
+    const whole = `${loose}${GAP}${number}(?:${tight}|${GAP}${loose}(?!\\p{Nd}))`;
     const opened = `${tight}${number}`;
-    const closed = `${number}${tight}(?!${GAP}\\p{Nd})`;
+    const closed = `${number}${tight}(?!\\p{Nd})`;
     patterns = { token: new RegExp(`${whole}|${opened}|${closed}|${tight}`, 'gu'), bare: new RegExp(tight, 'u') };
     PATTERNS.set(sentinel, patterns);
   }
@@ -258,6 +267,15 @@ function renderingOf(term, found) {
 const IGNORABLE = /\p{Default_Ignorable_Code_Point}/u;   // ZWJ, ZWNJ, zero-width space, soft hyphen, bidi marks, variation selectors
 const WHITE_SPACE = /\s/u;
 
+/**
+ * Marks that writers add or leave out at will without changing the word: Arabic vowel signs and the tatweel that
+ * stretches a word, Hebrew points and accents.
+ */
+const OPTIONAL_MARK = /[\u0640\u064B-\u0652\u0670\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/u;
+
+/** Does this character take no part in a comparison? @param {string} char  one code point */
+const uncompared = (char) => IGNORABLE.test(char) || OPTIONAL_MARK.test(char);
+
 /** Where lower-casing alone is not a language-neutral fold: final sigma, sharp s, the dotted and dotless i. */
 const FOLD_EXCEPTIONS = new Map([['ς', 'σ'], ['ß', 'ss'], ['i\u0307', 'i'], ['ı', 'i']]);
 const DOT_ABOVE = '\u0307';
@@ -281,8 +299,8 @@ function makeView(text, fold) {
   let inSpace = false;
   for (const char of text) {
     const next = offset + char.length;
-    if (IGNORABLE.test(char) || (fold && char === DOT_ABOVE && out.endsWith('i'))) {
-      // invisible, or the dot that a lower-cased İ carries: takes no part in the comparison
+    if (uncompared(char) || (fold && char === DOT_ABOVE && out.endsWith('i'))) {
+      // invisible, optional, or the dot that a lower-cased İ carries: takes no part in the comparison
     } else if (WHITE_SPACE.test(char)) {
       if (inSpace) to[to.length - 1] = next;                 // a run of white space compares as one space
       else { out += ' '; from.push(offset); to.push(next); inSpace = true; }
@@ -332,6 +350,17 @@ const POSSESSIVE = /^['’]s$/iu;                                   // Acme's
 const NAME_SUFFIX = /^['’]\p{L}+$/u;                              // Nokia'nın (tr), Macroni → Macron'i (et)
 const NAME_SUFFIX_LANGS = new Set(['tr', 'az', 'et', 'fi', 'pl']);
 const ELISION = /^(?:l|d|qu|un|jusqu|lorsqu|puisqu|all|dall|dell|nell|sull|coll|quell|quest|bell|sant)['’]$/iu;   // l'API, dell'API
+
+/**
+ * Small words written onto the front of the next word, by language. What stands between the start of the word and
+ * the term must be one of these, whole.
+ *   ar  و ف (and, so), ب ل ك (by, for, like) and the article ال, alone or stacked: والخادم، بالخادم، للخادم
+ *   he  ו ה ב ל מ ש כ (and, the, in, to, from, that, like), one or two of them: בענן, והענן
+ */
+const PROCLITICS = new Map([
+  ['ar', /^[وف]?(?:[بك]?ال|لل|[بلك])?$/u],
+  ['he', /^[ושהבלמכ]{1,2}$/u],
+]);
 
 /** Written in capitals only: IA, ONU. Such a term is not the small word that spells the same: "je l'ai". */
 const isAcronym = (/** @type {string} */ value) => /\p{Lu}/u.test(value) && !/\p{Ll}/u.test(value);
@@ -408,18 +437,38 @@ const lastChar = (/** @type {string} */ value) => /.$/su.exec(value)?.[0] ?? '';
  * @property {string} lang   primary language subtag of the text, '' when unknown
  */
 
+/** The code point that starts at this offset, '' at the end of the text. @param {string} text @param {number} offset */
+const charAfter = (text, offset) => firstChar(text.slice(offset, offset + 2));
+
+/** The code point that ends at this offset, '' at the start of the text. @param {string} text @param {number} offset */
+const charBefore = (text, offset) => lastChar(text.slice(Math.max(0, offset - 2), offset));
+
 /**
- * May a match begin or end at this offset, given the character of the match that sits there?
- * @param {Scan} scan @param {number} offset @param {string} edgeChar
+ * Are these two characters of different scripts? Where the script changes inside a word, a name of one language
+ * carries an ending of another: "WhatsAppல்", "UPIसे". Digits, punctuation and marks of no one script change nothing.
+ * @param {string} a @param {string} b  one code point each
  */
-function edgeIsFree(scan, offset, edgeChar) {
-  return scan.bounds.isWord(offset) || (UNSEGMENTED.test(edgeChar) && scan.bounds.isGrapheme(offset));
+function changesScript(a, b) {
+  const [one, other] = [scriptOf(a), scriptOf(b)];
+  return one !== 'Zyyy' && other !== 'Zyyy' && one !== other;
+}
+
+/**
+ * May a match begin or end at this offset?
+ * @param {Scan} scan @param {number} offset
+ * @param {string} inside   the character of the match that sits at the edge
+ * @param {string} outside  the character of the text on the other side of it
+ */
+function edgeIsFree(scan, offset, inside, outside) {
+  if (scan.bounds.isWord(offset)) return true;
+  return scan.bounds.isGrapheme(offset) && (UNSEGMENTED.test(inside) || changesScript(inside, outside));
 }
 
 /** @param {Scan} scan @param {Match} match */
 function startsAtWord(scan, match) {
-  if (edgeIsFree(scan, match.start, firstChar(match.found))) return true;
-  const before = scan.text.slice(scan.bounds.wordStart(match.start), match.start);
+  if (edgeIsFree(scan, match.start, firstChar(match.found), charBefore(scan.text, match.start))) return true;
+  const before = comparable(scan.text.slice(scan.bounds.wordStart(match.start), match.start), false);
+  if (!before || PROCLITICS.get(scan.lang)?.test(before)) return true;   // nothing visible before it, or a small word
   if (!ELISION.test(before)) return false;
   const source = comparable(match.term.source, false);
   return !isAcronym(source) || comparable(match.found, false) === source;
@@ -429,9 +478,23 @@ function startsAtWord(scan, match) {
 function endsAtWord(scan, match) {
   let end = match.end;                                       // a direction mark after the term still belongs to its word
   while (end < scan.text.length && IGNORABLE.test(scan.text[end])) end += 1;
-  if (edgeIsFree(scan, end, lastChar(match.found))) return true;
+  if (edgeIsFree(scan, end, lastChar(match.found), charAfter(scan.text, end))) return true;
   const after = scan.text.slice(match.end, scan.bounds.wordEnd(match.end));
   return POSSESSIVE.test(after) || (NAME_SUFFIX_LANGS.has(scan.lang) && NAME_SUFFIX.test(after));
+}
+
+/**
+ * The end of a match, moved past what the comparison left out but belongs to its last character: the variation
+ * selector of an emoji, a joiner, vowel signs. (A direction mark is a character of its own and stays outside.)
+ * @param {Scan} scan @param {number} end
+ */
+function withAttachments(scan, end) {
+  let char = charAfter(scan.text, end);
+  while (char && uncompared(char) && !scan.bounds.isGrapheme(end)) {
+    end += char.length;
+    char = charAfter(scan.text, end);
+  }
+  return end;
 }
 
 /**
@@ -473,8 +536,9 @@ function findMatches(text, terms, srcLang) {
     const { text: hay, from, to } = view(fold);
     for (let at = hay.indexOf(needle); at !== -1; at = hay.indexOf(needle, at + 1)) {
       const start = from[at];
-      const end = to[at + needle.length - 1];
-      if (start < 0 || end < 0) continue;                    // would cut a character in two
+      const last = to[at + needle.length - 1];
+      if (start < 0 || last < 0) continue;                   // would cut a character in two
+      const end = withAttachments(scan, last);
       const match = { start, end, term, found: text.slice(start, end), order };
       if (startsAtWord(scan, match) && endsAtWord(scan, match)) candidates.push(match);
     }
@@ -495,6 +559,9 @@ function findMatches(text, terms, srcLang) {
  *  - in scripts written without spaces (Han, Kana, Thai, Lao, Khmer, Myanmar) a term may sit anywhere;
  *  - an apostrophe separates a term from a possessive ("Acme's"), an elided article ("l'API", "dell'API") and,
  *    in Turkish, Azerbaijani, Estonian, Finnish and Polish, a suffix on a name ("Nokia'nın");
+ *  - a change of script separates a term from an ending in another script ("WhatsAppல்", "UPIसे");
+ *  - in Arabic and Hebrew the conjunctions, prepositions and article written onto a word do not hide it
+ *    ("والخادم", "בענן"), and optional vowel signs are not compared;
  *  - inflected forms without such a mark ("APIs", "சென்னையில்", "삼성을") are different words and do not match.
  * Where matches overlap the longest wins. Terms scoped to another language pair are ignored; an unset or unknown
  * language on either side excludes nothing.
@@ -635,14 +702,20 @@ function splitAtPlaceholders(text, slots, sentinel) {
   const parts = [{ kind: 'text', value: '' }];
   const tail = () => parts[parts.length - 1];
   let at = 0;
-  for (const match of text.matchAll(patternsFor(sentinel).token)) {
-    const [token, whole, opened, closed] = match;
-    tail().value += text.slice(at, match.index);
-    at = /** @type {number} */ (match.index) + token.length;
+  const token = new RegExp(patternsFor(sentinel).token);     // a copy: this scan moves its lastIndex
+  for (let match = token.exec(text); match; match = token.exec(text)) {
+    const [matched, whole, opened, closed] = match;
     const digits = whole ?? opened ?? closed;
     const slot = digits === undefined ? undefined : slotByIndex.get(numberOf(digits));
+    if (!slot && closed !== undefined) {
+      // A number no slot has, before a sentinel: the number is the text's own ("3310ZXQ 0 ZXQ"). Look at the
+      // sentinel again, which may open a placeholder.
+      token.lastIndex = match.index + closed.length;
+      continue;
+    }
+    tail().value += text.slice(at, match.index);
+    at = match.index + matched.length;
     if (!slot) {
-      if (closed !== undefined) tail().value += closed;      // a number before a stray sentinel is the text's own
       parts.push({ kind: 'gap', value: '' }, { kind: 'text', value: '' });
       continue;
     }
@@ -717,11 +790,57 @@ function restoreVerbatim(text, slots) {
 // verify
 // ---------------------------------------------------------------------------------------------
 
+const CASED_LETTER = /\p{Cased}/u;
+const SMALL_LETTER = /\p{Lowercase}/u;
+const DIGIT = /\p{Nd}/u;
+
+/**
+ * Would `neighbour` be read as one word with `edge`, the character of an acronym that it touches? Letters that
+ * have case run on into each other, and digits into digits; "AI" next to は, و or a hyphen stands by itself.
+ * @param {string} edge @param {string} neighbour  one code point each, '' at the ends of the text
+ */
+const runsOn = (edge, neighbour) => (CASED_LETTER.test(edge) && CASED_LETTER.test(neighbour))
+  || (DIGIT.test(edge) && DIGIT.test(neighbour));
+
+/**
+ * Does text[start, end) stand as a word of its own? An ending in small letters on capitals still does: "APIs",
+ * "МИДа".
+ * @param {string} text @param {number} start @param {number} end
+ */
+function standsAsWord(text, start, end) {
+  const form = text.slice(start, end);
+  const after = charAfter(text, end);
+  if (runsOn(firstChar(form), charBefore(text, start))) return false;
+  return !runsOn(lastChar(form), after) || (isAcronym(form) && SMALL_LETTER.test(after));
+}
+
+/** A term as its glossary entry writes it: its target, or the source of a do-not-translate term. @param {Term} term */
+const writtenForm = (term) => renderingOf(term, comparable(term.source, false));
+
+/**
+ * Is a required form in the translation?
+ * @param {string} text  the translation, NFC
+ * @param {View} view  of that text, folded like the form
+ * @param {string} form  as compared
+ * @param {boolean} asWord  accept only occurrences that stand as a word
+ */
+function occurs(text, view, form, asWord) {
+  if (!asWord) return view.text.includes(form);
+  for (let at = view.text.indexOf(form); at !== -1; at = view.text.indexOf(form, at + 1)) {
+    const start = view.from[at];
+    const end = view.to[at + form.length - 1];
+    if (start >= 0 && end >= 0 && standsAsWord(text, start, end)) return true;
+  }
+  return false;
+}
+
 /**
  * Check a translation against the glossary, whatever produced it. For every term that occurs in the source (same
  * matching as protect()), is its required form in the target: the term's target, or the source words themselves
  * for a do-not-translate term? The target is compared on NFC text, ignoring case unless the term is case-sensitive,
- * and anywhere in the text, because target languages attach suffixes and particles to the term.
+ * and anywhere in the text, because target languages attach suffixes, particles and prefixes to the term and join
+ * it into compounds ("மேகக்கணியில்", "والذكاء", "Datenbankserver"). The exception is a form written in capitals
+ * (AI, UPI, МИД), which must stand as a word: "said" and "occupied" contain no acronym.
  *
  * @param {string} sourceText
  * @param {string} targetText
@@ -731,7 +850,8 @@ function restoreVerbatim(text, slots) {
  */
 export function verify(sourceText, targetText, terms, opts) {
   const source = String(sourceText ?? '').normalize('NFC');
-  const target = viewsOf(String(targetText ?? '').normalize('NFC'));
+  const target = String(targetText ?? '').normalize('NFC');
+  const targetView = viewsOf(target);
   /** @type {TermHit[]} */ const hits = [];
   /** @type {TermHit[]} */ const misses = [];
   const seen = new Set();
@@ -739,7 +859,8 @@ export function verify(sourceText, targetText, terms, opts) {
     if (seen.has(term)) continue;
     seen.add(term);
     const fold = !term.caseSensitive;
-    const present = target(fold).text.includes(comparable(renderingOf(term, found), fold));
+    const required = comparable(renderingOf(term, found), fold);
+    const present = occurs(target, targetView(fold), required, isAcronym(writtenForm(term)));
     (present ? hits : misses).push({ term, found });
   }
   return { hits, misses };

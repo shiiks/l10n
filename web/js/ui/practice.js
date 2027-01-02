@@ -89,6 +89,8 @@ export function openPractice(app, { text, lang, roman }) {
   let voiceProblem = '';
 
   /** @type {any} */ let stt = null;
+  /** The recogniser runs on this device (or the user's own box): no connection needed. */
+  let sttLocal = false;
   /** @type {'checking'|'ready'|'browser'|'language'|'local'|'key'} */ let sttState = 'checking';
   /** @type {{stop: () => void, abort: () => void}|null} */ let listening = null;
   let listenRun = 0;
@@ -306,7 +308,7 @@ export function openPractice(app, { text, lang, roman }) {
         renderTurn();
         return;
       }
-      problem = code === 'mic-denied' ? 'denied' : code === 'mic-unavailable' ? 'nomic' : code === 'network' || navigator.onLine === false ? 'offline' : 'failed';
+      problem = code === 'mic-denied' ? 'denied' : code === 'mic-unavailable' ? 'nomic' : code === 'network' || (navigator.onLine === false && !sttLocal) ? 'offline' : 'failed';
       problemText = problem === 'failed' ? app.errorText(err) : '';
       renderTurn();
       setStatus(idleStatus());
@@ -380,7 +382,7 @@ export function openPractice(app, { text, lang, roman }) {
     mount(legendEl, [
       h('span.practice-key', { 'aria-hidden': 'true' }, [h('i.is-said'), t('practice.legend.said')]),
       missed.length ? h('span.practice-key', { 'aria-hidden': 'true' }, [h('i.is-missed'), t('practice.legend.missed')]) : null,
-      h('span.sr-only', t('practice.summary', { said: last.words.length - missed.length, total: last.words.length })),
+      h('span.sr-only', t('practice.summary', { said: fmt.number(last.words.length - missed.length), total: last.words.length })),
       missed.length ? h('span.sr-only', [t('practice.missedWords'), ' ', h('span', { lang }, fmt.list(missed.map((word) => word.text)))]) : null,
     ]);
   }
@@ -428,7 +430,11 @@ export function openPractice(app, { text, lang, roman }) {
         if (!descriptor.modes?.listen) continue;
         try {
           const engine = registry.instanceOf(descriptor, app.store);
-          if (typeof engine?.listen === 'function') { stt = engine; break; }
+          if (typeof engine?.listen === 'function') {
+            stt = engine;
+            try { sttLocal = registry.isLocal(registry.whereOf(descriptor, app.store, opts)); } catch { sttLocal = false; }
+            break;
+          }
         } catch { /* try the next engine */ }
       }
       if (stt) { sttState = 'ready'; return; }
@@ -444,7 +450,7 @@ export function openPractice(app, { text, lang, roman }) {
 
   function onConnection() {
     if (closed || sttState !== 'ready' || listening) return;
-    if (navigator.onLine === false && !problem && !demo) { problem = 'offline'; renderTurn(); }
+    if (navigator.onLine === false && !problem && !demo && !sttLocal) { problem = 'offline'; renderTurn(); }
     else if (navigator.onLine !== false && problem === 'offline') { problem = null; renderTurn(); }
   }
 

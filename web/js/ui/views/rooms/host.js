@@ -263,9 +263,9 @@ export function mountHost(root, ctx, hooks) {
 
   const site = `${location.host}${location.pathname.replace(/\/(index\.html)?$/, '')}`;
   const mic = micButton({ label: t('rooms.host.mic.start'), onClick: toggleMic });
-  const invite = h('section.card.card-tint.rooms-invite', { 'aria-label': t('rooms.invite.label') });
+  const invite = h('section.card.card-tint.rooms-invite', { 'aria-label': t('rooms.invite.label'), tabindex: '-1' });
   const audience = h('section.rooms-audience', { 'aria-live': 'polite' });
-  const transcript = h('div.rooms-transcript', { 'aria-label': t('rooms.host.transcript') });
+  const transcript = h('div.rooms-transcript', { role: 'group', 'aria-label': t('rooms.host.transcript') });
   const problem = h('div.rooms-dock-problem');
   const status = h('div.dock-status', { role: 'status' });
   const announceInput = /** @type {HTMLInputElement} */ (h('input.input', {
@@ -325,8 +325,8 @@ export function mountHost(root, ctx, hooks) {
       h('div.rooms-invite-main', [
         room.name ? h('h2.rooms-invite-name', { lang: room.lang, dir: 'auto' }, room.name) : h('h2.rooms-invite-name', t('rooms.invite.title')),
         h('div.rooms-invite-code', [h('span.h-label', t('rooms.invite.codeLabel')), codeMark(room.code, 'span.code.rooms-code.rooms-code-hero')]),
-        h('p.rooms-invite-how', t('rooms.invite.how', { site })),
         h('div.cluster.rooms-invite-tools', tools(false)),
+        h('p.rooms-invite-how', t('rooms.invite.how', { site })),
         room.everJoined ? h('button.btn.btn-ghost.btn-sm.rooms-invite-hide', { type: 'button', 'aria-expanded': 'true', onclick: () => { room.inviteOpen = false; renderInvite(); } }, [icon('chevron-up', { class: 'icon-sm' }), t('rooms.invite.hide')]) : null,
       ]),
     ]);
@@ -405,6 +405,7 @@ export function mountHost(root, ctx, hooks) {
   // ---- microphone -----------------------------------------------------------------------------
   function renderState() {
     const { phase } = room.state;
+    const nearBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 240;
     const active = room.running || (phase !== 'idle' && phase !== 'error');
     mic.setPhase(active && phase === 'idle' ? 'connecting' : phase);
     mic.setLabel(t(active ? 'rooms.host.mic.pause' : room.spoke ? 'rooms.host.mic.resume' : 'rooms.host.mic.start'));
@@ -419,6 +420,8 @@ export function mountHost(root, ctx, hooks) {
       h('button.btn.btn-sm.btn-outline', { type: 'button', onclick: toggleMic }, [icon('refresh', { class: 'icon-sm' }), t('common.retry')]),
       needsSettings ? h('a.btn.btn-sm.btn-ghost', { href: '#/settings/engines' }, t('common.openSettings')) : null,
     ]) : []);
+    // A taller dock (an error, a longer status) must not cover the newest words.
+    if (nearBottom) scrollTo({ top: document.documentElement.scrollHeight });
   }
 
   function sendAnnouncement(event) {
@@ -467,6 +470,8 @@ export function mountHost(root, ctx, hooks) {
   renderInvite();
   renderAudience();
   renderState();
+  // Coming from the lobby's Start button, which no longer exists: put keyboard and screen-reader focus on the invitation.
+  if (!document.activeElement || document.activeElement === document.body) invite.focus({ preventScroll: true });
   if (room.pendingLeave) {
     const target = room.pendingLeave;
     room.pendingLeave = null;

@@ -53,6 +53,8 @@ const TIMEOUTS = Object.freeze({
 });
 /** `busy` answers are retried: the box queues little, and an interpreter must not drop an utterance lightly. */
 const RETRY = Object.freeze({ busy: 2, delayMs: 300, maxDelayMs: 2000 });
+/** While the box is known to be unreachable, `supports()` asks again at most this often (ms). */
+const REPROBE_MS = 5000;
 
 const JSON_HEADERS = Object.freeze({ 'Content-Type': 'application/json' });
 const STREAM_MAX_BUFFERED = 1024 * 1024;   // ~30 s of unsent audio: the link is gone, stop queueing
@@ -397,6 +399,9 @@ export function createBox(options = {}) {
   let cached = null;
   /** @type {Promise<BoxInfo>|null} */
   let pending = null;
+  /** The last exchange got no answer at all (the box is off, or out of reach). Cleared by the next answer. */
+  let down = false;
+  let probedAt = 0;
   const counters = {
     requests: 0,
     failures: 0,
@@ -489,12 +494,14 @@ export function createBox(options = {}) {
       })();
       work.catch(() => {});   // when the guard wins, the late failure must not surface as unhandled
       const result = await Promise.race([work, guard]);
+      down = false;
       return { ...result, totalMs: Math.round(now() - started) };
     } catch (err) {
       counters.failures++;
       if (err === ABORTED || req.signal?.aborted) throw abortError();
       if (err === TIMED_OUT) throw await timeoutError(op, req.timeoutMs);
-      if (err instanceof AppError) throw err;
+      if (err instanceof AppError) { down = false; throw err; }   // it answered, if only to refuse
+      down = true;
       throw unreachable(await diagnose(), err);
     } finally {
       clearTimeout(timer);
@@ -504,8 +511,8 @@ export function createBox(options = {}) {
 
   /** A timed-out probe means "unreachable"; a timed-out job asks the box whether it is still there. */
   async function timeoutError(op, ms) {
-    if (op === 'info') return unreachable('timeout');
-    const alive = await ping({ timeoutMs: timeouts.probe }).then(() => true, () => false);
+    const alive = op !== 'info' && await ping({ timeoutMs: timeouts.probe }).then(() => true, () => false);
+    down = !alive;
     if (!alive) return unreachable('timeout');
     return new AppError('timeout', `the box took longer than ${ms} ms`, { url: baseUrl, op, ms });
   }
@@ -598,14 +605,26 @@ export function createBox(options = {}) {
   const pairAllowed = (box, src, tgt) => !box.mt.pairs || src === 'auto' || box.mt.pairs.some((pair) => fold(pair) === fold(`${src}>${tgt}`));
 
   /**
-   * Can the box handle this language? Answers from the last known capabilities; before the first `info()` it
-   * answers true (nothing rules it out yet — the call itself verifies and fails with 'unsupported-language').
+   * Can the box handle this language? Synchronous, so it answers from what is known:
+   *  - before the first `info()`: true (nothing rules it out yet — the call itself verifies and fails with
+   *    'unsupported-language');
+   *  - while the box is known to be unreachable (its last exchange got no answer): false, so that an engine
+   *    registry falls back to another engine; the box is asked again in the background, at most every 5 s, and
+   *    counts again from its next answer;
+   *  - otherwise: from the last known capabilities.
    * @param {'stt'|'mt'|'tts'|'rooms'|'stream'} kind
    * @param {string} [lang]  for 'stt' also 'auto'; for 'mt' the source language (or 'auto')
    * @param {string} [tgt]   for 'mt': the target language
    * @returns {boolean}
    */
   function supports(kind, lang, tgt) {
+    if (down) {
+      if (Date.now() - probedAt >= REPROBE_MS) {
+        probedAt = Date.now();
+        info({ refresh: true, timeoutMs: timeouts.probe }).catch(() => {});
+      }
+      return false;
+    }
     const box = cached;
     if (!box) return true;
     if (kind === 'rooms') return box.rooms;
@@ -1132,6 +1151,8 @@ export function createBox(options = {}) {
     access,
     /** Last known capabilities without a request (null before the first answer). @returns {BoxInfo|null} */
     get cached() { return cached; },
+    /** False while the last exchange got no answer at all; true before anything was tried. */
+    get reachable() { return !down; },
     info,
     health,
     supports,
@@ -1382,7 +1403,6 @@ export function discover(candidates = boxCandidates(), opts = {}) {
 const boxes = new Map();
 /** @type {Box|null} */
 let active = null;
-let registration = null;
 
 /**
  * The shared client for a URL (one per box, so capabilities are fetched once).
@@ -1401,7 +1421,6 @@ export function boxFor(baseUrl) {
 
 /**
  * Point the engine descriptors at a box: a URL (shared client), a box made with createBox, or null for none.
- * The first call also offers the descriptors to the engine registry, when the app has one.
  * @param {string|Box|null|undefined} target
  * @returns {Box|null}
  */
@@ -1409,7 +1428,6 @@ export function useBox(target) {
   if (!target) active = null;
   else if (typeof target === 'string') active = normalizeBoxUrl(target) ? boxFor(target) : null;
   else active = target;
-  if (active && !registration) registration = registerBoxEngines().catch(() => false);
   return active;
 }
 
@@ -1419,12 +1437,17 @@ export function currentBox() {
 }
 
 /**
- * Keep the descriptors on the box configured in settings (`engines.boxUrl`).
+ * Keep the descriptors on the box configured in settings (`engines.boxUrl`), and read that box's capabilities
+ * right away: until they are known the descriptors cannot tell which languages the box has, or that it is off.
  * @param {{get: (path: string) => any, subscribe: (path: string, fn: (value: any) => void) => () => void}} store
+ * @param {{warm?: boolean}} [opts]  warm: false = do not contact the box until it is used
  * @returns {() => void} unsubscribe
  */
-export function followStore(store) {
-  const apply = () => { useBox(store.get('engines.boxUrl') || null); };
+export function followStore(store, opts = {}) {
+  const apply = () => {
+    const box = useBox(store.get('engines.boxUrl') || null);
+    if (box && opts.warm !== false) box.info().catch(() => {});
+  };
   apply();
   return store.subscribe('engines.boxUrl', apply);
 }
@@ -1441,6 +1464,8 @@ export const sttBox = {
   kind: 'stt',
   where: 'box',
   needs: ['box'],
+  /** Transcribes chunks (the session cuts microphone audio at pauses); 'auto' is checked per box in supports(). */
+  modes: { transcribe: true, auto: true },
   /** @param {string} lang code or 'auto' */
   supports: (lang) => Boolean(active) && active.supports('stt', lang),
   /** @type {Box['stt']['transcribe']} */
@@ -1465,6 +1490,8 @@ export const ttsBox = {
   kind: 'tts',
   where: 'box',
   needs: ['box'],
+  /** Renders through Web Audio and honours opts.destination. */
+  routable: true,
   /** @param {string} lang */
   supports: (lang) => Boolean(active) && active.supports('tts', lang),
   /** @type {Box['tts']['synthesize']} */
@@ -1474,32 +1501,29 @@ export const ttsBox = {
   cancel: () => { active?.tts.cancel(); },
 };
 
-/** The three descriptors, for registries that take a list. */
+/** The three descriptors. `registry.js` imports this module and registers them itself. */
 export const engines = Object.freeze([sttBox, mtBox, ttsBox]);
 
 /**
- * Offer the descriptors to the engine registry. Tolerant: returns false when there is no registry or it has no
- * registration function; engines the registry already knows are left alone.
- * @param {any} [registry]  the registry module or object; default: `./registry.js`, imported lazily
- * @returns {Promise<boolean>} true when at least one descriptor was registered
+ * Register the descriptors by hand — only needed for a registry that did not load this module as a built-in
+ * (or was cleared). Engines the registry already has are left alone.
+ * @param {{registerEngine: (descriptor: any) => any, getEngine?: (kind: string, id: string) => any}} [registry]
+ *   the registry module; default: `./registry.js`, imported lazily (never statically: it imports this module)
+ * @returns {Promise<boolean>} true when at least one descriptor was added
  */
 export async function registerBoxEngines(registry) {
   let target = registry;
   if (!target) {
     try { target = await import(REGISTRY_MODULE); } catch { return false; }
   }
-  const owner = [target, target?.default, target?.registry].find((candidate) => candidate
-    && ['register', 'registerEngine', 'addEngine'].some((name) => typeof candidate[name] === 'function'));
-  if (!owner) return false;
-  const register = owner.register || owner.registerEngine || owner.addEngine;
-  let registered = false;
+  if (typeof target?.registerEngine !== 'function') return false;
+  let added = false;
   for (const engine of engines) {
     try {
-      const known = typeof owner.get === 'function' ? owner.get(engine.kind, engine.id) : typeof owner.getEngine === 'function' ? owner.getEngine(engine.kind, engine.id) : null;
-      if (known) continue;
-      register.call(owner, engine);
-      registered = true;
-    } catch { /* the registry refused (duplicate id, other contract): the exports above still work */ }
+      if (typeof target.getEngine === 'function' && target.getEngine(engine.kind, engine.id)) continue;
+      target.registerEngine(engine);
+      added = true;
+    } catch { /* the registry refused it: the exports above still work */ }
   }
-  return registered;
+  return added;
 }

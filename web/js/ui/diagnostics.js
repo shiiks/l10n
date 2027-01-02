@@ -225,8 +225,10 @@ export const CHECKS = [
   },
   {
     id: 'webgpu', group: 'translation', api: 'navigator.gpu.requestAdapter()', variants: ['works', 'fallback', 'unavailable'],
-    async run({ nav }) {
+    async run({ nav, automated }) {
       if (typeof nav?.gpu?.requestAdapter !== 'function') return outcome('unavailable');
+      // A headless test browser has no adapter and logs a console warning for every request.
+      if (automated) return outcome('unknown', 'automated');
       const adapter = await nav.gpu.requestAdapter();
       if (!adapter) return outcome('unavailable');
       const info = adapter.info || {};
@@ -575,7 +577,7 @@ export function buildReport(input = {}) {
 
 /**
  * The report as text in the interface language. `L` supplies the words and number formats, so this stays pure:
- *   { t(key, params), ms(n), bytes(n), number(n), date(when), langName(code), engineName(id), whereName(where) }
+ *   { t(key, params), ms(n), bytes(n), number(n), unit(n, unit), date(when), langName(code), engineName(id), whereName(where) }
  * @param {ReturnType<typeof buildReport>} report @param {any} L
  * @returns {string}
  */
@@ -665,8 +667,8 @@ export function factValue(fact, L) {
     case 'bool': return L.t(fact.value ? 'diag.fact.yes' : 'diag.fact.no');
     case 'bytes': return L.bytes(Number(fact.value) || 0);
     case 'count': return L.t('diag.fact.voiceCount', { count: Number(fact.value) || 0 });
-    case 'memory': return L.t('diag.fact.memoryValue', { amount: L.number(Number(fact.value) || 0) });
-    case 'speed': return L.t('diag.fact.speedValue', { amount: L.number(Number(fact.value) || 0) });
+    case 'memory': return L.unit(Number(fact.value) || 0, 'gigabyte');
+    case 'speed': return L.unit(Number(fact.value) || 0, 'megabit-per-second');
     case 'number': return L.number(Number(fact.value) || 0);
     default: return String(fact.value ?? '');
   }
@@ -777,6 +779,7 @@ function localizer(app) {
     ms: formatMs,
     bytes: (n) => fmt.bytes(n),
     number: (n) => fmt.number(n),
+    unit: (n, unit) => fmt.unit(n, unit),
     date: (when) => fmt.date(when, { dateStyle: 'medium', timeStyle: 'short' }),
     langName: (code) => i18n.langName(code) || code,
     engineName: (id) => app.engineName?.(id) || id,
@@ -1022,9 +1025,8 @@ export async function renderDiagnostics(container, app, opts = {}) {
       body = [h('div.progress.diag-bar-busy', { 'aria-hidden': 'true' }, [h('i.progress-fill.diag-bar-sweep')]), h('p.hint', t('diag.speed.measuring'))];
     } else if (stage.status === 'skipped') {
       const link = stage.reason === 'noBox' ? ['#/settings/engines?focus=engines.boxUrl', t('diag.link.setBox')]
-        : stage.reason === 'noKey' ? ['#/settings/engines?focus=keys.gemini', t('diag.link.addKey')]
-          : stage.reason === 'noEngine' ? ['#/settings/engines', t('diag.link.engines')] : null;
-      body = [h('p.diag-speed-note', [icon('info', { class: 'icon-sm' }), h('span', stage.detail || t(`diag.speed.skip.${stage.reason}`)), link ? h('a.diag-inline-link', { href: link[0] }, link[1]) : null])];
+        : stage.reason === 'noKey' ? ['#/settings/engines?focus=keys.gemini', t('diag.link.addKey')] : null;
+      body = [h('p.diag-speed-note', [icon('info', { class: 'icon-sm' }), h('span', t(`diag.speed.skip.${stage.reason}`)), link ? h('a.diag-inline-link', { href: link[0] }, link[1]) : null])];
     } else if (stage.status === 'error') {
       const message = (stage.error?.cause && app.errorText(stage.error.cause)) || t('error.generic');
       body = [h('p.diag-speed-note.diag-speed-error', { role: 'alert' }, [icon('alert', { class: 'icon-sm' }), h('span', t('diag.speed.failed', { message })), h('a.diag-inline-link', { href: '#/settings/engines' }, t('diag.link.engines'))])];
@@ -1037,7 +1039,7 @@ export async function renderDiagnostics(container, app, opts = {}) {
       h('div.diag-speed-rowhead', [
         h('div', [
           h('div.row-title', title),
-          h('div.row-sub', stage.id === 'mt' && pair.b ? t('diag.speed.stage.mtSub', { a: L.langName(pair.a), b: L.langName(pair.b) }) : t(`diag.speed.stage.${stage.id}Sub`)),
+          h('div.row-sub', stage.id === 'mt' ? t('diag.speed.stage.mtSub', { a: L.langName(pair.a), b: L.langName(pair.b || pair.a) }) : t(`diag.speed.stage.${stage.id}Sub`)),
         ]),
         engine,
       ]),

@@ -1283,15 +1283,17 @@ function canonical(value, ancestors = new Set()) {
  * the order given, finished or not.
  *
  * @param {object|null|undefined} session   the session record (id, start time, languages, …)
- * @param {Iterable<Segment>} segments
+ * @param {Iterable<Segment>|null|undefined} segments
  * @returns {string}
+ * @throws {TypeError} when `segments` is not iterable (arguments swapped, say): better no file than an archive
+ *   that silently holds no segments
  */
 export function toJson(session, segments) {
   const archive = {
     format: 'l10n-session',
     version: 1,
     session: canonical(session) ?? null,
-    segments: canonical(Array.from(segments ?? [])),
+    segments: canonical([...(segments ?? [])]),
   };
   return `${JSON.stringify(archive, null, 2)}\n`;
 }

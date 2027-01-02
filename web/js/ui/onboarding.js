@@ -4,7 +4,7 @@
  * language and direction, without asking for anything (no microphone, no account, no keys).
  */
 import { h, mount } from '../core/dom.js';
-import { t, i18n } from '../core/i18n.js';
+import { t, i18n, fmt } from '../core/i18n.js';
 import { icon, logoMark } from './icons.js';
 import { langBadge } from './langpicker.js';
 import { createBubble, adaptationChip } from './components/segment.js';
@@ -155,7 +155,7 @@ function run(app, done) {
     bodyEl.scrollTop = 0;
 
     mount(footEl, [
-      h('div.onboard-dots', { role: 'img', 'aria-label': t('onboard.progress', { step: index + 1, total: STEPS.length }) },
+      h('div.onboard-dots', { role: 'img', 'aria-label': t('onboard.progress', { step: fmt.number(index + 1), total: fmt.number(STEPS.length) }) },
         STEPS.map((name, i) => h('i', { 'aria-current': i === index ? 'true' : null, 'data-step': name }))),
       last
         ? h('div.onboard-ways', [
@@ -282,7 +282,7 @@ function run(app, done) {
           : [icon('converse', { class: 'icon-sm' }), t('onboard.demo.sample')]);
         mount(control, playing
           ? [icon('stop', { class: 'icon-sm' }), t('onboard.demo.stop')]
-          : [icon('play', { class: 'icon-sm' }), t(stream.childElementCount ? 'onboard.demo.again' : 'onboard.demo.play')]);
+          : [icon('play', { class: 'icon-sm' }), t(stream.querySelector('.bubble') ? 'onboard.demo.again' : 'onboard.demo.play')]);
         control.onclick = playing ? stop : play;
       };
 
@@ -295,7 +295,7 @@ function run(app, done) {
         try { ending?.stop(); } catch { /* already stopped */ }
         // A line that was cut off mid-sentence is not worth keeping.
         for (const half of stream.querySelectorAll('.bubble.interim')) half.remove();
-        if (!stream.childElementCount) showIdle();
+        if (!stream.querySelector('.bubble')) showIdle();
         paint();
       }
 

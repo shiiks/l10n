@@ -139,6 +139,57 @@ test('Arabic and Hebrew: terms are found in right-to-left text, as whole words',
   assert.deepEqual(foundIn('יש היום עננים בשמיים', [cloud], { srcLang: 'he' }), []);
 });
 
+test('Arabic: the conjunctions, prepositions and article written onto a word do not hide the term', () => {
+  const ai = term('الذكاء الاصطناعي', 'AI');
+  const and = protect('والذكاء الاصطناعي مهم', [ai], { srcLang: 'ar', tgtLang: 'en' });
+  assert.equal(and.text, `و${and.slots[0].placeholder} مهم`);
+
+  const server = term('خادم', 'server');
+  for (const word of ['خادم', 'الخادم', 'والخادم', 'بالخادم', 'للخادم', 'كخادم', 'فالخادم', 'ولخادم']) {
+    assert.deepEqual(foundIn(`هذا ${word} جديد`, [server], { srcLang: 'ar' }), ['خادم'], word);
+  }
+  assert.deepEqual(foundIn('هذا مخادم جديد', [server], { srcLang: 'ar' }), [], 'م is not such a word');
+  assert.deepEqual(foundIn('هذا الخادمون جديد', [server], { srcLang: 'ar' }), [], 'an ending still makes another word');
+  assert.deepEqual(foundIn('یہ الخادم ہے', [server], { srcLang: 'ur' }), [], 'Arabic grammar is not applied to Urdu');
+});
+
+test('Hebrew: prefixed prepositions, article and conjunction do not hide the term', () => {
+  const cloud = term('ענן', 'cloud');
+  for (const word of ['ענן', 'בענן', 'הענן', 'והענן', 'לענן', 'מהענן', 'שבענן']) {
+    assert.deepEqual(foundIn(`הקבצים ${word} שלנו`, [cloud], { srcLang: 'he' }), ['ענן'], word);
+  }
+  assert.deepEqual(foundIn('הקבצים מעננים שלנו', [cloud], { srcLang: 'he' }), []);
+  assert.deepEqual(foundIn('הקבצים קענן שלנו', [cloud], { srcLang: 'he' }), [], 'ק is not a prefix');
+});
+
+test('Arabic vowel signs, tatweel and Hebrew points do not hide a term, and leave with it', () => {
+  const ai = term('الذكاء الاصطناعي', 'AI');
+  const voweled = protect('الذَّكاءُ الاصطناعيُّ مهم', [ai], { srcLang: 'ar' });
+  assert.equal(voweled.text, `${voweled.slots[0].placeholder} مهم`, 'no vowel sign is left hanging on the placeholder');
+  assert.equal(protect('الذكـــاء الاصطناعي مهم', [ai], { srcLang: 'ar' }).slots.length, 1);
+  assert.equal(protect('الذكاء الاصطناعي مهم', [term('الذَّكاء الاصطناعي', 'AI')], { srcLang: 'ar' }).slots.length, 1);
+
+  const peace = protect('שָׁלוֹם עולם', [term('שלום', 'peace')], { srcLang: 'he' });
+  assert.equal(peace.text, `${peace.slots[0].placeholder} עולם`);
+  assert.equal(verify('peace now', 'שָׁלוֹם עכשיו', [term('peace', 'שלום')]).hits.length, 1);
+});
+
+test('a change of script separates a name from an ending in another script', () => {
+  const whatsapp = term('WhatsApp');
+  const ta = protect('WhatsAppல் செய்தி அனுப்பு', [whatsapp], { srcLang: 'ta', tgtLang: 'en' });
+  assert.equal(ta.text, `${ta.slots[0].placeholder}ல் செய்தி அனுப்பு`);
+  const hi = protect('UPIसे भुगतान करें', [term('UPI')], { srcLang: 'hi', tgtLang: 'en' });
+  assert.equal(hi.text, `${hi.slots[0].placeholder}से भुगतान करें`);
+  assert.deepEqual(foundIn('Nokia를 샀다', [NOKIA], { srcLang: 'ko' }), ['Nokia']);
+  assert.deepEqual(foundIn('WhatsApps and WhatsApp2', [whatsapp], { srcLang: 'en' }), [], 'letters of its own script and digits do not');
+});
+
+test('an emoji term is taken whole, with its variation selector', () => {
+  const heart = term('❤️', 'love');
+  assert.equal(roundTrip('I ❤️ pizza', [heart], { srcLang: 'en' }), 'I love pizza');
+  assert.deepEqual(foundIn('a family 👩‍👩‍👧 here', [term('👩', 'woman')], { srcLang: 'en' }), [], 'not a part of a joined emoji');
+});
+
 test('a Latin brand inside Arabic or Urdu text is found, with or without direction marks', () => {
   assert.deepEqual(foundIn('اشتريت هاتف Nokia أمس', [NOKIA], { srcLang: 'ar' }), ['Nokia']);
   assert.deepEqual(foundIn('اشتريت هاتف \u200ENokia\u200E أمس', [NOKIA], { srcLang: 'ar' }), ['Nokia']);
@@ -359,6 +410,7 @@ test('restore accepts what engines do to a placeholder', () => {
     ['closing letters lost', `${S}0 ${S}1 को फोन बेचता है`],
     ['closing letters lost on one', `${S}0 ${P1} को फोन बेचता है`],
     ['opening letters lost on one', `${P0} 1${S} को फोन बेचता है`],
+    ['opening letters lost', `0${S} 1${S} को फोन बेचता है`],
     ['said twice in a row', `${P0} ${P0} ${P1} को फोन बेचता है`],
     ['said twice without a space', `${P0}${P0} ${P1}${P1} को फोन बेचता है`],
   ];
@@ -388,6 +440,10 @@ test('restore leaves the numbers of the text alone', () => {
   const { slots, P0, P1 } = twoSlots();
   assert.equal(restore(`${P0} 3310 costs 500 at ${P1}`, slots).text, 'Nokia 3310 costs 500 at सैमसंग');
   assert.equal(restore(`在2024年${P0}3310发布`, slots).text, '在2024年Nokia3310发布');
+  assert.equal(restore(`在2024${P0}大会上`, slots).text, '在2024Nokia大会上');
+  const { S } = twoSlots();
+  assert.equal(restore(`3310${S} 0 ${S} and 7${S} 1 ${S}`, slots).text, '3310Nokia and 7सैमसंग', 'a number glued to a spaced-out placeholder');
+  assert.equal(restore(`5${S} ${P0}`, slots).text, '5 Nokia', 'a number before a remnant stays, the remnant goes');
 });
 
 test('restore in right-to-left output: logical order, glued conjunction, native digits', () => {

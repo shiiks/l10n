@@ -1,1 +1,157 @@
-/* diagnostics styles. Tokens and components come from ../tokens.css and ../components.css. */
+/* Diagnostics panel (Settings › Diagnostics, dev/diagnostics.html). Tokens and components come from tokens.css and
+   components.css; this file only arranges them. Every rule is scoped to .diag. */
+
+.diag { display: flex; flex-direction: column; gap: var(--s-8); min-inline-size: 0; }
+.diag-section { display: flex; flex-direction: column; gap: var(--s-3); min-inline-size: 0; }
+.diag .section-head { align-items: flex-end; flex-wrap: wrap; }
+.diag .section-head > div:first-child { flex: 1 1 14rem; min-inline-size: 0; display: grid; gap: var(--s-1); }
+.diag-nowrap { white-space: nowrap; }
+.diag-inline-link { font-weight: 650; white-space: nowrap; }
+
+/* ---- summary ------------------------------------------------------------------------------------------------ */
+.diag-summary { display: grid; gap: var(--s-4); }
+.diag-verdict { display: flex; align-items: center; gap: var(--s-4); }
+.diag-verdict-icon { flex: none; display: grid; place-items: center; inline-size: 3.25rem; block-size: 3.25rem; border-radius: var(--r-lg); background: var(--surface-2); color: var(--text-3); }
+.diag-verdict-icon .icon { inline-size: 1.75rem; block-size: 1.75rem; }
+.diag-summary[data-level="ready"] .diag-verdict-icon { background: var(--ok-soft); color: var(--ok); }
+.diag-summary[data-level="limits"] .diag-verdict-icon { background: var(--info-soft); color: var(--info); }
+.diag-summary[data-level="blocked"] .diag-verdict-icon { background: var(--bad-soft); color: var(--bad); }
+.diag-verdict-text { display: grid; gap: var(--s-1); min-inline-size: 0; }
+.diag-verdict-title { font-size: var(--fs-6); font-weight: 760; letter-spacing: -.015em; line-height: 1.2; }
+.diag-verdict-note { color: var(--text-2); font-size: var(--fs-3); }
+.diag-verdict-note:empty { display: none; }
+.diag-counts:empty { display: none; }
+.diag-count { font-variant-numeric: tabular-nums; }
+.diag-count[data-state="works"] { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+.diag-count[data-state="limited"] { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+.diag-count[data-state="permission"] { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.diag-count[data-state="unavailable"], .diag-count[data-state="unknown"] { background: var(--surface-2); color: var(--text-2); border-color: transparent; }
+.diag-actions { --gap: var(--s-2); padding-block-start: var(--s-4); border-block-start: 1px solid var(--line); }
+
+/* ---- where things run ----------------------------------------------------------------------------------------- */
+.diag-route-skeleton { block-size: 11rem; border-radius: var(--r-xl); }
+.diag-route { display: grid; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-1); }
+.diag-route[data-tone="device"], .diag-route[data-tone="local"] { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, transparent); box-shadow: none; }
+.diag-route-headline { display: flex; align-items: flex-start; gap: var(--s-2); font-weight: 680; line-height: 1.4; }
+.diag-route-headline .icon { flex: none; margin-block-start: .1rem; color: var(--text-3); }
+.diag-route[data-tone="device"] .diag-route-headline, .diag-route[data-tone="local"] .diag-route-headline,
+.diag-route[data-tone="device"] .diag-route-headline .icon, .diag-route[data-tone="local"] .diag-route-headline .icon { color: var(--ok); }
+.diag-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.diag-step { display: flex; align-items: center; gap: var(--s-2); min-inline-size: 0; }
+.diag-step-arrow { flex: none; color: var(--text-3); }
+.diag-step-card { flex: 1; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); min-inline-size: 0; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.diag-step-head { display: flex; align-items: center; gap: var(--s-2); }
+.diag-step-icon { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: var(--r-md); background: var(--a-soft); color: var(--a); }
+.diag-step-icon .icon { inline-size: 1.1rem; block-size: 1.1rem; }
+.diag-step[data-where="local"] .diag-step-icon { background: var(--ok-soft); color: var(--ok); }
+.diag-step[data-where="none"] .diag-step-icon { background: var(--surface-2); color: var(--text-3); }
+.diag-step-engine { font-weight: 680; line-height: 1.3; overflow-wrap: anywhere; }
+.diag-step-none { color: var(--text-3); font-weight: 600; }
+.diag-step .route { margin-block-start: auto; max-inline-size: 100%; }
+@media (max-width: 640px) {
+  .diag-route { padding: var(--s-4); }
+  .diag-steps { grid-template-columns: minmax(0, 1fr); }
+  .diag-step { flex-direction: column; align-items: stretch; }
+  .diag-step-arrow { align-self: center; transform: rotate(90deg); }
+  .diag-step-card { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: var(--s-3); padding: var(--s-3) var(--s-4); }
+  .diag-step-engine { flex: 1 1 8rem; }
+  .diag-step .route { margin-block-start: 0; }
+  .diag-step-card .hint { flex-basis: 100%; }
+}
+
+/* ---- speed test ------------------------------------------------------------------------------------------------ */
+.diag-speed { display: grid; gap: var(--s-4); }
+.diag-speed-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); }
+.diag-speed-headline { flex: 1 1 14rem; min-inline-size: 0; }
+.diag-speed-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); min-block-size: 2.75rem; line-height: 1.45; }
+.diag-speed-total { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.diag-speed-status .stat-label { flex-basis: 100%; }
+.diag-live:empty, .diag-speed-notice:empty, .diag-speed-rows:empty { display: none; }
+.diag-live-label { display: flex; align-items: flex-start; gap: var(--s-3); min-block-size: 2.75rem; padding-block: var(--s-1); cursor: pointer; }
+.diag-tick { flex: none; inline-size: 1.25rem; block-size: 1.25rem; margin: .15rem 0 0; accent-color: var(--a-fill); }
+.diag-live-text { display: grid; gap: .1rem; }
+.diag-live-missing, .diag-speed-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); color: var(--text-2); font-size: var(--fs-3); line-height: 1.45; }
+.diag-live-missing .icon, .diag-speed-note .icon { flex: none; color: var(--text-3); }
+.diag-speed-error .icon { color: var(--bad); }
+.diag-speed-notice { display: grid; gap: var(--s-2); }
+.diag-speed-rows { display: grid; }
+.diag-speed-row { display: grid; gap: var(--s-2); padding-block: var(--s-4); border-block-start: 1px solid var(--line); }
+.diag-speed-row:last-child { padding-block-end: 0; }
+.diag-speed-rowhead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--s-2) var(--s-4); }
+.diag-speed-rowhead > div:first-child { flex: 1 1 12rem; min-inline-size: 0; }
+.diag-speed-engine { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); color: var(--text-2); font-size: var(--fs-3); font-weight: 600; }
+.diag-bar { position: relative; block-size: .75rem; border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; }
+.diag-bar-fill { display: block; block-size: 100%; inline-size: calc(var(--v, 0) * 100%); min-inline-size: .75rem; border-radius: inherit; background: var(--ok); animation: diag-grow var(--dur-3) var(--ease) both; }
+.diag-bar[data-tone="warn"] .diag-bar-fill { background: var(--warn); }
+.diag-bar[data-tone="bad"] .diag-bar-fill { background: var(--bad); }
+.diag-bar-tick { position: absolute; inset-block: 0; inset-inline-start: calc(var(--v, 0) * 100%); inline-size: 2px; background: var(--surface); }
+.diag-bar-busy { block-size: .75rem; }
+.diag-bar-sweep { display: block; inline-size: 35%; animation: diag-sweep 1.1s ease-in-out infinite alternate; }
+.diag-speed-numbers { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.diag-speed-median { font-size: var(--fs-5); font-weight: 760; letter-spacing: -.01em; }
+.diag-budget { border-color: transparent; }
+.diag-budget[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
+.diag-budget[data-tone="warn"] { background: var(--warn-soft); color: var(--warn); }
+.diag-budget[data-tone="bad"] { background: var(--bad-soft); color: var(--bad); }
+.diag-legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: 0; padding: var(--s-3) 0 0; border-block-start: 1px solid var(--line); list-style: none; color: var(--text-3); font-size: var(--fs-1); font-weight: 600; }
+.diag-legend-item { display: inline-flex; align-items: center; gap: var(--s-1); }
+.diag-legend-item[data-tone="ok"] .icon { color: var(--ok); }
+.diag-legend-item[data-tone="warn"] .icon { color: var(--warn); }
+.diag-legend-item[data-tone="bad"] .icon { color: var(--bad); }
+@keyframes diag-grow { from { inline-size: 0; } }
+@keyframes diag-sweep { from { margin-inline-start: 0; } to { margin-inline-start: 65%; } }
+:root[data-motion="reduced"] .diag-bar-fill, :root[data-motion="reduced"] .diag-bar-sweep { animation: none; }
+@media (prefers-reduced-motion: reduce) { .diag-bar-fill, .diag-bar-sweep { animation: none; } }
+
+/* ---- capability groups ------------------------------------------------------------------------------------------ */
+.diag-groups { display: grid; gap: var(--s-3); }
+.diag-group { padding: 0; overflow: hidden; }
+.diag-group-h { margin: 0; font: inherit; }
+.diag-group-head, .diag-row-button { display: flex; align-items: center; gap: var(--s-3); inline-size: 100%; border: 0; background: none; text-align: start; }
+.diag-group-head { min-block-size: 4rem; padding: var(--s-3) var(--s-5); }
+.diag-group-head:hover, .diag-row-button:hover { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+.diag-group-head:focus-visible, .diag-row-button:focus-visible { outline-offset: -2px; border-radius: var(--r-lg); }
+.diag-group-icon { flex: none; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--r-md); background: var(--a-soft); color: var(--a); }
+.diag-group-text { flex: 1; display: grid; gap: .1rem; min-inline-size: 0; }
+.diag-group-name { font-size: var(--fs-4); font-weight: 720; letter-spacing: -.01em; }
+.diag-group-tally { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--text-3); font-size: var(--fs-2); font-weight: 600; }
+.diag-group[data-tone="ok"] .diag-group-tally { color: var(--ok); }
+.diag-group[data-tone="issues"] .diag-group-tally { color: var(--text-2); }
+.diag-row-chevron { flex: none; color: var(--text-3); transition: transform var(--dur-2) var(--ease); }
+[aria-expanded="true"] > .diag-row-chevron { transform: rotate(180deg); }
+.diag-rows { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--line); }
+.diag-row { border-block-end: 1px solid var(--line); }
+.diag-row:last-child { border-block-end: 0; }
+.diag-row-button { align-items: flex-start; min-block-size: 3.5rem; padding: var(--s-3) var(--s-5); }
+.diag-row-icon { flex: none; display: grid; place-items: center; inline-size: 2.5rem; min-block-size: 1.5rem; color: var(--text-3); }
+.diag-row[data-state="works"] .diag-row-icon { color: var(--ok); }
+.diag-row[data-state="limited"] .diag-row-icon { color: var(--warn); }
+.diag-row[data-state="permission"] .diag-row-icon { color: var(--info); }
+.diag-row-main { flex: 1; display: grid; gap: .15rem; min-inline-size: 0; }
+.diag-row-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem var(--s-3); }
+.diag-row-title { font-weight: 650; line-height: 1.4; }
+.diag-row-state { color: var(--text-3); font-size: var(--fs-1); font-weight: 700; letter-spacing: .02em; }
+.diag-row[data-state="works"] .diag-row-state { color: var(--ok); }
+.diag-row[data-state="limited"] .diag-row-state { color: var(--warn); }
+.diag-row[data-state="permission"] .diag-row-state { color: var(--info); }
+.diag-row-note { color: var(--text-2); font-size: var(--fs-3); line-height: 1.45; }
+.diag-row-note:empty { display: none; }
+.diag-row-button > .diag-row-chevron { margin-block-start: .2rem; }
+.diag-details { display: grid; justify-items: start; gap: var(--s-3); padding-block: 0 var(--s-4); padding-inline: calc(var(--s-5) + 2.5rem + var(--s-3)) var(--s-5); }
+.diag-facts { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: var(--s-1) var(--s-4); inline-size: 100%; margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface-2); font-size: var(--fs-2); line-height: 1.5; }
+.diag-facts dt { color: var(--text-3); font-weight: 600; }
+.diag-facts dd { margin: 0; color: var(--text); overflow-wrap: anywhere; text-align: start; }
+.diag-report-text { inline-size: 100%; min-block-size: 16rem; font-size: var(--fs-2); }
+@media (max-width: 640px) {
+  .diag { gap: var(--s-6); }
+  .diag-group-head, .diag-row-button { padding-inline: var(--s-4); }
+  .diag-row-icon, .diag-group-icon { inline-size: 2rem; }
+  .diag-group-icon { block-size: 2rem; }
+  .diag-details { padding-inline: calc(var(--s-4) + 2rem + var(--s-3)) var(--s-4); }
+  .diag-facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .diag-facts dd { margin-block-end: var(--s-2); }
+  .diag-actions .btn { flex: 1 1 auto; }
+}
+
+/* ---- the bare page for working on the panel (dev/diagnostics.html) ------------------------------------------- */
+.diag-page { max-inline-size: 52rem; margin-inline: auto; padding: var(--s-5) var(--s-4) var(--s-12); display: grid; gap: var(--s-5); }

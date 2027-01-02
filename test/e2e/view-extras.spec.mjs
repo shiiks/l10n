@@ -108,6 +108,16 @@ try {
     await page.click('.onboard-chip >> nth=0');
   });
 
+  await check('a new interface language redraws the flow where it is, in its direction', async () => {
+    await page.evaluate(async () => { const { i18n } = await import('/js/core/i18n.js'); await i18n.setLocale('ar-XB'); });
+    expect(await page.getAttribute('.onboard', 'dir') === 'rtl', 'the flow did not switch direction');
+    expect(await stepName(page) === 'pair', 'the step was lost');
+    expect(await page.locator('.onboard-chip').count() === 3, 'the step was not redrawn');
+    await page.evaluate(async () => { const { i18n } = await import('/js/core/i18n.js'); await i18n.setLocale('en'); });
+    expect(await page.getAttribute('.onboard', 'dir') === 'ltr', 'the flow did not switch back');
+    expect((await page.textContent('.onboard-next')).trim() === 'Continue', 'texts were not redrawn');
+  });
+
   await check('localize: quantities are converted by the real engine', async () => {
     await page.keyboard.press('ArrowRight');
     expect(await stepName(page) === 'localize', 'ArrowRight did not go forward');
@@ -183,6 +193,28 @@ try {
     const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow <= 0, `page is ${overflow}px wider than the screen`);
   });
+  await check('reduced motion: the sample waits for Play', async () => {
+    const calm = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', locale: 'en-US', timezoneId: 'America/New_York' });
+    const p = await calm.newPage();
+    p.on('pageerror', (err) => problems.push(`pageerror: ${err.message}`));
+    p.on('console', (msg) => { if (/\[i18n\] missing message/.test(msg.text())) problems.push(msg.text()); });
+    await p.goto(`${server.url}/?demo#/converse`);
+    await p.waitForSelector('.onboard');
+    for (let i = 0; i < 2; i += 1) await p.click('.onboard-next');
+    // In the United States the sample is metric and comes back in miles, dollars and Fahrenheit.
+    expect(/mi/.test(await p.textContent('.onboard-sample .adapt >> nth=0 >> .adapt-to')), 'kilometres should become miles in the US');
+    await p.click('.onboard-next');
+    await p.waitForTimeout(1200);
+    expect(await p.locator('.onboard-stream .bubble').count() === 0, 'the sample started by itself');
+    expect(await p.locator('.onboard-demo-idle').count() === 1, 'no idle state');
+    await p.click('.onboard-demo-toggle');
+    await p.waitForSelector('.onboard-stream .bubble', { timeout: 8000 });
+    await p.click('.onboard-explore');
+    await p.waitForSelector('.onboard', { state: 'detached' });
+    expect(await onboarded(p) === true, 'ui.onboarded is not true after "Explore on my own"');
+    await calm.close();
+  });
+
   await check('Escape skips and is remembered', async () => {
     const p = second.page;
     await p.keyboard.press('Escape');

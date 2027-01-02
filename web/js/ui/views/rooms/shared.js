@@ -144,15 +144,6 @@ export function codeMark(code, selector = 'span.code.rooms-code') {
   return h(selector, { dir: 'ltr', translate: 'no', 'aria-label': t('rooms.code.spoken', { code: Array.from(code.replace(/-/g, '')).join(' ') }) }, code);
 }
 
-/** Cut text to at most `max` user-perceived characters. @param {string} text @param {number} max */
-export function clip(text, max) {
-  const value = String(text ?? '');
-  if (value.length <= max) return value;
-  const Segmenter = /** @type {any} */ (Intl).Segmenter;
-  const parts = Segmenter ? Array.from(new Segmenter(undefined, { granularity: 'grapheme' }).segment(value), (part) => /** @type {any} */ (part).segment) : Array.from(value);
-  return parts.length <= max ? value : `${parts.slice(0, max).join('')}…`;
-}
-
 /** A banner with a message and optional actions. @param {'bad'|'warn'|'info'|'ok'} tone @param {string} message @param {any} [actions] */
 export function banner(tone, message, actions) {
   const iconName = tone === 'bad' || tone === 'warn' ? 'alert' : tone === 'ok' ? 'check-circle' : 'info';

@@ -891,6 +891,62 @@ describe('client against the mock box', () => {
       await rejects(box.stream(/** @type {any} */ ({ src: 'en' })).ready, 'unsupported-language');
     });
 
+    test('ready waits for the box to accept: an event settles it at once, silence after the refusal window', async () => {
+      /** A socket the test drives by hand. */
+      class ManualSocket {
+        static last = null;
+        constructor(url) { this.url = url; this.sent = []; this.bufferedAmount = 0; ManualSocket.last = this; }
+        send(data) { this.sent.push(data); }
+        close(code = 1000) { queueMicrotask(() => this.onclose?.({ code, reason: '' })); }
+      }
+      const settled = (promise) => { const box = { state: 'pending' }; promise.then(() => { box.state = 'resolved'; }, () => { box.state = 'rejected'; }); return box; };
+      const box = newBox({ WebSocketImpl: ManualSocket, timeouts: { ...FAST, accept: 60 } });
+      await box.info();
+
+      const quiet = box.stream({ src: 'en', tgt: 'hi' });
+      await sleep(5);
+      const socket = ManualSocket.last;
+      assert.equal(socket.url, `${mock.url.replace(/^http/, 'ws')}/v1/stream?src=en&tgt=hi&speak=0`);
+      const first = settled(quiet.ready);
+      socket.onopen({});
+      assert.equal(quiet.stats().state, 'open', 'audio flows from the handshake on');
+      assert.equal(quiet.push(tone(0.1, 440)), true);
+      assert.equal(socket.sent.length, 1);
+      await sleep(20);
+      assert.equal(first.state, 'pending', 'the box may still refuse');
+      await sleep(70);
+      assert.equal(first.state, 'resolved');
+      quiet.close();
+      await quiet.done;
+
+      const lively = box.stream({ src: 'en', tgt: 'hi' });
+      await sleep(5);
+      const second = settled(lively.ready);
+      ManualSocket.last.onopen({});
+      ManualSocket.last.onmessage({ data: JSON.stringify({ type: 'partial', text: 'hel' }) });
+      await sleep(0);
+      assert.equal(second.state, 'resolved', 'the first event proves the stream was accepted');
+      lively.close();
+      await lively.done;
+
+      const brief = box.stream({ src: 'en', tgt: 'hi' });
+      await sleep(5);
+      const third = settled(brief.ready);
+      ManualSocket.last.onopen({});
+      const finished = brief.end();   // the mock socket answers close(…) only when asked: close it as the box would
+      ManualSocket.last.onclose({ code: 1000, reason: 'end' });
+      await finished;
+      await sleep(0);
+      assert.equal(third.state, 'resolved', 'a stream that ended normally inside the window was accepted');
+
+      const refused = box.stream({ src: 'en', tgt: 'hi' });
+      await sleep(5);
+      ManualSocket.last.onopen({});
+      ManualSocket.last.onclose({ code: 4503, reason: 'busy' });
+      assert.equal((await rejects(refused.ready, 'busy')).data.status, 4503);
+      await refused.done;
+    });
+
     test("the box's refusal arrives as an AppError (close code + reason)", async () => {
       const box = newBox();
       await box.info();
@@ -1081,7 +1137,7 @@ describe('client against the mock box', () => {
         get: (path) => settings[path],
         subscribe: (path, fn) => { listeners.push({ path, fn }); return () => listeners.splice(0); },
       };
-      const stop = followStore(store);
+      const stop = followStore(store, { warm: false });
       assert.equal(currentBox(), null);
       assert.equal(listeners[0].path, 'engines.boxUrl');
       settings['engines.boxUrl'] = 'l10n-box.local';
@@ -1094,26 +1150,104 @@ describe('client against the mock box', () => {
       assert.equal(listeners.length, 0);
     });
 
-    test('registerBoxEngines() offers them to whatever registry it is given', async () => {
-      const seen = [];
-      assert.equal(await registerBoxEngines({ register: (engine) => seen.push(engine) }), true);
-      assert.deepEqual(seen, [sttBox, mtBox, ttsBox]);
+    test('followStore() reads the capabilities of the configured box right away', async () => {
+      const settings = { 'engines.boxUrl': mock.url };
+      const stop = followStore({ get: (path) => settings[path], subscribe: () => () => {} });
+      try {
+        const box = currentBox();
+        assert.equal(box.baseUrl, mock.url);
+        await box.info();   // shares the request followStore started
+        assert.equal(sttBox.supports('qaa'), false, 'the descriptors know what the box has before it is first used');
+        assert.equal(ttsBox.supports('hi'), true);
+      } finally {
+        stop();
+        useBox(null);
+      }
+    });
 
-      const named = [];
-      assert.equal(await registerBoxEngines({ registerEngine(engine) { named.push([this === undefined, engine.kind]); } }), true);
-      assert.deepEqual(named, [[false, 'stt'], [false, 'mt'], [false, 'tts']], 'called as a method of the registry');
+    test('a box that stopped answering supports nothing until it answers again', async () => {
+      const lone = await start({ port: 0 });
+      const box = createBox({ baseUrl: lone.url, timeouts: FAST });
+      useBox(box);
+      try {
+        await box.info();
+        assert.equal(box.reachable, true);
+        assert.equal(mtBox.supports('en', 'hi'), true);
+        const { port } = lone;
+        await lone.close();
+        await rejects(mtBox.translate('Hello', 'en', 'hi'), 'box-unreachable');
+        assert.equal(box.reachable, false);
+        assert.equal(mtBox.supports('en', 'hi'), false, 'the registry can fall back to another engine');
+        assert.equal(sttBox.supports('en'), false);
+        assert.notEqual(box.cached, null, 'the last known capabilities are kept for display');
 
-      const viaDefault = [];
-      assert.equal(await registerBoxEngines({ default: { register: (engine) => viaDefault.push(engine.kind) } }), true);
-      assert.deepEqual(viaDefault, ['stt', 'mt', 'tts']);
+        const back = await start({ port });
+        try {
+          // The supports() above asked the (then dead) box again in the background; a direct call finds it back.
+          assert.equal((await box.health()).ok, true);
+          assert.equal(box.reachable, true);
+          assert.equal(mtBox.supports('en', 'hi'), true);
+        } finally {
+          await back.close();
+        }
+      } finally {
+        useBox(null);
+      }
+    });
+
+    test('an answer that refuses is still an answer: the box stays reachable', async () => {
+      const box = newBox({ retry: { busy: 0 } });
+      await box.info();
+      mock.inject('translate', { code: 'busy' });
+      await rejects(box.mt.translate('Hello', 'en', 'hi'), 'busy');
+      assert.equal(box.reachable, true);
+      assert.equal(box.supports('mt', 'en', 'hi'), true);
+    });
+
+    test('registerBoxEngines() adds them to a registry that lacks them', async () => {
+      const added = [];
+      assert.equal(await registerBoxEngines({ registerEngine: (engine) => added.push(engine) }), true);
+      assert.deepEqual(added, [sttBox, mtBox, ttsBox]);
 
       const fresh = [];
-      const known = { get: (kind, id) => (kind === 'mt' && id === 'box' ? {} : null), register: (engine) => fresh.push(engine.kind) };
-      assert.equal(await registerBoxEngines(known), true);
+      const partly = { getEngine: (kind, id) => (kind === 'mt' && id === 'box' ? {} : null), registerEngine: (engine) => fresh.push(engine.kind) };
+      assert.equal(await registerBoxEngines(partly), true);
       assert.deepEqual(fresh, ['stt', 'tts'], 'an engine the registry already has is left alone');
 
-      assert.equal(await registerBoxEngines({ register: () => { throw new Error('duplicate id'); } }), false);
-      assert.equal(await registerBoxEngines({ list: () => [] }), false, 'no registration function');
+      assert.equal(await registerBoxEngines({ registerEngine: () => { throw new Error('duplicate id'); } }), false);
+      assert.equal(await registerBoxEngines(/** @type {any} */ ({ list: () => [] })), false, 'not a registry');
+    });
+
+    test('the real registry loads them itself and picks the box when it is configured', async () => {
+      const registry = await import('../../web/js/engines/registry.js');
+      assert.equal(registry.getEngine('stt', 'box'), sttBox);
+      assert.equal(registry.getEngine('mt', 'box'), mtBox);
+      assert.equal(registry.getEngine('tts', 'box'), ttsBox);
+      assert.equal(await registerBoxEngines(), false, 'nothing left to add');
+
+      const settings = { 'engines.boxUrl': mock.url, 'engines.stt': 'box', 'engines.mt': 'box', 'engines.tts': 'box' };
+      const store = { get: (path) => settings[path] };
+      const box = useBox(mock.url);
+      await box.info();
+      try {
+        for (const kind of /** @type {const} */ (['stt', 'mt', 'tts'])) {
+          assert.equal(registry.unusableReason(registry.getEngine(kind, 'box'), store, { lang: 'en', tgt: kind === 'mt' ? 'hi' : undefined, need: 'transcribe' }), null, kind);
+        }
+        assert.equal(registry.resolveEngine('stt', store, { lang: 'hi', need: 'transcribe' }), sttBox);
+        assert.equal(registry.resolveEngine('stt', store, { lang: 'hi', need: 'listen' }), sttBox, 'chunk transcription serves the microphone too');
+        assert.equal(registry.resolveEngine('stt', store, { lang: 'auto', need: 'transcribe' }), sttBox);
+        assert.equal(registry.resolveEngine('mt', store, { lang: 'en', tgt: 'hi' }), mtBox);
+        assert.equal(registry.resolveEngine('tts', store, { lang: 'hi' }), ttsBox);
+        assert.equal(registry.unusableReason(ttsBox, store, { lang: 'fr' }), 'unsupported-language');
+        assert.equal(registry.whereOf(sttBox, store), 'box');
+        assert.equal(registry.isLocal(registry.whereOf(mtBox, store)), true, 'the box counts as local for the local-only lock');
+
+        settings['engines.boxUrl'] = '';
+        assert.equal(registry.unusableReason(sttBox, store, { lang: 'en', need: 'transcribe' }), 'key-missing');
+        assert.deepEqual(registry.missingKeys(sttBox, store), ['box']);
+      } finally {
+        useBox(null);
+      }
     });
   });
 });

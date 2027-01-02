@@ -62,6 +62,7 @@ const hostFlow = group('host', async () => {
 
   await page.fill('#rooms-code', 'hello');
   await page.click('.rooms-card form button.btn-primary');
+  await page.waitForSelector('#rooms-code[aria-invalid="true"]', { timeout: 5000 }).catch(() => {});
   check('lobby: a bad code is refused in place', await page.getAttribute('#rooms-code', 'aria-invalid') === 'true' && await page.isVisible('#rooms-code-error'));
   check('lobby: still on the lobby after a bad code', new URL(page.url()).hash.startsWith('#/rooms'));
 
@@ -86,6 +87,10 @@ const hostFlow = group('host', async () => {
 
   await page.waitForFunction(() => document.querySelectorAll('.rooms-line:not(.is-interim)').length >= 1, null, { timeout: 15000 });
   check('host: my words appear as a transcript', true);
+
+  const small = await page.evaluate(() => Array.from(document.querySelectorAll('.rooms-host button, .rooms-host input')).filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
+  check('host: every control is a comfortable touch target', small === 0, `${small} too small`);
+  check('host: focus moved into the room after Start', await page.evaluate(() => document.activeElement?.classList.contains('rooms-invite')));
 
   await page.fill('.rooms-announce input', 'We meet again at 3 PM.');
   await page.press('.rooms-announce input', 'Enter');

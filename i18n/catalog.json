@@ -650,6 +650,1618 @@
     "args": [],
     "plural": false
   },
+  "diag.action.copyJson": {
+    "message": "Copy as JSON",
+    "description": "Button in the Diagnostics summary: copies the same report in JSON, a machine-readable format. 'JSON' is a technical name; do not translate it.",
+    "args": [],
+    "plural": false
+  },
+  "diag.action.copyReport": {
+    "message": "Copy report",
+    "description": "Button in the Diagnostics summary: copies a readable text report of all results to the clipboard, to send to support.",
+    "args": [],
+    "plural": false
+  },
+  "diag.action.recheck": {
+    "message": "Check again",
+    "description": "Button in the Diagnostics summary: runs all capability checks again.",
+    "args": [],
+    "plural": false
+  },
+  "diag.avail.available": {
+    "message": "Ready",
+    "description": "Status of a language pack or built-in model in a details list: installed and usable.",
+    "args": [],
+    "plural": false
+  },
+  "diag.avail.downloadable": {
+    "message": "Can be downloaded",
+    "description": "Status of a language pack or built-in model in a details list: not installed yet, but the browser can download it.",
+    "args": [],
+    "plural": false
+  },
+  "diag.avail.downloading": {
+    "message": "Downloading",
+    "description": "Status of a language pack or built-in model in a details list: a download is in progress.",
+    "args": [],
+    "plural": false
+  },
+  "diag.avail.unavailable": {
+    "message": "Not available",
+    "description": "Status of a language pack or built-in model in a details list: this browser does not offer it.",
+    "args": [],
+    "plural": false
+  },
+  "diag.budget.conversational": {
+    "message": "Conversational",
+    "description": "Name of a speed class: under 1 second, fast enough for a natural conversation. One word if possible.",
+    "args": [],
+    "plural": false
+  },
+  "diag.budget.instant": {
+    "message": "Instant",
+    "description": "Name of a speed class: under 0.3 seconds. One word if possible.",
+    "args": [],
+    "plural": false
+  },
+  "diag.budget.legendLabel": {
+    "message": "What the speeds mean",
+    "description": "Screen-reader label of the legend under the speed test bars.",
+    "args": [],
+    "plural": false
+  },
+  "diag.budget.over": {
+    "message": "{name}: {time} or more",
+    "description": "Legend entry under the speed test bars for the slowest class. {name} is 'Slow'; {time} is a duration such as '3 sec'.",
+    "args": [
+      "name",
+      "time"
+    ],
+    "plural": false
+  },
+  "diag.budget.slow": {
+    "message": "Slow",
+    "description": "Name of a speed class: 3 seconds or more. One word if possible.",
+    "args": [],
+    "plural": false
+  },
+  "diag.budget.under": {
+    "message": "{name}: under {time}",
+    "description": "Legend entry under the speed test bars. {name} is a speed class such as 'Instant'; {time} is a duration such as '300 ms'.",
+    "args": [
+      "name",
+      "time"
+    ],
+    "plural": false
+  },
+  "diag.budget.usable": {
+    "message": "Usable",
+    "description": "Name of a speed class: under 3 seconds, noticeable but workable. One word if possible.",
+    "args": [],
+    "plural": false
+  },
+  "diag.caps.collapseAll": {
+    "message": "Hide all",
+    "description": "Button beside the 'What works here' heading: closes every group of checks. Short.",
+    "args": [],
+    "plural": false
+  },
+  "diag.caps.expandAll": {
+    "message": "Show all",
+    "description": "Button beside the 'What works here' heading: opens every group of checks. Short.",
+    "args": [],
+    "plural": false
+  },
+  "diag.caps.lead": {
+    "message": "Each line says what it means for you. Open one for the details.",
+    "description": "One sentence under the 'What works here' heading. Each line of the list can be opened to show technical details.",
+    "args": [],
+    "plural": false
+  },
+  "diag.caps.title": {
+    "message": "What works here",
+    "description": "Heading of the list of capability checks in Diagnostics.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.audioWorklet.title": {
+    "message": "Raw audio capture",
+    "description": "Name of a capability check: low-delay access to the microphone's audio samples, needed by some engines.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.audioWorklet.unavailable": {
+    "message": "Engines that need raw audio (Whisper, the l10n box, live mode) will not work in this browser.",
+    "description": "Result of that check: not available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.audioWorklet.works": {
+    "message": "Audio can be fed to Whisper, your l10n box and live engines without delay.",
+    "description": "Result of that check: available. 'Whisper' is a model name; 'l10n box' is the product's offline computer; 'live engines' translate speech to speech in real time.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.barcode.title": {
+    "message": "Scan a room code",
+    "description": "Name of a capability check: reading a QR code with the camera from inside the app, to join a room.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.barcode.unavailable": {
+    "message": "No QR scanner in this browser. Use the device's camera app, or type the room code.",
+    "description": "Result of that check: not available, with what to do instead.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.barcode.works": {
+    "message": "You can join a room by pointing the camera at its QR code.",
+    "description": "Result of that check: available. 'QR code' is the square barcode.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.cacheStorage.title": {
+    "message": "Space for downloaded models",
+    "description": "Name of a capability check: the browser storage where downloaded AI models and language packs are kept.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.cacheStorage.unavailable": {
+    "message": "Downloaded models cannot be kept. They would download again every time.",
+    "description": "Result of that check: not available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.cacheStorage.works": {
+    "message": "Language packs and models are kept after the first download.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.cpu.modest": {
+    "message": "A modest device. On-device models will be slow; cloud engines or your l10n box will feel faster.",
+    "description": "Result of that check: few processor cores or little memory. 'l10n box' is the product's offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.cpu.nodata": {
+    "message": "This browser does not share these details.",
+    "description": "Result of that check: the browser does not reveal processor or memory information.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.cpu.title": {
+    "message": "Processor and memory",
+    "description": "Name of a capability check: the device's processor cores and memory.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.cpu.works": {
+    "message": "Enough for on-device models.",
+    "description": "Result of that check: the device is powerful enough to run AI models itself.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.displayMedia.title": {
+    "message": "Listen to a tab or the screen",
+    "description": "Name of a capability check: capturing the sound of another browser tab or of the screen.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.displayMedia.unavailable": {
+    "message": "This browser cannot share the sound of a tab, which is usual on phones. Use the microphone or open a file.",
+    "description": "Result of that check: not available, with what to do instead.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.displayMedia.works": {
+    "message": "You can caption and translate the sound of another tab, a call or a video.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.engines.failed": {
+    "message": "Some engines did not load and cannot be chosen. Reload the page; if it stays, this copy of l10n is incomplete.",
+    "description": "Result of that check: one or more engine files failed to load. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.engines.nodata": {
+    "message": "The list of engines could not be read. Reload the page.",
+    "description": "Result of that check: the engine list itself failed to load.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.engines.title": {
+    "message": "Engine modules",
+    "description": "Name of a capability check: whether all the speech, translation and voice engines that ship with the app were loaded.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.engines.works": {
+    "message": "Every engine that ships with l10n has loaded.",
+    "description": "Result of that check: all loaded. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.indexedDb.title": {
+    "message": "History, glossary and memory",
+    "description": "Name of a capability check: the browser database where the app saves conversation history, the glossary and the translation memory.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.indexedDb.unavailable": {
+    "message": "This browser is not letting l10n save data, which is common in private windows. History and glossary last only until you close the tab.",
+    "description": "Result of that check: the database cannot be opened. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.indexedDb.works": {
+    "message": "Your history, glossary and translation memory are saved in this browser.",
+    "description": "Result of that check: the database works.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.languageDetector.download": {
+    "message": "Available after a one-time download. Until then l10n uses its own smaller detector.",
+    "description": "Result of that check: possible after a download. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.languageDetector.title": {
+    "message": "Language detection on this device",
+    "description": "Name of a capability check: the browser's built-in feature that recognises which language a text is written in.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.languageDetector.unavailable": {
+    "message": "Not in this browser. l10n uses its own detector, which is less sure with short texts.",
+    "description": "Result of that check: not available; the app falls back to its own method.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.languageDetector.works": {
+    "message": "The browser can tell which language a text is in without sending it anywhere.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.mic.ask": {
+    "message": "Your browser will ask for permission the first time you start listening.",
+    "description": "Result of the Microphone check: permission has not been asked yet.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.mic.denied": {
+    "message": "Blocked for this site. Allow the microphone in your browser's site settings, then check again.",
+    "description": "Result of the Microphone check: the user or a policy has refused microphone access. Says how to fix it.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.mic.insecure": {
+    "message": "Browsers only allow the microphone on a secure (https) address. Open l10n over https.",
+    "description": "Result of the Microphone check when the page was opened over plain http. 'https' is a technical term; keep it.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.mic.noquery": {
+    "message": "This browser only says when you start listening. It will ask for permission then.",
+    "description": "Result of the Microphone check in browsers that do not reveal the permission state in advance.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.mic.title": {
+    "message": "Microphone",
+    "description": "Name of a capability check.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.mic.unavailable": {
+    "message": "This browser has no access to a microphone. You can still type or open a recording.",
+    "description": "Result of the Microphone check: the browser has no microphone feature at all.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.mic.works": {
+    "message": "Allowed. l10n can listen as soon as you start.",
+    "description": "Result of the Microphone check: permission is already granted. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.network.offline": {
+    "message": "Offline. Only engines on this device or on your l10n box work right now.",
+    "description": "Result of that check: no internet connection. 'l10n box' is the product's offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.network.saver": {
+    "message": "Data saver is on. Downloading models and language packs will use your data allowance.",
+    "description": "Result of that check: the device asks apps to use less data.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.network.slow": {
+    "message": "Online, on a very slow connection. Cloud engines will lag; engines on this device and your l10n box will not.",
+    "description": "Result of that check: the connection is 2G-class. 'l10n box' is the product's offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.network.title": {
+    "message": "Internet connection",
+    "description": "Name of a capability check: whether the device is online and how good the connection is.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.network.works": {
+    "message": "Online. Cloud engines can be reached.",
+    "description": "Result of that check: online.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.pip.title": {
+    "message": "Floating captions",
+    "description": "Name of a capability check: showing live captions in a small always-on-top window.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.pip.unavailable": {
+    "message": "Captions stay inside the l10n tab in this browser.",
+    "description": "Result of that check: not available. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.pip.works": {
+    "message": "Captions can float in a small window above other apps.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognition.prefixed": {
+    "message": "Works in an older form: it may stop after each sentence.",
+    "description": "Result of that check in browsers with an older implementation of built-in speech recognition (for example Safari).",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognition.title": {
+    "message": "Speech recognition by the browser",
+    "description": "Name of a capability check: the browser's built-in speech-to-text.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognition.unavailable": {
+    "message": "Not in this browser. l10n can use Whisper on this device, a cloud engine or your l10n box instead.",
+    "description": "Result of that check: missing. 'Whisper' is the name of a speech recognition model; 'l10n box' is the product's small offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognition.works": {
+    "message": "The browser can turn speech into text with no set-up and no key.",
+    "description": "Result of that check: available. 'Key' means an API key for a paid service.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognitionLocal.download": {
+    "message": "A language pack can be downloaded. After that, speech is recognised on this device.",
+    "description": "Result of that check: on-device recognition is possible after downloading a language pack.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognitionLocal.partial": {
+    "message": "Only one of your two languages can be recognised on this device. The other is sent to the browser's speech service.",
+    "description": "Result of that check: on-device recognition exists for one of the two chosen languages only.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognitionLocal.title": {
+    "message": "Speech recognition on this device",
+    "description": "Name of a capability check: whether the browser can recognise speech without sending audio to a server.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognitionLocal.unavailable": {
+    "message": "The browser sends speech to its maker's service to recognise it. To keep it here, choose Whisper or your l10n box.",
+    "description": "Result of that check: no on-device recognition. 'Its maker' is the company that makes the browser. 'Whisper' is a model name; 'l10n box' is the product's offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognitionLocal.works": {
+    "message": "Both languages are recognised on this device. What you say is not sent anywhere to be written down.",
+    "description": "Result of that check: on-device recognition is installed for both chosen languages.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognitionTrack.title": {
+    "message": "Browser captions for a tab or a file",
+    "description": "Name of a capability check: whether the browser's built-in recognition can listen to something other than the microphone.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognitionTrack.unavailable": {
+    "message": "The browser's recognition only hears the microphone here. Tabs and files are captioned by another engine.",
+    "description": "Result of that check: not available; another speech engine is used for tabs and files.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.recognitionTrack.works": {
+    "message": "The browser's own recognition can caption a browser tab, a video or a recording.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.secure.title": {
+    "message": "Secure connection",
+    "description": "Name of a capability check: whether the page was opened over https.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.secure.unavailable": {
+    "message": "This page is not open over a secure (https) address. The browser switches off the microphone, offline use and on-device engines.",
+    "description": "Result of that check: not secure. 'https' is a technical term; keep it.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.secure.works": {
+    "message": "This page is open over a secure connection, which the microphone and offline use require.",
+    "description": "Result of that check: secure.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.serviceWorker.inactive": {
+    "message": "Not saved for offline use yet. Reload the page once while you are online.",
+    "description": "Result of that check: supported but the offline copy is not active yet.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.serviceWorker.title": {
+    "message": "Opens without a connection",
+    "description": "Name of a capability check: whether the app itself is saved on the device so that it opens offline.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.serviceWorker.unavailable": {
+    "message": "This browser cannot keep l10n for offline use. You need a connection to open it.",
+    "description": "Result of that check: not supported. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.serviceWorker.works": {
+    "message": "l10n is saved on this device and opens even with no internet.",
+    "description": "Result of that check: the offline copy is active. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.share.title": {
+    "message": "Share menu",
+    "description": "Name of a capability check: the device's system share menu.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.share.unavailable": {
+    "message": "No share menu in this browser. l10n copies links and downloads files instead.",
+    "description": "Result of that check: not available; the app falls back to copying and downloading. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.share.works": {
+    "message": "Invitations and transcripts can be sent through the device's share menu.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.sinkContext.title": {
+    "message": "Two audio devices at once",
+    "description": "Name of a capability check: playing each language on a different audio device at the same time.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.sinkContext.unavailable": {
+    "message": "Both languages share one audio device in this browser.",
+    "description": "Result of that check: not available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.sinkContext.works": {
+    "message": "Each language can go to a different device, for example a headset for you and a speaker for them.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.sinkElement.title": {
+    "message": "Choose the speaker",
+    "description": "Name of a capability check: sending sound to a speaker or headset other than the system default.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.sinkElement.unavailable": {
+    "message": "Sound always goes to the device's default speaker, which is usual on phones. Choose the output in the system settings.",
+    "description": "Result of that check: not available, with what to do instead.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.sinkElement.works": {
+    "message": "Sound can go to the speaker or headset you choose instead of the default one.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.stereo.title": {
+    "message": "One language per ear",
+    "description": "Name of a capability check: playing each language in a different ear of a pair of earbuds shared by two people.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.stereo.unavailable": {
+    "message": "Both languages play in both ears in this browser.",
+    "description": "Result of that check: not available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.stereo.works": {
+    "message": "Each person can hear their own language in one earbud.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.storage.low": {
+    "message": "Little space is left. Large on-device models may not fit.",
+    "description": "Result of that check: less than about 200 MB free.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.storage.title": {
+    "message": "Storage space",
+    "description": "Name of a capability check: how much space the browser gives the app and whether the data is protected from automatic clean-up.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.storage.unavailable": {
+    "message": "This browser does not say how much space l10n may use.",
+    "description": "Result of that check: the browser gives no storage estimate. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.storage.volatile": {
+    "message": "There is room. If the device runs very low on space, the browser may clear saved data.",
+    "description": "Result of that check: enough space, but the browser may evict the data under storage pressure.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.storage.works": {
+    "message": "There is room, and the browser has promised not to clear it on its own.",
+    "description": "Result of that check: enough space and the storage is marked persistent.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.translator.download": {
+    "message": "The browser can translate this pair itself after a one-time download of a language pack.",
+    "description": "Result of that check: possible after a download.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.translator.partial": {
+    "message": "The browser can translate this pair in one direction only. The other direction uses another engine.",
+    "description": "Result of that check: built-in translation works from one language to the other but not back.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.translator.title": {
+    "message": "Translation on this device",
+    "description": "Name of a capability check: the browser's built-in translator that runs without a server.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.translator.unavailable": {
+    "message": "The browser has no built-in translation for this pair. Translation uses the engine you chose.",
+    "description": "Result of that check: not available for the chosen languages.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.translator.works": {
+    "message": "The browser translates this language pair itself. Nothing you say or type leaves the device.",
+    "description": "Result of that check: built-in translation is ready for the two chosen languages, in both directions.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.voices.novoice": {
+    "message": "This device has no voice for your languages. Translations are shown as text; another voice engine can speak them.",
+    "description": "Result of that check: no matching voice installed.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.voices.partial": {
+    "message": "This device has a voice for only one of your languages. The other is shown as text, or spoken by another voice engine.",
+    "description": "Result of that check: a voice exists for one of the two languages.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.voices.title": {
+    "message": "Voices for your languages",
+    "description": "Name of a capability check: whether the device has text-to-speech voices for the two chosen languages.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.voices.unavailable": {
+    "message": "This browser cannot speak. Translations are shown as text.",
+    "description": "Result of that check: the browser has no speech synthesis.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.voices.works": {
+    "message": "This device has a voice for both languages.",
+    "description": "Result of that check: voices found for both languages.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.wakeLock.title": {
+    "message": "Keep the screen on",
+    "description": "Name of a capability check: preventing the screen from dimming or locking during a conversation.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.wakeLock.unavailable": {
+    "message": "The screen may dim or lock during a long conversation. Raise the screen time-out in the system settings.",
+    "description": "Result of that check: not available, with what to do instead.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.wakeLock.works": {
+    "message": "The screen stays on during a conversation.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.wasm.nosimd": {
+    "message": "A speed-up that on-device models rely on is missing. They will be slow or may not start.",
+    "description": "Result of that check: the processor or browser lacks vector instructions.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.wasm.nothreads": {
+    "message": "On-device models run on one processor core here, so they are slower.",
+    "description": "Result of that check: multi-threading is not available to this page.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.wasm.title": {
+    "message": "Processor speed-ups for on-device models",
+    "description": "Name of a capability check: processor features (WebAssembly SIMD and threads) that make on-device AI models faster.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.wasm.unavailable": {
+    "message": "This browser cannot run on-device models at all. Use cloud engines or your l10n box.",
+    "description": "Result of that check: WebAssembly is missing. 'l10n box' is the product's offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.wasm.works": {
+    "message": "On-device models can use every processor core.",
+    "description": "Result of that check: all speed-ups available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webAudio.title": {
+    "message": "Sound playback",
+    "description": "Name of a capability check: the browser's audio engine used to play generated voices.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webAudio.unavailable": {
+    "message": "This browser cannot play generated sound. Only the device's own voices can speak.",
+    "description": "Result of that check: not available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webAudio.works": {
+    "message": "Voices from cloud engines and your l10n box can be played and mixed.",
+    "description": "Result of that check: available. 'l10n box' is the product's offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webgpu.fallback": {
+    "message": "Only a software graphics adapter was found. On-device models will run, but slowly.",
+    "description": "Result of that check: the browser offers only an emulated graphics adapter.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webgpu.title": {
+    "message": "Graphics chip for on-device models",
+    "description": "Name of a capability check: whether AI models can run on the device's graphics processor (WebGPU).",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webgpu.unavailable": {
+    "message": "No usable graphics chip. On-device models run on the processor: expect a delay with Whisper.",
+    "description": "Result of that check: not available. 'Whisper' is the name of a speech recognition model.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webgpu.works": {
+    "message": "On-device speech and translation models can run on the graphics chip, which is several times faster.",
+    "description": "Result of that check: a graphics adapter is available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webrtc.title": {
+    "message": "Rooms between devices",
+    "description": "Name of a capability check: direct connections between devices, used by the Rooms feature where several phones join one conversation.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webrtc.unavailable": {
+    "message": "This browser cannot connect directly to other devices. Rooms are not available.",
+    "description": "Result of that check: not available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.check.webrtc.works": {
+    "message": "Phones and laptops can join a room and connect to each other directly.",
+    "description": "Result of that check: available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.copied": {
+    "message": "Report copied",
+    "description": "Short confirmation shown after the diagnostics report was copied to the clipboard.",
+    "args": [],
+    "plural": false
+  },
+  "diag.copyFailed.hint": {
+    "message": "Your browser did not allow copying. Select the text below and copy it.",
+    "description": "Instruction above the report text in that sheet.",
+    "args": [],
+    "plural": false
+  },
+  "diag.copyFailed.title": {
+    "message": "Copy the report",
+    "description": "Title of the sheet that shows the diagnostics report as selectable text when the browser refused to copy it automatically.",
+    "args": [],
+    "plural": false
+  },
+  "diag.count.limited": {
+    "message": "{count, plural, one {# limited} other {# limited}}",
+    "description": "Chip in the Diagnostics summary: how many capabilities work only partly. Keep it very short.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "diag.count.permission": {
+    "message": "{count, plural, one {# needs permission} other {# need permission}}",
+    "description": "Chip in the Diagnostics summary: how many capabilities are waiting for the user's permission (for example the microphone). Keep it very short.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "diag.count.unavailable": {
+    "message": "{count, plural, one {# not available} other {# not available}}",
+    "description": "Chip in the Diagnostics summary: how many capabilities this browser does not have. Keep it very short.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "diag.count.unknown": {
+    "message": "{count, plural, one {# unknown} other {# unknown}}",
+    "description": "Chip in the Diagnostics summary: how many checks could not be completed. Keep it very short.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "diag.count.works": {
+    "message": "{count, plural, one {# works} other {# work}}",
+    "description": "Chip in the Diagnostics summary: how many capability checks passed. Keep it very short.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "diag.fact.adapter": {
+    "message": "Graphics adapter",
+    "description": "Label in the details of the graphics chip check; the value is the technical name of the graphics hardware.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.allVoices": {
+    "message": "Voices on this device",
+    "description": "Label in the details of the voices check; the value is the total number of voices installed, for all languages.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.api": {
+    "message": "Browser feature checked",
+    "description": "Label in the details of a capability check; the value is the technical name of a browser feature, shown in code font.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.caches": {
+    "message": "Saved caches",
+    "description": "Label in the details of the 'Space for downloaded models' check; the value is a number of storage areas.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.connection": {
+    "message": "Connection type",
+    "description": "Label in the details of the internet connection check; the value is a technical class such as 4g.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.cores": {
+    "message": "Processor cores",
+    "description": "Label in the details of the processor check; the value is a number.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.downlink": {
+    "message": "Estimated speed",
+    "description": "Label in the details of the internet connection check; the value is a download speed such as 10 Mb/s.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.error": {
+    "message": "Error",
+    "description": "Label in the details of a capability check; the value is the technical name of the error the browser reported.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.memory": {
+    "message": "Memory",
+    "description": "Label in the details of the processor check; the value is an amount such as 8 GB.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.module": {
+    "message": "Did not load",
+    "description": "Label in the details of the engine modules check; the value is a file name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.no": {
+    "message": "No",
+    "description": "Value in the details of a capability check.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.pair": {
+    "message": "{from} → {to}",
+    "description": "Label in the details of the 'Translation on this device' check: a translation direction. {from} and {to} are language names.",
+    "args": [
+      "from",
+      "to"
+    ],
+    "plural": false
+  },
+  "diag.fact.persisted": {
+    "message": "Protected from clean-up",
+    "description": "Label in the details of the storage check; the value is Yes or No.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.quota": {
+    "message": "Allowed by the browser",
+    "description": "Label in the details of the storage check; the value is the maximum size the browser lets the app use, such as 2 GB.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.saveData": {
+    "message": "Data saver",
+    "description": "Label in the details of the internet connection check; the value is Yes or No.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.simd": {
+    "message": "Vector instructions",
+    "description": "Label in the details of the processor speed-ups check (WebAssembly SIMD); the value is Yes or No.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.status": {
+    "message": "Status",
+    "description": "Label in the details of a capability check; the value is Ready, Can be downloaded, Downloading or Not available.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.threads": {
+    "message": "Several cores at once",
+    "description": "Label in the details of the processor speed-ups check (WebAssembly threads); the value is Yes or No.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.usage": {
+    "message": "Used",
+    "description": "Label in the details of the storage check; the value is a size such as 12 MB.",
+    "args": [],
+    "plural": false
+  },
+  "diag.fact.voiceCount": {
+    "message": "{count, plural, =0 {No voice} one {# voice} other {# voices}}",
+    "description": "Value in the details of the 'Voices for your languages' check, shown next to a language name: how many voices the device has for it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "diag.fact.yes": {
+    "message": "Yes",
+    "description": "Value in the details of a capability check.",
+    "args": [],
+    "plural": false
+  },
+  "diag.group.device": {
+    "message": "Device",
+    "description": "Name of a group of capability checks about the device itself: connection, processor, memory. Short heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.group.offline": {
+    "message": "Offline and storage",
+    "description": "Name of a group of capability checks: working without internet and saving data on the device. Short heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.group.routing": {
+    "message": "Audio routing",
+    "description": "Name of a group of capability checks: sending sound to a particular ear, speaker or headset. Short heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.group.sharing": {
+    "message": "Sharing and rooms",
+    "description": "Name of a group of capability checks: sharing and multi-device rooms. 'Rooms' is the app feature where several phones join one conversation. Short heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.group.speechIn": {
+    "message": "Speech in",
+    "description": "Name of a group of capability checks: hearing and recognising speech. Short heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.group.tally": {
+    "message": "{issues, plural, =0 {All {total} work} one {# of {total} to look at} other {# of {total} to look at}}",
+    "description": "Summary beside a group name. {total} is the number of checks in the group (2 to 6); {issues} is how many of them are not fully working.",
+    "args": [
+      "issues",
+      "total"
+    ],
+    "plural": true
+  },
+  "diag.group.translation": {
+    "message": "Translation",
+    "description": "Name of a group of capability checks: translating, including running translation models on the device. Short heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.group.voiceOut": {
+    "message": "Voice out",
+    "description": "Name of a group of capability checks: speaking the translation aloud. Short heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.link.addKey": {
+    "message": "Add a key",
+    "description": "Link to the place in Settings where an API key is entered. Short.",
+    "args": [],
+    "plural": false
+  },
+  "diag.link.audio": {
+    "message": "Audio settings",
+    "description": "Link to the Audio section of Settings.",
+    "args": [],
+    "plural": false
+  },
+  "diag.link.engines": {
+    "message": "Engines & keys",
+    "description": "Link to the Settings section of that name (settings: engines.title). Translate it the same way.",
+    "args": [],
+    "plural": false
+  },
+  "diag.link.setBox": {
+    "message": "Set up a box",
+    "description": "Link to the place in Settings where the address of the offline box is entered. Short.",
+    "args": [],
+    "plural": false
+  },
+  "diag.report.browser": {
+    "message": "Browser: {browser} on {platform}",
+    "description": "Line of the copied text report. {browser} is a name and version such as 'Google Chrome 161'; {platform} is an operating system such as 'Android'.",
+    "args": [
+      "browser",
+      "platform"
+    ],
+    "plural": false
+  },
+  "diag.report.demo": {
+    "message": "Sample mode was on.",
+    "description": "Line of the copied text report when the app was in its demonstration mode.",
+    "args": [],
+    "plural": false
+  },
+  "diag.report.languages": {
+    "message": "Languages: {a} and {b}",
+    "description": "Line of the copied text report. {a} and {b} are language names.",
+    "args": [
+      "a",
+      "b"
+    ],
+    "plural": false
+  },
+  "diag.report.line": {
+    "message": "[{state}] {title}: {note}",
+    "description": "Line of the copied text report for one capability check. {state} is a state label such as 'Works'; {title} the check's name; {note} a full sentence explaining the result.",
+    "args": [
+      "note",
+      "state",
+      "title"
+    ],
+    "plural": false
+  },
+  "diag.report.platformUnknown": {
+    "message": "an unknown system",
+    "description": "Used for {platform} in the 'Browser: … on …' line of the text report when the operating system is not known.",
+    "args": [],
+    "plural": false
+  },
+  "diag.report.routeLine": {
+    "message": "{step}: {engine} ({place})",
+    "description": "Line of the copied text report for one step of the route. {step} is Hear, Translate or Speak; {engine} an engine name; {place} where it runs, e.g. 'This device' or 'Google'.",
+    "args": [
+      "engine",
+      "place",
+      "step"
+    ],
+    "plural": false
+  },
+  "diag.report.routeNone": {
+    "message": "{step}: none",
+    "description": "Line of the copied text report for a step that no engine performs. {step} is Hear, Translate or Speak.",
+    "args": [
+      "step"
+    ],
+    "plural": false
+  },
+  "diag.report.setting.box": {
+    "message": "{set, select, yes {Offline box: {url}} other {Offline box: not set up}}",
+    "description": "Line of the copied text report. {url} is the network address of the offline box.",
+    "args": [
+      "set",
+      "url"
+    ],
+    "plural": false
+  },
+  "diag.report.setting.engines": {
+    "message": "Engines: speech {stt}, translation {mt}, voice {tts}",
+    "description": "Line of the copied text report. The placeholders are technical engine identifiers such as 'auto' or 'google'; they are not translated.",
+    "args": [
+      "mt",
+      "stt",
+      "tts"
+    ],
+    "plural": false
+  },
+  "diag.report.setting.keys": {
+    "message": "{count, plural, =0 {Keys saved: none} other {Keys saved: {names}}}",
+    "description": "Line of the copied text report listing which services have an API key saved (names only, never the keys). {names} is a comma-separated list of technical service names.",
+    "args": [
+      "count",
+      "names"
+    ],
+    "plural": true
+  },
+  "diag.report.setting.localOnly": {
+    "message": "{on, select, yes {On-device only: on} other {On-device only: off}}",
+    "description": "Line of the copied text report: whether the setting that forbids cloud services is switched on.",
+    "args": [
+      "on"
+    ],
+    "plural": false
+  },
+  "diag.report.setting.mode": {
+    "message": "Mode: {mode}",
+    "description": "Line of the copied text report. {mode} is a technical value ('chunked' or 'realtime'); it is not translated.",
+    "args": [
+      "mode"
+    ],
+    "plural": false
+  },
+  "diag.report.settings": {
+    "message": "Settings",
+    "description": "Heading in the copied text report above the list of relevant settings.",
+    "args": [],
+    "plural": false
+  },
+  "diag.report.speedFailed": {
+    "message": "{stage}: failed ({code})",
+    "description": "Line of the copied text report for a failed step of the speed test. {code} is a technical error code.",
+    "args": [
+      "code",
+      "stage"
+    ],
+    "plural": false
+  },
+  "diag.report.speedLine": {
+    "message": "{stage}: {median} ({budget}; fastest {min}, slowest {max})",
+    "description": "Line of the copied text report for one measured step of the speed test. {stage} is the step's name; {median}, {min}, {max} are durations; {budget} is a speed class such as 'Instant'.",
+    "args": [
+      "budget",
+      "max",
+      "median",
+      "min",
+      "stage"
+    ],
+    "plural": false
+  },
+  "diag.report.speedSkipped": {
+    "message": "{stage}: not measured. {reason}",
+    "description": "Line of the copied text report for a skipped step of the speed test. {reason} is a full sentence.",
+    "args": [
+      "reason",
+      "stage"
+    ],
+    "plural": false
+  },
+  "diag.report.speedStopped": {
+    "message": "{stage}: stopped",
+    "description": "Line of the copied text report for a step of the speed test that was cancelled or never ran.",
+    "args": [
+      "stage"
+    ],
+    "plural": false
+  },
+  "diag.report.summary": {
+    "message": "Works: {works} · Limited: {limited} · Not available: {unavailable} · Needs permission: {permission} · Unknown: {unknown}",
+    "description": "Line of the copied text report with the number of checks in each state. All placeholders are numbers.",
+    "args": [
+      "limited",
+      "permission",
+      "unavailable",
+      "unknown",
+      "works"
+    ],
+    "plural": false
+  },
+  "diag.report.title": {
+    "message": "l10n diagnostics, {date}",
+    "description": "First line of the copied text report. {date} is a date and time. 'l10n' is the app name.",
+    "args": [
+      "date"
+    ],
+    "plural": false
+  },
+  "diag.report.userAgent": {
+    "message": "Browser: {agent}",
+    "description": "Line of the copied text report when only the browser's technical identification string is known. {agent} is that string.",
+    "args": [
+      "agent"
+    ],
+    "plural": false
+  },
+  "diag.report.version": {
+    "message": "Version {version}",
+    "description": "Line of the copied text report. {version} is the app version such as 2.0.0.",
+    "args": [
+      "version"
+    ],
+    "plural": false
+  },
+  "diag.route.allDevice": {
+    "message": "Everything runs on this device. Nothing you say leaves it.",
+    "description": "Highlighted line above the 'Where things run' diagram when every step runs on the user's own device. Also a line in the copied text report.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.allLocal": {
+    "message": "Everything stays on your own devices and network.",
+    "description": "Highlighted line above the 'Where things run' diagram when every step runs either on this device or on the user's own offline box on the local network.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.also": {
+    "message": "If it does not answer: {provider}",
+    "description": "Small note inside a step of the 'Where things run' diagram: the fallback service used when the main one fails. {provider} is a service name.",
+    "args": [
+      "provider"
+    ],
+    "plural": false
+  },
+  "diag.route.away": {
+    "message": "{count, plural, one {# step sends your words off this device} other {# steps send your words off this device}}",
+    "description": "Line above the 'Where things run' diagram when some of the three steps (hear, translate, speak) use a cloud service. {count} is 1, 2 or 3.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "diag.route.demo": {
+    "message": "Sample mode is on: conversations are scripted, but this is the route your settings would use.",
+    "description": "Note under the 'Where things run' diagram when the app runs in its demonstration mode.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.failed": {
+    "message": "The route could not be worked out.",
+    "description": "Error shown in place of the 'Where things run' diagram, followed by a 'Try again' button. Also a line in the copied text report.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.hear": {
+    "message": "Hear",
+    "description": "First of three steps in the 'Where things run' diagram: recognising speech. A single verb, used as a small label.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.lead": {
+    "message": "The engines your settings choose right now, and where each one does its work.",
+    "description": "One sentence under the 'Where things run' heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.live": {
+    "message": "One live engine hears, translates and speaks in a single step.",
+    "description": "Note under the 'Where things run' diagram when real-time mode is on and one engine does all three steps.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.loading": {
+    "message": "Working out the route…",
+    "description": "Announced to screen readers while the 'Where things run' diagram is loading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.noEngine": {
+    "message": "No engine available",
+    "description": "Shown inside a step of the 'Where things run' diagram when nothing can do that step with the current settings.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.providers": {
+    "message": "Your words are sent to: {providers}",
+    "description": "Line under the 'Where things run' diagram. {providers} is a formatted list of company or service names, e.g. 'Google and Anthropic Claude'.",
+    "args": [
+      "providers"
+    ],
+    "plural": false
+  },
+  "diag.route.speak": {
+    "message": "Speak",
+    "description": "Third of three steps in the 'Where things run' diagram: speaking the translation aloud. A single verb, used as a small label.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.title": {
+    "message": "Where things run",
+    "description": "Heading of the Diagnostics section that shows, for hearing, translating and speaking, which engine is used and whether it runs on the device or at a cloud service.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.translate": {
+    "message": "Translate",
+    "description": "Second of three steps in the 'Where things run' diagram. A single verb, used as a small label.",
+    "args": [],
+    "plural": false
+  },
+  "diag.route.voiceOff": {
+    "message": "Voice is off",
+    "description": "Shown inside the Speak step of the 'Where things run' diagram when spoken output is switched off in Settings.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.again": {
+    "message": "Run again",
+    "description": "Button of the speed test card after a test has finished.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.failed": {
+    "message": "Could not be measured. {message}",
+    "description": "Shown inside one step of the speed test that failed. {message} is a complete sentence explaining the error, e.g. 'This engine needs an API key.'",
+    "args": [
+      "message"
+    ],
+    "plural": false
+  },
+  "diag.speed.idle": {
+    "message": "Find out whether a reply will feel instant, conversational or slow.",
+    "description": "Shown in the speed test card before the test has been run. 'Instant', 'conversational' and 'slow' match the names of the speed classes (budget.*).",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.lead": {
+    "message": "Measures the engines you have chosen, on this device and this connection. Nothing runs until you start it.",
+    "description": "One sentence under the 'Speed test' heading.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.liveHint": {
+    "message": "Opens one short session with your key, which uses a little of your quota.",
+    "description": "Hint under that tick box. 'Quota' is the usage allowance of the user's own API key.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.liveNeedsKey": {
+    "message": "Timing the Gemini Live connection needs a Gemini key.",
+    "description": "Shown in the speed test card instead of the tick box when no Gemini key is saved; followed by an 'Add a key' link.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.liveOption": {
+    "message": "Also time the Gemini Live connection",
+    "description": "Label of a tick box in the speed test card. 'Gemini Live' is a product name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.measuring": {
+    "message": "Measuring…",
+    "description": "Shown inside one step of the speed test while that step is being measured.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.nothing": {
+    "message": "Nothing could be measured. See each step below.",
+    "description": "Status in the speed test card when every step failed or was skipped.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.offline": {
+    "message": "You are offline. Cloud engines cannot be measured; engines on this device and your l10n box can.",
+    "description": "Warning in the speed test card when the device has no internet connection. 'l10n box' is the product's offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.once": {
+    "message": "measured once",
+    "description": "Small print under a speed test bar when the step was measured a single time.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.range": {
+    "message": "fastest {min} · slowest {max} · {count, plural, one {# run} other {# runs}}",
+    "description": "Small print under a speed test bar. {min} and {max} are times such as '187 ms'; {count} is how many times the step was measured.",
+    "args": [
+      "count",
+      "max",
+      "min"
+    ],
+    "plural": true
+  },
+  "diag.speed.run": {
+    "message": "Run speed test",
+    "description": "Main button of the speed test card.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.running": {
+    "message": "Measuring…",
+    "description": "Status in the speed test card while the test runs.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.simulated": {
+    "message": "Sample mode: these are example numbers, not measurements of this device.",
+    "description": "Notice in the speed test card when the app runs in its demonstration mode. Also a line in the copied text report.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.skip.liveOff": {
+    "message": "Not included in this run.",
+    "description": "Reason the Live connection step of the speed test was skipped: the user did not tick its box.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.skip.noBox": {
+    "message": "No offline box is set up.",
+    "description": "Reason a step of the speed test was skipped; followed by a 'Set up a box' link.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.skip.noKey": {
+    "message": "Needs a Gemini key.",
+    "description": "Reason a step of the speed test was skipped; followed by an 'Add a key' link. 'Gemini' is a product name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.skip.samePair": {
+    "message": "Choose two different languages first.",
+    "description": "Reason the Translation step of the speed test was skipped: both languages are the same.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.skip.silent": {
+    "message": "This voice engine cannot be timed without playing sound.",
+    "description": "Reason the Voice step of the speed test was skipped.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stage.box": {
+    "message": "Offline box",
+    "description": "Name of a step of the speed test: the product's small offline computer on the local network. Same wording as the 'Offline box' section in Settings.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stage.boxSub": {
+    "message": "How quickly your l10n box answers",
+    "description": "Description of the Offline box step of the speed test. 'l10n box' is the product's offline computer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stage.live": {
+    "message": "Live connection",
+    "description": "Name of a step of the speed test: opening a real-time session with the Gemini Live service.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stage.liveSub": {
+    "message": "Time to open a Gemini Live session",
+    "description": "Description of the Live connection step of the speed test. 'Gemini Live' is a product name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stage.mt": {
+    "message": "Translation",
+    "description": "Name of a step of the speed test: the translation engine.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stage.mtSub": {
+    "message": "Three short sentences, {a} to {b}",
+    "description": "Description of the Translation step of the speed test. {a} and {b} are language names.",
+    "args": [
+      "a",
+      "b"
+    ],
+    "plural": false
+  },
+  "diag.speed.stage.tts": {
+    "message": "Voice",
+    "description": "Name of a step of the speed test: the engine that speaks the translation.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stage.ttsSub": {
+    "message": "Time until the voice starts on a short phrase, measured silently",
+    "description": "Description of the Voice step of the speed test.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stageStopped": {
+    "message": "Stopped before it finished",
+    "description": "Shown inside one step of the speed test that was cancelled.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stop": {
+    "message": "Stop test",
+    "description": "Button of the speed test card while a test is running: cancels it.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.stopped": {
+    "message": "Test stopped. Nothing was measured.",
+    "description": "Status in the speed test card when the test was stopped before any result.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.title": {
+    "message": "Speed test",
+    "description": "Heading of the Diagnostics section that measures how fast the chosen engines answer.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.total": {
+    "message": "Translation plus the start of the voice",
+    "description": "Caption under the big time shown after a speed test: the time is the sum of the translation time and the time until the voice starts.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.totalStopped": {
+    "message": "Stopped early, from what was measured",
+    "description": "Caption under the big time when the speed test was stopped before all steps were measured.",
+    "args": [],
+    "plural": false
+  },
+  "diag.speed.waiting": {
+    "message": "Waiting its turn",
+    "description": "Shown inside one step of the speed test that has not started yet.",
+    "args": [],
+    "plural": false
+  },
+  "diag.state.checking": {
+    "message": "Checking…",
+    "description": "State label next to a capability check that is still running. Also used for a whole group that is still being checked.",
+    "args": [],
+    "plural": false
+  },
+  "diag.state.limited": {
+    "message": "Limited",
+    "description": "State label next to a capability check: available with restrictions. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "diag.state.permission": {
+    "message": "Needs permission",
+    "description": "State label next to a capability check: the user has to allow it first (for example the microphone). Two or three words.",
+    "args": [],
+    "plural": false
+  },
+  "diag.state.unavailable": {
+    "message": "Not available",
+    "description": "State label next to a capability check: this browser or device does not have it. Two or three words.",
+    "args": [],
+    "plural": false
+  },
+  "diag.state.unknown": {
+    "message": "Unknown",
+    "description": "State label next to a capability check that could not be completed. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "diag.state.works": {
+    "message": "Works",
+    "description": "State label next to a capability check: fully available. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "diag.summary.pair": {
+    "message": "Checked for {a} and {b}",
+    "description": "Line under the Diagnostics headline saying which two languages the checks were made for. {a} and {b} are language names, e.g. English and Hindi.",
+    "args": [
+      "a",
+      "b"
+    ],
+    "plural": false
+  },
+  "diag.unknown.automated": {
+    "message": "Cannot be checked in an automated test browser.",
+    "description": "Explanation under a capability check that is skipped when the app runs inside automated testing software rather than a person's browser.",
+    "args": [],
+    "plural": false
+  },
+  "diag.unknown.error": {
+    "message": "The browser reported an error when asked. Check again.",
+    "description": "Explanation under a capability check whose test failed unexpectedly. 'Check again' refers to the button of that name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.unknown.timeout": {
+    "message": "The browser did not answer in time. Check again.",
+    "description": "Explanation under a capability check whose test took longer than three seconds. 'Check again' refers to the button of that name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.verdict.blocked": {
+    "message": "Something l10n needs is missing",
+    "description": "Headline of the Diagnostics panel when an essential capability (microphone, secure connection, sound) is missing. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.verdict.blockedNote": {
+    "message": "Look at: {items}",
+    "description": "Line under the 'Something l10n needs is missing' headline. {items} is a formatted list of check names, e.g. 'Microphone and Secure connection'.",
+    "args": [
+      "items"
+    ],
+    "plural": false
+  },
+  "diag.verdict.checking": {
+    "message": "Checking this device…",
+    "description": "Headline of the Diagnostics panel (Settings › Diagnostics) while the browser is being examined. Shown for at most a few seconds.",
+    "args": [],
+    "plural": false
+  },
+  "diag.verdict.limits": {
+    "message": "l10n works here, with a few limits",
+    "description": "Headline of the Diagnostics panel when the app is usable but some optional capabilities are missing on this device or browser. 'l10n' is the app name.",
+    "args": [],
+    "plural": false
+  },
+  "diag.verdict.ready": {
+    "message": "Everything l10n needs works here",
+    "description": "Headline of the Diagnostics panel when every capability check passed. 'l10n' is the app name. Also the first line of the copied text report.",
+    "args": [],
+    "plural": false
+  },
   "engine.name.bhashini": {
     "message": "Bhashini",
     "description": "Name of an engine. Product name.",

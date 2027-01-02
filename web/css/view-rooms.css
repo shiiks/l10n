@@ -48,6 +48,7 @@
 .rooms .rooms-qr-wait { inline-size: min(56vw, 15rem); aspect-ratio: 1; }
 .rooms .rooms-qr-missing { inline-size: min(56vw, 15rem); padding: var(--s-4); text-align: center; }
 .rooms .rooms-invite-main { display: grid; gap: var(--s-3); justify-items: start; min-inline-size: 0; }
+.rooms .rooms-invite:focus-visible, .rooms .rooms-listen-name:focus-visible { outline: 2px solid var(--a); outline-offset: 4px; border-radius: var(--r-md); }
 .rooms .rooms-invite-name { font-size: var(--fs-6); font-weight: 760; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
 .rooms .rooms-invite-code { display: grid; gap: .1rem; }
 .rooms .rooms-code-hero { font-size: clamp(2rem, 1.2rem + 4.4vw, 3.5rem); line-height: 1.1; letter-spacing: .08em; }
@@ -57,7 +58,8 @@
 .rooms .rooms-invite.is-compact { grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-3); padding: var(--s-3) var(--s-5); animation: fade var(--dur-3) var(--ease) both; }
 .rooms .rooms-invite-mini { display: grid; gap: 0; }
 @media (max-width: 40rem) {
-  .rooms .rooms-invite { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: var(--s-5) var(--s-4); }
+  .rooms .rooms-invite { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: var(--s-4); padding: var(--s-4); }
+  .rooms .rooms-qr svg, .rooms .rooms-qr-wait { inline-size: min(50vw, 15rem); }
   .rooms .rooms-invite-main { justify-items: center; }
   .rooms .rooms-invite-tools { justify-content: center; }
   .rooms .rooms-invite-hide { margin-inline-start: 0; }
@@ -80,6 +82,7 @@
 
 .rooms .rooms-dock { gap: var(--s-3); padding-block: var(--s-3) var(--s-4); background: var(--bg); }
 .rooms .rooms-dock::before { content: ""; position: absolute; inset-inline: 0; inset-block-end: 100%; block-size: var(--s-8); background: linear-gradient(to top, var(--bg), color-mix(in srgb, var(--bg) 0%, transparent)); pointer-events: none; }
+.rooms .rooms-dock .dock-status { display: grid; place-items: center; min-block-size: 3em; max-inline-size: 36rem; text-wrap: balance; }
 .rooms .rooms-dock-problem { inline-size: min(100%, 36rem); }
 .rooms .rooms-dock-problem:empty { display: none; }
 .rooms .rooms-announce { display: flex; gap: var(--s-2); inline-size: min(100%, 36rem); }

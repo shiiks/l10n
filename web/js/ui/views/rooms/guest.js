@@ -498,7 +498,7 @@ export async function mountGuest(root, ctx) {
   // ---- in the room ----------------------------------------------------------------------------
   function showRoom() {
     const room = live;
-    const title = h('h2.rooms-listen-name');
+    const title = h('h2.rooms-listen-name', { tabindex: '-1' });
     const chip = h('span');
     const tools = h('div.rooms-listen-tools');
     const notice = h('div.rooms-listen-notice', { 'aria-live': 'polite' });
@@ -585,6 +585,7 @@ export async function mountGuest(root, ctx) {
       const translated = line.status === 'done' && line.tgt;
       const shown = translated ? line.tgt : line.src;
       row.classList.toggle('is-pending', line.status === 'pending');
+      row.setAttribute('aria-busy', String(line.status === 'pending'));   // announce the translation, not the original first
       const chips = [
         ...line.adaptations.map((ad) => adaptationChip(ad)).filter(Boolean),
         line.status === 'failed' ? h('span.chip.chip-warn', [icon('alert'), t('rooms.listen.untranslated')]) : null,
@@ -704,5 +705,7 @@ export async function mountGuest(root, ctx) {
     renderTools();
     for (const line of room.lines.slice(-MAX_ROWS)) renderLine(line);
     renderInterim();
+    // The Join button that was just pressed is gone: continue from the room's title.
+    if (!document.activeElement || document.activeElement === document.body) title.focus({ preventScroll: true });
   }
 }
