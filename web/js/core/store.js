@@ -54,6 +54,7 @@ export function defaultState() {
       speak: true,
       rate: 1,
       voices: {},                // lang → voiceURI
+      liveVoice: '',             // preset voice of the real-time engine ('' = the engine's own choice)
       duck: 'auto',              // 'auto' | 'on' | 'off'  (pause the mic while the app speaks)
       routing: 'default',        // 'default' | 'split' | 'devices'
       sinkA: '',

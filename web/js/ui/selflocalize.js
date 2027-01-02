@@ -527,7 +527,7 @@ export async function openLocaleReview(app, tag, opts = {}) {
 
   function render() {
     const shown = editor.keys.filter(matches);
-    mount(filters, ['all', 'missing', 'edited'].map((value) => h('button.chip.chip-lg', {
+    mount(filters, /** @type {const} */ (['all', 'missing', 'edited']).map((value) => h('button.chip.chip-lg', {
       type: 'button', class: filter === value && 'chip-a', 'aria-pressed': String(filter === value),
       onclick: () => { filter = value; limit = PAGE; render(); },
     }, t(`selfloc.review.filter.${value}`))));
