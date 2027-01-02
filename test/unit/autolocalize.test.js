@@ -120,9 +120,19 @@ describe('localizeCatalogue', () => {
     const seen = [];
     const spy = async (texts) => { seen.push(...texts); return texts.map((text) => `«${text}»`); };
     const { text } = await one('{count, plural, one {# file} other {# files}}', 'ru', spy);
-    assert.deepEqual(seen, ['1 file', '2 files', '5 files', '5 files']);
+    // Russian "other" is reached by fractions only, so its example is a fraction.
+    assert.deepEqual(seen, ['1 file', '2 files', '5 files', '1.5 files']);
     assert.equal(text, '{count, plural, one {«# file»} few {«# files»} many {«# files»} other {«# files»}}');
     assert.equal(formatMessage(text, { count: 3 }, 'ru'), '«3 files»');
+  });
+
+  test('a fraction written with either decimal mark, or in other digits, becomes # again', async () => {
+    const answers = { '1 file': '1 файл', '2 files': '2 файла', '5 files': '5 файлов', '1.5 files': '1,5 файла' };
+    const { text } = await one('{count, plural, one {# file} other {# files}}', 'ru', async (texts) => texts.map((line) => answers[line]));
+    assert.equal(text, '{count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}');
+    const arabic = { '1.5 files': '١٫٥ ملف' };
+    const czech = await one('{count, plural, one {# file} other {# files}}', 'cs', async (texts) => texts.map((line) => arabic[line] || line));
+    assert.match(czech.text, /many \{# ملف\}/);
   });
 
   test('the count argument written as {count} is treated like #', async () => {
@@ -138,7 +148,7 @@ describe('localizeCatalogue', () => {
     const spy = async (texts) => { seen.push(...texts); return texts.map((text) => `«${text}»`); };
     const source = '{n, plural, =0 {No one yet} one {One listener} other {# listeners}}';
     await one(source, 'ru', spy);
-    assert.deepEqual(seen, ['No one yet', '1 listeners', '2 listeners', '5 listeners', '5 listeners']);
+    assert.deepEqual(seen, ['No one yet', '1 listeners', '2 listeners', '5 listeners', '1.5 listeners']);
     seen.length = 0;
     const { text } = await one(source, 'ar', spy);   // Arabic "one" is exactly 1: the worded form is right
     assert.ok(seen.includes('One listener'));

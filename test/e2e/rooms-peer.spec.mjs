@@ -113,7 +113,7 @@ try {
     const all = (await seen(page)).segs;
     const interims = all.filter((seg) => !seg.final);
     check(`guest ${label} got one interim before the first final (the second was throttled)`,
-      interims.length === 1 && interims[0].text === 'Good' && all[0] === undefined ? false : all[0].final === false, interims);
+      interims.length === 1 && interims[0].text === 'Good' && all[0].final === false, interims);
     check(`guest ${label}: live segments are not marked as backlog`, all.every((seg) => seg.backlog === undefined));
   }
 
@@ -152,13 +152,35 @@ try {
     { a: liveA.map((seg) => seg.id), b: liveB.map((seg) => seg.id) });
   check('guest A never saw a duplicate', new Set(liveA.map((seg) => seg.id)).size === liveA.length, liveA.map((seg) => seg.id));
 
+  // ---- the host reloads (or its phone went to sleep): same code, guests find their way back -------------------------
+  await hostPage.reload({ waitUntil: 'load' });
+  await hostPage.waitForFunction(() => window.benchReady === true, null, { timeout: 15000 });
+  for (const page of [guestA, guestB]) {
+    await page.waitForFunction(() => window.bench.seen.states.includes('reconnecting'), null, { timeout: 30000 }).catch(() => {});
+  }
+  check('guests notice that the host is gone and start reconnecting',
+    (await seen(guestA)).states.includes('reconnecting') && (await seen(guestB)).states.includes('reconnecting'), (await seen(guestA)).states);
+  const reopened = await hostPage.evaluate(({ code, peer }) => window.bench.open({ name: 'सभा · Town hall', lang: 'en', code, peer }), { code: opened.code, peer });
+  check('the host re-opens the room under the same code', reopened.ok === true && reopened.code === opened.code, reopened);
+  const back = await audience(hostPage, { ta: 1, ar: 1 }, 30000);
+  check('both guests reconnect by themselves, with the languages they had', same(back.byLang, { ta: 1, ar: 1 }), back.byLang);
+  await hostPage.evaluate(() => window.bench.publish({ id: 'again', text: 'ہم واپس آ گئے ہیں۔', lang: 'ur', final: true }));
+  for (const [label, page] of [['A', guestA], ['B', guestB]]) {
+    await page.waitForFunction(() => window.bench.seen.segs.some((seg) => seg.id === 'again'), null, { timeout: 15000 }).catch(() => {});
+    const after = await seen(page);
+    const again = after.segs.filter((seg) => seg.id === 'again');
+    check(`guest ${label} is live again and hears the restarted room`,
+      after.states[after.states.length - 1] === 'live' && again.length === 1 && again[0].text === 'ہم واپس آ گئے ہیں۔' && after.hellos.length === 2,
+      { states: after.states, again, hellos: after.hellos.length });
+  }
+
   // ---- the host closes ----------------------------------------------------------------------------------------
   await hostPage.evaluate(() => window.bench.close());
   for (const [label, page] of [['A', guestA], ['B', guestB]]) {
     await page.waitForFunction(() => window.bench.guestState() === 'ended', null, { timeout: 15000 }).catch(() => {});
     const after = await seen(page);
     check(`guest ${label} is told the room has ended`, after.states[after.states.length - 1] === 'ended' && same(after.ends, [{ reason: 'closed' }]), { states: after.states, ends: after.ends });
-    check(`guest ${label} never had to reconnect and saw no error`, after.retries.length === 0 && after.guestErrors.length === 0, { retries: after.retries, errors: after.guestErrors });
+    check(`guest ${label} saw no error and does not try to come back`, after.guestErrors.length === 0 && !after.states.slice(after.states.lastIndexOf('ended')).includes('reconnecting'), { states: after.states, errors: after.guestErrors });
   }
   const hostSeen = await seen(hostPage);
   check('the host saw no errors', hostSeen.hostErrors.length === 0, hostSeen.hostErrors);

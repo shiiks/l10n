@@ -162,14 +162,12 @@ export default {
     const count = h('span.textview-count.tnum', { id: countId });
     const limitNote = h('p.textview-limit', { hidden: true });
     const pasteBtn = h('button.btn.btn-ghost.textview-footbtn', { type: 'button', hidden: !navigator.clipboard?.readText, onclick: paste }, [icon('download', { class: 'icon-sm' }), t('text.paste')]);
-    const clearBtn = h('button.btn.btn-ghost.textview-footbtn', { type: 'button', hidden: true, onclick: clearAll }, [icon('x', { class: 'icon-sm' }), t('text.clear')]);
-    const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
-    const shortcut = h('span.textview-shortcut', { 'aria-hidden': 'true' }, t('text.shortcut', { keys: t(mac ? 'text.shortcut.keysMac' : 'text.shortcut.keys') }));
+    const clearBtn = h('button.btn.btn-ghost.btn-icon.textview-clear', { type: 'button', hidden: true, 'aria-label': t('text.clear'), title: t('text.clear'), onclick: clearAll }, [icon('x')]);
     const inCard = h('section.card.textcard.textview-card.textview-in', { 'aria-label': t('text.input.label') }, [
-      h('div.textview-head', [fromSlot]),
+      h('div.textview-head', [fromSlot, clearBtn]),
       input,
       limitNote,
-      h('div.textcard-foot.textview-foot', [count, shortcut, h('span.grow'), pasteBtn, clearBtn]),
+      h('div.textcard-foot.textview-foot', [count, h('span.grow'), pasteBtn]),
     ]);
 
     const swapBtn = h('button.btn.btn-round.btn-icon.textview-swap', { type: 'button', 'aria-label': t('text.swap'), title: t('text.swap'), onclick: swap }, [icon('swap')]);
@@ -187,9 +185,10 @@ export default {
     const examples = h('section.section.textview-examples', { hidden: true });
     const recent = h('section.section.textview-recent', { hidden: true });
 
+    const grid = h('div.textview-grid', [inCard, h('div.textview-swapcell', [swapBtn]), outCard]);
     mount(root, [h('div.page', [
       app.demo ? h('div.textview-demo', [h('span.chip.chip-grad', { title: t('text.demo.hint') }, [icon('sparkles'), t('text.demo.badge')])]) : null,
-      h('div.textview-grid', [inCard, h('div.textview-swapcell', [swapBtn]), outCard]),
+      grid,
       strip,
       examples,
       recent,
@@ -309,8 +308,10 @@ export default {
         currency = parts.filter((part) => part.type === 'currency').map((part) => part.value).join(' ') || currency;
       } catch { /* keep the code */ }
       try {
-        const parts = new Intl.DateTimeFormat(locale, { timeZone: prefs.timeZone, timeZoneName: 'longGeneric' }).formatToParts(new Date());
-        zone = parts.find((part) => part.type === 'timeZoneName')?.value || zone;
+        const named = (style) => new Intl.DateTimeFormat(locale, { timeZone: prefs.timeZone, timeZoneName: style }).formatToParts(new Date()).find((part) => part.type === 'timeZoneName')?.value || '';
+        const generic = named('longGeneric');
+        // "Eastern Time" reads better than an offset; where the generic name is only an offset, use the full name.
+        zone = (/\d/.test(generic) ? named('long') : generic) || generic || zone;
       } catch { /* keep the IANA name */ }
       return { region: region || nameOf(to()), measurement: prefs.measurement, currency, zone };
     }
@@ -434,7 +435,6 @@ export default {
       limitNote.hidden = !over;
       if (over && !limitNote.firstChild) mount(limitNote, [icon('alert', { class: 'icon-sm' }), h('span', t('text.limit.notice', { limit: fmt.number(SOFT_LIMIT) }))]);
       clearBtn.hidden = !value;
-      shortcut.hidden = !value.trim();
       input.dataset.size = total <= 70 ? 'lg' : total <= 280 ? 'md' : 'sm';
       autosize();
     }
@@ -820,6 +820,7 @@ export default {
     function renderExamples() {
       const show = !input.value.trim() && !result && !error;
       examples.hidden = !show;
+      grid.classList.toggle('is-empty', show);
       if (!show || examples.firstChild) return;
       mount(examples, [
         h('div.textview-examples-head', [h('h2.h-section', t('text.examples.title')), h('p.muted', t('text.examples.lead'))]),

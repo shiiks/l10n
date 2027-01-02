@@ -34,7 +34,8 @@
 
 .listen-scroll { flex: 1; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .listen-scroll:focus-visible { outline-offset: -3px; }
-.listen-empty { flex: 1; align-content: center; padding-block: var(--s-6); }
+.listen-empty { flex: 1; align-content: center; padding-block: var(--s-4); }
+@media (max-height: 56rem) { .listen-empty .empty-art { inline-size: 4.25rem; block-size: 4.25rem; border-radius: var(--r-xl); } .listen-empty .empty-art .icon { inline-size: 2rem; block-size: 2rem; } }
 .listen-empty p { max-inline-size: 38ch; }
 .listen-empty-actions { justify-content: center; }
 .listen-empty.listen-drop { margin: var(--s-3); border: 2px dashed var(--line-strong); border-radius: var(--r-lg); }
@@ -53,7 +54,7 @@
 .listen-roman { display: block; margin-block-start: .15rem; color: var(--text-3); font-size: calc(var(--fs-3) * var(--cap-scale)); font-style: italic; line-height: 1.5; }
 .listen-chips { display: flex; flex-wrap: wrap; gap: .4rem; padding-block: 0 var(--s-2); }
 .listen-pending { display: inline-flex; align-items: center; gap: .22em; block-size: 1em; vertical-align: middle; }
-.listen-pending i { inline-size: .22em; block-size: .22em; border-radius: 50%; background: currentColor; opacity: .7; animation: pulse 1.1s ease-in-out infinite; }
+.listen-pending i { inline-size: .26em; block-size: .26em; border-radius: 50%; background: currentColor; opacity: .7; animation: pulse 1.1s ease-in-out infinite; }
 .listen-pending i:nth-child(2) { animation-delay: .18s; }
 .listen-pending i:nth-child(3) { animation-delay: .36s; }
 
@@ -66,9 +67,10 @@
 .listen-away { flex: 1; align-content: center; }
 
 /* ---- file source: player, burned-in subtitles, dubbing mixer ------------------------------------ */
-.listen-media { display: grid; gap: var(--s-3); min-inline-size: 0; }
-.listen-frame { position: relative; display: grid; overflow: hidden; border-radius: var(--r-xl); background: var(--listen-plate), var(--listen-plate), var(--listen-plate), var(--listen-plate), var(--surface); color: var(--on-fill); box-shadow: var(--shadow-2); }
-.listen-video { display: block; inline-size: 100%; max-block-size: 34dvh; object-fit: contain; grid-area: 1 / 1; }
+/* .listen-media (views.css) is the black frame; .listen-frame adds the layout of what sits inside it */
+.listen-player { display: grid; gap: var(--s-3); min-inline-size: 0; }
+.listen-frame { display: grid; margin-inline: 0; color: var(--on-fill); container-type: inline-size; }
+.listen-frame .listen-video { display: block; inline-size: 100%; max-block-size: 34dvh; object-fit: contain; grid-area: 1 / 1; }
 .listen-art { grid-area: 1 / 1; display: none; place-content: center; justify-items: center; gap: var(--s-3); padding: var(--s-5) var(--s-4) 4.25rem; }
 .listen-art-mark { inline-size: 4.5rem; block-size: 4.5rem; display: grid; place-items: center; border-radius: var(--r-xl); background: var(--grad); box-shadow: var(--glow); }
 .listen-art-mark .icon { inline-size: 2.1rem; block-size: 2.1rem; }
@@ -77,9 +79,8 @@
 .listen-frame.is-playing .listen-art-eq i { animation-play-state: running; }
 .listen-frame.is-audio .listen-art { display: grid; }
 .listen-frame.is-audio .listen-video { align-self: end; block-size: 3.5rem; }
-.listen-subs { position: absolute; inset-inline: 4%; inset-block-end: 3.9rem; display: grid; justify-items: center; gap: .3rem; text-align: center; pointer-events: none; }
-.listen-sub { max-inline-size: 44ch; padding: .18em .6em; border-radius: var(--r-sm); background: var(--listen-plate), var(--listen-plate); color: var(--on-fill); font-size: calc(clamp(1rem, .72rem + 1.5vw, 1.55rem) * var(--cap-scale)); font-weight: 680; line-height: 1.32; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 1px 2px var(--scrim); }
-.listen-sub-src { font-size: calc(clamp(.8rem, .62rem + .9vw, 1.05rem) * var(--cap-scale)); font-weight: 520; }
+.listen-frame .listen-subs { inset-inline: 4%; inset-block-end: max(3.6rem, 14%); display: grid; justify-items: center; font-size: calc(clamp(.95rem, 4.1cqi, 2rem) * var(--cap-scale)); line-height: 1.3; }
+.listen-sub { max-inline-size: 42ch; padding: .16em .6em; border-radius: var(--r-sm); background: var(--listen-plate), var(--listen-plate); text-wrap: balance; overflow-wrap: anywhere; animation: fade var(--dur-2) both; }
 
 .listen-mixer { display: grid; gap: var(--s-2); }
 .listen-file { display: flex; align-items: center; gap: var(--s-2); min-inline-size: 0; color: var(--text-2); font-size: var(--fs-3); font-weight: 600; }
@@ -113,13 +114,14 @@
 /* ---- wide screens: the player sits beside the transcript ---------------------------------------- */
 @media (min-width: 64rem) {
   .listen-body.has-media { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-4); }
-  .listen-body.has-media .listen-media { align-content: start; overflow-y: auto; }
-  .listen-video { max-block-size: 52dvh; }
+  .listen-body.has-media .listen-player { align-content: start; overflow-y: auto; }
+  .listen-body.has-media .cap-tgt { font-size: calc(var(--fs-caption) * .72 * var(--cap-scale)); }
+  .listen-frame .listen-video { max-block-size: 52dvh; }
   .listen-mixer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .listen-mixer-row + .listen-mixer-row { border-block-start: 0; }
 }
 @media (max-height: 44rem) {
-  .listen-video { max-block-size: 26dvh; }
+  .listen-frame .listen-video { max-block-size: 26dvh; }
   .listen-mixer-speak .hint { display: none; }
 }
 

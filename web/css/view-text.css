@@ -5,27 +5,36 @@
 
 /* ---- the two cards and the swap between them ------------------------------------------------- */
 .textview-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
-.textview-swapcell { position: relative; z-index: 2; display: grid; place-items: center; block-size: var(--s-3); }
+.textview-swapcell { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; block-size: var(--s-4); }
 .textview-swap {
   --btn-bg: var(--surface); --btn-bd: var(--line-strong);
   inline-size: 2.75rem; block-size: 2.75rem; min-height: 2.75rem; padding: 0; border-radius: var(--r-full);
-  color: var(--text-2); box-shadow: var(--shadow-2);
+  flex: none; margin-block: calc((var(--s-4) - 2.75rem) / 2); color: var(--text-2); box-shadow: var(--shadow-2);
 }
+.textview-outcard { padding-block-start: var(--s-6); }
 .textview-swap:hover { --btn-bg: var(--surface); color: var(--a); border-color: color-mix(in srgb, var(--a) 45%, var(--line)); }
 .textview-swap .icon { transform: rotate(90deg); }
 @media (min-width: 861px) {
   .textview-grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; }
-  .textview-swapcell { inline-size: var(--s-4); block-size: auto; place-items: start center; padding-block-start: calc(var(--s-5) + .375rem); }
+  .textview-swapcell { inline-size: var(--s-5); block-size: auto; align-items: flex-start; padding-block-start: calc(var(--s-5) + .375rem); }
+  .textview-swap { margin-block: 0; margin-inline: calc((var(--s-5) - 2.75rem) / 2); }
   .textview-swap .icon { transform: none; }
+  .textview-card { padding-inline: var(--s-6); }
+  .textview-card.textview-outcard { padding-block-start: var(--s-5); }
 }
 
 .textview-card { position: relative; gap: var(--s-3); min-height: 13rem; padding: var(--s-5); overflow: hidden; }
 .textview-in { transition: border-color var(--dur-1), box-shadow var(--dur-2); }
 .textview-in:focus-within { border-color: color-mix(in srgb, var(--a) 55%, var(--line)); box-shadow: var(--shadow-2); }
 .textview-outcard { background: color-mix(in srgb, var(--b-soft) 34%, var(--surface)); }
-@media (min-width: 861px) { .textview-card { min-height: 21rem; } }
+@media (min-width: 861px) {
+  .textview-card { min-height: 19rem; }
+  .textview-grid.is-empty .textview-card { min-height: 13rem; }
+}
 
-.textview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+.textview-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+.textview-outcard .textview-head { flex-wrap: wrap; }
+.textview-clear { flex: none; margin-inline-end: calc(var(--s-2) * -1); color: var(--text-2); }
 .textview-lang { display: flex; min-width: 0; max-width: 100%; }
 .textview-lang .langbtn { flex: 0 1 auto; min-width: 11rem; max-width: 100%; }
 .textview-tone:empty { display: none; }
@@ -43,8 +52,6 @@
 .textview-limit .icon { flex: none; margin-block-start: .1rem; color: var(--warn); }
 .textview-foot { flex-wrap: wrap; gap: var(--s-1) var(--s-3); min-height: 2.75rem; margin-block-end: calc(var(--s-2) * -1); margin-inline-end: calc(var(--s-3) * -1); }
 .textview-count.is-over { color: var(--warn); font-weight: 650; }
-.textview-shortcut { color: var(--text-3); }
-@media (hover: none), (max-width: 860px) { .textview-shortcut { display: none; } }
 .textview-footbtn { padding-inline: var(--s-3); color: var(--text-2); font-size: var(--fs-3); }
 
 /* ---- result ---------------------------------------------------------------------------------- */
@@ -104,7 +111,7 @@
 .textview-examples { gap: var(--s-4); }
 .textview-examples-head { display: grid; gap: var(--s-1); }
 .textview-examples-head p { max-width: 60ch; line-height: 1.5; }
-.textview-examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--s-3); }
+.textview-examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--s-3); }
 .textview-example {
   display: flex; align-items: flex-start; gap: var(--s-3); min-height: 4.5rem; padding: var(--s-4);
   border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1);

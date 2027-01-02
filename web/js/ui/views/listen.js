@@ -103,12 +103,12 @@ export default {
 
     // the player (file source)
     const video = /** @type {HTMLVideoElement} */ (h('video.listen-video', { controls: true, playsInline: true, preload: 'metadata' }));
-    const subs = h('div.listen-subs', { 'aria-hidden': 'true' });
+    const subs = h('div.subtitle.listen-subs', { 'aria-hidden': 'true' });
     const art = h('div.listen-art', { 'aria-hidden': 'true' }, [
       h('div.listen-art-mark', [icon('headphones')]),
       h('div.eq.listen-art-eq', [h('i'), h('i'), h('i'), h('i')]),
     ]);
-    const frame = h('div.listen-frame', [art, video, subs]);
+    const frame = h('div.listen-media.listen-frame', [art, video, subs]);
     const fileLabel = h('span.listen-file-name.truncate', { dir: 'auto' });
     const volume = /** @type {HTMLInputElement} */ (h('input.range#listen-volume', { type: 'range', min: '0', max: '1', step: '0.01' }));
     const volumeOut = h('output.listen-mixer-value', { for: 'listen-volume' });
@@ -134,7 +134,7 @@ export default {
         ]),
       ]),
     ]);
-    const media = h('div.listen-media', { hidden: true }, [frame, mixer]);
+    const media = h('div.listen-player', { hidden: true }, [frame, mixer]);
 
     // the caption panel
     const demoBadge = h('span.chip.chip-grad.listen-demo', { hidden: true }, [icon('sparkles'), t('listen.panel.demo')]);
@@ -405,12 +405,14 @@ export default {
       const kind = source();
       const on = active();
       const ctxLangs = { ...langs(), kind: 'listen' };
+      // "Listening for <language>" only makes sense with a language: with detection on, the plain line is shown.
+      const shownState = ctxLangs.b === 'auto' && state.phase === 'listening' ? { ...state, side: null } : state;
       const playing = !video.paused && !video.ended;
       if (kind === 'file') {
         if (!fileUrl && !on) status.textContent = t('listen.media.pick');
         else if (state.phase === 'listening' && state.detail === 'paused') status.textContent = t('status.paused');
         else if (!on) status.textContent = playing ? t('status.connecting') : t('status.pressPlay');
-        else status.textContent = statusText(state, ctxLangs);
+        else status.textContent = statusText(shownState, ctxLangs);
         const shown = fileUrl ? (playing ? 'pause' : 'play') : on ? 'stop' : 'upload';
         if (playBtn.dataset.icon !== shown) { playBtn.dataset.icon = shown; mount(playBtn, [icon(shown)]); }
         playBtn.dataset.phase = on && (playing || !fileUrl) ? state.phase : 'idle';
@@ -418,7 +420,7 @@ export default {
         playBtn.setAttribute('aria-pressed', String(fileUrl ? playing : on));
         frame.classList.toggle('is-playing', playing);
       } else {
-        status.textContent = kind === 'tab' && tabSupport() !== 'ok' && !on ? '' : statusText(state, ctxLangs);
+        status.textContent = kind === 'tab' && tabSupport() !== 'ok' && !on ? '' : statusText(shownState, ctxLangs);
         mainMic.setPhase(state.phase);
         mainMic.setLabel(t(on ? 'listen.mic.stop' : kind === 'tab' ? 'listen.mic.startTab' : 'listen.mic.start'));
       }
@@ -438,10 +440,7 @@ export default {
       if (source() !== 'file' || !fileUrl) return;
       clearTimeout(subsTimer);
       const text = seg.target.text;
-      const nodes = [];
-      if (bilingual() && seg.source.text) nodes.push(h('span.listen-sub.listen-sub-src', { dir: 'auto', lang: seg.source.lang === 'auto' ? null : seg.source.lang }, seg.source.text));
-      if (text) nodes.push(h('span.listen-sub', { dir: 'auto', lang: seg.target.lang }, text));
-      mount(subs, nodes);
+      mount(subs, text ? [h('span.listen-sub', { dir: 'auto', lang: seg.target.lang }, text)] : []);
       if (isDone(seg)) {
         const letters = Array.from(text).length;
         subsTimer = window.setTimeout(() => clear(subs), Math.min(9000, Math.max(3200, 1800 + letters * 70)));

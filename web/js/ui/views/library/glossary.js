@@ -1,10 +1,10 @@
 /** Library › Glossary: the terminology every translation obeys — list, editor, CSV in and out, and a box to try it. */
 import { h, mount } from '../../../core/dom.js';
-import { t, i18n } from '../../../core/i18n.js';
+import { t, i18n, fmt } from '../../../core/i18n.js';
 import { store } from '../../../core/store.js';
 import { debounce, uid, downloadFile, stamp, escapeRegExp } from '../../../core/util.js';
 import { icon } from '../../icons.js';
-import { fold, langSpan, pairLabel, searchBox, emptyState, pagedList, featureSwitch, fileButton, glossaryChanged, onTab } from './common.js';
+import { fold, pairLabel, searchBox, emptyState, pagedList, featureSwitch, fileButton, glossaryChanged, onTab } from './common.js';
 import { DEMO_TRY_SENTENCE } from './seed.js';
 
 /** @typedef {import('../library.js').TabContext} TabContext */
@@ -291,7 +291,6 @@ export default async function renderGlossary(panel, ctx) {
     const targetField = field('library-term-target', t('library.glossary.field.target'), target, null);
     const keepHint = h('p.hint', t('library.glossary.mode.keepHint'));
     const problem = h('p.library-problem', { role: 'alert', hidden: true });
-    const saveBtn = /** @type {HTMLButtonElement} */ (h('button.btn.btn-primary', { type: 'submit' }, [icon('check', { class: 'icon-sm' }), t('common.save')]));
 
     const form = h('form.stack.library-term-form', { novalidate: true, onsubmit: (/** @type {Event} */ ev) => { ev.preventDefault(); save(); } }, [
       field('library-term-source', t('library.glossary.field.source'), source, t('library.glossary.field.source.hint')),
@@ -317,7 +316,6 @@ export default async function renderGlossary(panel, ctx) {
         h('button.btn.btn-primary', { type: 'button', onclick: () => save() }, [icon('check', { class: 'icon-sm' }), t('common.save')]),
       ],
     });
-    saveBtn.hidden = true;
 
     function syncMode() {
       for (const button of mode.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.keep === String(keep)));
@@ -417,9 +415,9 @@ export default async function renderGlossary(panel, ctx) {
     const body = h('div.stack', ready.length ? [
       h('p.muted', { dir: 'auto' }, t('library.glossary.import.lead', { file: file.name })),
       h('div.library-stats', [
-        stat(i18n.formatNumber ? i18n.formatNumber(fresh) : fresh, t('library.glossary.import.new', { count: fresh })),
-        stat(replaced, t('library.glossary.import.replace', { count: replaced })),
-        stat(skipped, t('library.glossary.import.skipped', { count: skipped })),
+        stat(fmt.number(fresh), t('library.glossary.import.new', { count: fresh })),
+        stat(fmt.number(replaced), t('library.glossary.import.replace', { count: replaced })),
+        stat(fmt.number(skipped), t('library.glossary.import.skipped', { count: skipped })),
       ]),
       unknownLangs ? h('div.banner.banner-warn', [icon('alert'), h('span', t('library.glossary.import.unknownLang', { count: unknownLangs }))]) : null,
       h('div.card.card-flat.list.library-termlist', sample.map(({ term }) => h('div.row.library-term', [
@@ -470,7 +468,6 @@ export default async function renderGlossary(panel, ctx) {
     }
   }
 
-  void langSpan;
   drawList();
   drawTry();
 }

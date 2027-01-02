@@ -74,12 +74,15 @@ export function serializeMessage(nodes, inPlural = false) {
 
 const SAMPLES = [...Array.from({ length: 201 }, (_, n) => n), 1000, 10000, 100000, 1000000, 2000000];
 
+/** Tried, in this order, for a category that no whole number selects (Russian and Polish "other", Czech "many"). */
+const FRACTIONS = [1.5, 0.5, 2.5, 10.5];
+
 /**
- * For every plural category of a locale, one example integer that selects it (categories that only fractions
- * reach are left out; the runtime falls back to "other" for them).
+ * For every plural category of a locale, one example number that selects it: a whole number where one exists,
+ * otherwise a fraction ("1.5 files" has a form of its own in the Slavic languages).
  * @param {string} tag
  * @param {'cardinal'|'ordinal'} type
- * @returns {Array<{category: string, sample: number, only: boolean}>} only: no other integer selects the category
+ * @returns {Array<{category: string, sample: number, only: boolean}>} only: no other whole number selects the category
  */
 export function pluralSamples(tag, type) {
   let rules;
@@ -91,8 +94,17 @@ export function pluralSamples(tag, type) {
     if (!byCategory.has(category)) byCategory.set(category, []);
     byCategory.get(category).push(n);
   }
+  /** @type {Map<string, number>} */
+  const fractional = new Map();
+  if (type === 'cardinal') {
+    for (const n of FRACTIONS) {
+      const category = rules.select(n);
+      if (!byCategory.has(category) && !fractional.has(category)) fractional.set(category, n);
+    }
+  }
   const order = ['zero', 'one', 'two', 'few', 'many', 'other'];
-  return order.filter((category) => byCategory.has(category)).map((category) => {
+  return order.filter((category) => byCategory.has(category) || fractional.has(category)).map((category) => {
+    if (!byCategory.has(category)) return { category, sample: /** @type {number} */ (fractional.get(category)), only: false };
     const numbers = byCategory.get(category);
     // "other" reads most naturally with a plain plural number; elsewhere the smallest number above zero.
     const sample = category === 'other'
@@ -269,12 +281,14 @@ const GROUPING = "[\\s\\u00A0\\u202F.,'’٬]?";
 
 /**
  * The example number as an engine may write it (digits already brought to ASCII): from 1000 up with any grouping
- * ("1,000,000", "1 000 000", "10,00,000"). Never part of a longer number.
+ * ("1,000,000", "1 000 000", "10,00,000"), a fraction with either decimal mark. Never part of a longer number.
  * @param {number} number
  */
 function numberPattern(number) {
-  const digits = Array.from(String(number));
-  return new RegExp(`(?<![\\p{Nd}.,])${number >= 1000 ? digits.join(GROUPING) : digits.join('')}(?![\\p{Nd}])`, 'u');
+  const [whole, fraction] = String(number).split('.');
+  const digits = Array.from(whole);
+  const decimals = fraction ? `[.,\u066B]${fraction}` : '';   // "1.5", "1,5", "١٫٥"
+  return new RegExp(`(?<![\\p{Nd}.,])${number >= 1000 ? digits.join(GROUPING) : digits.join('')}${decimals}(?![\\p{Nd}])`, 'u');
 }
 
 /**
