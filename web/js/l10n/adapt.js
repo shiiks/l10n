@@ -1105,8 +1105,10 @@ function readRangeEnd(scan, first, opts) {
   }
   const second = readNumber(scan, at, Boolean(opts.words) && !dash);
   if (!second || second.value === null || second.article) return null;
-  // "3-2", "555-1234-…", "2020-21": figures joined by hyphens that do not ascend are scores, phones and seasons.
-  if (figuresFollow(lower, second.end) || second.value <= first.value) return dash ? NOT_A_RANGE : null;
+  // "3-2", "1-800-555-…", "2020-21": figures joined by hyphens that do not ascend, or that go on, are scores,
+  // phone numbers and seasons.
+  const goesOn = figuresFollow(lower, second.end) || (lower[second.end] === '-' && /\d/u.test(lower[second.end + 1] ?? ''));
+  if (goesOn || second.value <= first.value) return dash ? NOT_A_RANGE : null;
   return second;
 }
 
@@ -1218,9 +1220,16 @@ function resolveCurrency(def, scan) {
   return local && members.includes(local) ? local : fallback;
 }
 
-const MONEY_BEFORE = /\b(?:cost|costs|costing|price|priced|prices|pay|pays|paid|paying|spend|spends|spent|worth|charge|charges|charged|fee|fees|salary|wage|wages|earn|earns|earned|buy|buys|bought|sell|sells|sold|owe|owes|owed|fined|budget|rent|refund|cheap|expensive|bill|invoice|money|cash|sterling)\b/u;
+/** @param {RegExp} pattern a global pattern @param {string} text @returns {number} index of the last match, or -1 */
+function lastMatchIndex(pattern, text) {
+  let last = -1;
+  for (const match of text.matchAll(pattern)) last = match.index;
+  return last;
+}
+
+const MONEY_BEFORE = /\b(?:cost|costs|costing|price|priced|prices|pay|pays|paid|paying|spend|spends|spent|worth|charge|charges|charged|fee|fees|salary|wage|wages|earn|earns|earned|buy|buys|bought|sell|sells|sold|owe|owes|owed|fined|budget|rent|refund|cheap|expensive|bill|invoice|money|cash|sterling)\b/gu;
 const MONEY_AFTER = /^[ \u00A0]+(?:each|per (?:month|week|year|hour|night|person|head)|a (?:month|week|year|night)|notes?|in cash|fee|fine)\b/u;
-const WEIGHT_BEFORE = /\b(?:weigh|weighs|weighed|weighing|weight|heavy|heavier|lighter|lose|lost|losing|gain|gained|gaining|lift|lifts|lifted|carry|carried|overweight|underweight)\b/u;
+const WEIGHT_BEFORE = /\b(?:weigh|weighs|weighed|weighing|weight|heavy|heavier|lighter|lose|lost|losing|gain|gained|gaining|lift|lifts|lifted|carry|carried|overweight|underweight)\b/gu;
 const WEIGHT_AFTER = /^[ \u00A0]+(?:of\b|heavy|heavier|lighter|overweight|underweight|in weight)/u;
 
 /**
@@ -1233,10 +1242,15 @@ function poundSense(scan, from, to) {
   const before = lower.slice(Math.max(0, from - 60), from);
   const after = lower.slice(to, to + 40);
   if (/^[ \u00A0]+per[ \u00A0]+square/u.test(after)) return null; // pressure
-  const money = MONEY_BEFORE.test(before) || MONEY_AFTER.test(after);
-  const weight = WEIGHT_BEFORE.test(before) || WEIGHT_AFTER.test(after);
-  if (money !== weight) return money ? 'currency' : 'mass';
-  if (money && weight) return null;
+  // What directly follows is the strongest clue ("pounds of flour", "pounds each") …
+  const moneyAfter = MONEY_AFTER.test(after);
+  const weightAfter = WEIGHT_AFTER.test(after);
+  if (moneyAfter !== weightAfter) return moneyAfter ? 'currency' : 'mass';
+  if (moneyAfter && weightAfter) return null;
+  // … then the nearest clue before it ("we paid 20 pounds and it weighs 3 pounds").
+  const money = lastMatchIndex(MONEY_BEFORE, before);
+  const weight = lastMatchIndex(WEIGHT_BEFORE, before);
+  if (money !== weight) return money > weight ? 'currency' : 'mass';
   return POUNDS_ARE_WEIGHT_REGIONS.has(scan.region) ? 'mass' : null;
 }
 

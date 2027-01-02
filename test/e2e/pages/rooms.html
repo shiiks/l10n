@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooms bench</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-inline-size: 52rem; margin: 2rem auto; padding-inline: 1rem; }
+  fieldset { border: 1px solid #8884; border-radius: 8px; margin-block: 1rem; }
+  input { font: inherit; padding: 0.25rem 0.5rem; }
+  button { font: inherit; padding: 0.25rem 0.75rem; min-block-size: 2.75rem; }
+  #qr svg { inline-size: 12rem; block-size: 12rem; background: #fff; }
+  #log { background: #8881; border-radius: 8px; padding: 0.75rem 1rem 0.75rem 2.5rem; min-block-size: 8rem; }
+  #log li { unicode-bidi: plaintext; text-align: start; }
+</style>
+</head>
+<body>
+<h1>Rooms bench</h1>
+<p>
+  The real <code>RoomHost</code> / <code>RoomGuest</code> over <code>PeerTransport</code> (WebRTC data channels, PeerJS
+  signalling), driven by <code>node test/e2e/rooms-peer.spec.mjs</code> through <code>window.bench</code>.
+  By hand: start a signalling server (<code>npx peer --port 9000 --path /rooms</code>), open this page twice with
+  <code>?signal=localhost:9000/rooms</code>, host in one tab and join in the other. Without <code>signal</code>
+  the public PeerJS cloud is used.
+</p>
+
+<fieldset>
+  <legend>Host</legend>
+  <input id="host-name" value="Bench room" aria-label="Room name">
+  <input id="host-lang" value="en" size="6" aria-label="Spoken language">
+  <button id="host-open" type="button">Open room</button>
+  <button id="host-close" type="button">Close room</button>
+  <p><input id="say" size="40" dir="auto" aria-label="Sentence to publish"> <button id="host-say" type="button">Publish</button></p>
+  <p id="share" dir="ltr"></p>
+  <div id="qr" role="img" aria-label="QR code of the room link"></div>
+</fieldset>
+
+<fieldset>
+  <legend>Guest</legend>
+  <input id="guest-code" placeholder="XXXX-XXXX" aria-label="Room code">
+  <input id="guest-lang" value="hi" size="6" aria-label="Listening language">
+  <button id="guest-join" type="button">Join</button>
+  <button id="guest-leave" type="button">Leave</button>
+</fieldset>
+
+<p id="status" role="status" aria-live="polite"></p>
+<ol id="log" aria-live="polite"></ol>
+
+<!-- Classic script: defines the global `qrcode`. PeerJS is loaded on demand by PeerTransport from web/vendor/. -->
+<script src="../../../web/vendor/qrcode.js"></script>
+<script type="module">
+  import { RoomHost, RoomGuest, roomUrl, parseRoomCode } from '../../../web/js/rooms/protocol.js';
+  import { PeerTransport } from '../../../web/js/rooms/transports.js';
+
+  const $ = (id) => document.getElementById(id);
+  const SVG = 'http://www.w3.org/2000/svg';
+
+  /** `?signal=host:port/path` → PeerTransport options for a self-hosted PeerServer (no ICE servers: same machine / LAN). */
+  function signalFromQuery() {
+    const signal = new URLSearchParams(location.search).get('signal');
+    if (!signal) return {};
+    const url = new URL(`http://${signal}`);
+    return { host: url.hostname, port: Number(url.port) || 9000, path: url.pathname, secure: false, config: { iceServers: [] } };
+  }
+
+  /** Everything that happened on this page, for the spec to read. */
+  const seen = { segs: [], states: [], hellos: [], ends: [], retries: [], guestErrors: [], audience: [], hostErrors: [] };
+  let host = null;
+  let guest = null;
+
+  function log(text, lang) {
+    const item = document.createElement('li');
+    item.textContent = text;
+    if (lang) item.lang = lang;
+    $('log').append(item);
+  }
+  const status = (text) => { $('status').textContent = text; };
+
+  /** Draw a QR code from the library's module matrix as one SVG path (what the app's share sheet does). */
+  function drawQr(text, mount) {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    const count = qr.getModuleCount();
+    const quiet = 4;
+    let path = '';
+    let dark = 0;
+    for (let row = 0; row < count; row += 1) {
+      for (let col = 0; col < count; col += 1) {
+        if (!qr.isDark(row, col)) continue;
+        dark += 1;
+        path += `M${col + quiet} ${row + quiet}h1v1h-1z`;
+      }
+    }
+    const size = count + quiet * 2;
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    const shape = document.createElementNS(SVG, 'path');
+    shape.setAttribute('d', path);
+    shape.setAttribute('fill', '#000');
+    svg.append(shape);
+    mount.replaceChildren(svg);
+    return { modules: count, dark, finder: [qr.isDark(0, 0), qr.isDark(1, 1), qr.isDark(3, 3), qr.isDark(7, 7)] };
+  }
+
+  const bench = {
+    seen,
+    /** @returns {Promise<{ok: true, code: string, url: string} | {ok: false, code: string}>} */
+    async open({ name, lang, code, peer } = {}) {
+      host = new RoomHost(new PeerTransport(peer ?? signalFromQuery()));
+      host.on('audience', (summary) => { seen.audience.push(summary); status(`listeners: ${summary.total} ${JSON.stringify(summary.byLang)}`); });
+      host.on('error', (error) => { seen.hostErrors.push(error); log(`host error: ${error.code}`); });
+      try {
+        const opened = await host.open({ name, lang, code });
+        const url = roomUrl(opened, location.href);
+        $('share').textContent = url;
+        return { ok: true, code: opened, url };
+      } catch (err) {
+        return { ok: false, code: err.code || String(err) };
+      }
+    },
+    publish: (segment) => host.publish(segment),
+    totals: () => host.totals,
+    close: () => host.close(),
+    qr: (text) => drawQr(text, $('qr')),
+
+    /** @returns {Promise<{ok: true, room: object} | {ok: false, code: string}>} */
+    async join(code, lang, peer) {
+      guest = new RoomGuest(new PeerTransport(peer ?? signalFromQuery()));
+      guest.on('state', (state) => { seen.states.push(state); status(`guest: ${state}`); });
+      guest.on('hello', (room) => seen.hellos.push(room));
+      guest.on('seg', (segment) => { seen.segs.push(segment); if (segment.final) log(segment.text, segment.lang); });
+      guest.on('end', (end) => seen.ends.push(end));
+      guest.on('retry', (retry) => seen.retries.push(retry));
+      guest.on('error', (error) => { seen.guestErrors.push(error); log(`guest error: ${error.code}`); });
+      try {
+        return { ok: true, room: await guest.join(code, { lang }) };
+      } catch (err) {
+        return { ok: false, code: err.code || String(err) };
+      }
+    },
+    setLang: (lang) => guest.setLang(lang),
+    leave: () => guest.leave(),
+    guestState: () => guest?.state ?? 'idle',
+    hasPeerJs: () => typeof window.Peer === 'function',
+  };
+  window.bench = bench;
+
+  // ---- by hand ----------------------------------------------------------------------------------------------
+  $('host-open').addEventListener('click', async () => {
+    const opened = await bench.open({ name: $('host-name').value, lang: $('host-lang').value });
+    if (opened.ok) { bench.qr(opened.url); log(`room ${opened.code}`); } else log(`could not open: ${opened.code}`);
+  });
+  $('host-close').addEventListener('click', () => host?.close());
+  $('host-say').addEventListener('click', () => { if (host) host.publish({ text: $('say').value, final: true }); });
+  $('guest-join').addEventListener('click', async () => {
+    const joined = await bench.join($('guest-code').value, $('guest-lang').value);
+    log(joined.ok ? `joined ${joined.room.name}` : `could not join: ${joined.code}`);
+  });
+  $('guest-leave').addEventListener('click', () => guest?.leave());
+  const fromLink = parseRoomCode(location.hash);
+  if (fromLink) $('guest-code').value = fromLink;
+
+  window.benchReady = true;
+</script>
+</body>
+</html>

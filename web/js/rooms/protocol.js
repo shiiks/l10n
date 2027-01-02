@@ -614,10 +614,10 @@ export class RoomHost extends Emitter {
       this._dismiss(link, 'full');
       return;
     }
-    const first = !link.member;
     link.member = { id: link.peer.id, lang: join.lang, joinedAt: link.member?.joinedAt ?? now, lastSeen: now };
     if (join.name) link.member.name = join.name;
-    if (first) for (const kept of this._backlog) this._send(link, { ...kept, backlog: true });
+    // Also on a repeated join: behind a hub that does not tell guests apart, it is a new listener on a shared link.
+    for (const kept of this._backlog) this._send(link, { ...kept, backlog: true });
     this.emit('audience', this.totals);
   }
 

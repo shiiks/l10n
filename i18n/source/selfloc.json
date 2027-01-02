@@ -214,5 +214,25 @@
   "incontext.saved": {
     "message": "{count, plural, one {# correction saved on this device} other {# corrections saved on this device}}",
     "description": "Confirmation when the correction mode ends."
+  },
+  "case.exact": {
+    "message": "Exactly {number}",
+    "description": "Label above a sentence that is used only when a count is exactly this number. {number} is a number such as 1."
+  },
+  "case.like": {
+    "message": "Numbers like {number}",
+    "description": "Label above a sentence that is used for a whole group of numbers. {number} is one example of that group, such as 5."
+  },
+  "review.cases.hint": {
+    "message": "This text changes with a number or a choice. Write one sentence for each case.",
+    "description": "Hint above a group of text fields in which the user translates each variant of one message (for example the singular and the plural)."
+  },
+  "review.cases.incomplete": {
+    "message": "Fill in every case to save this text.",
+    "description": "Shown while some variants of a message are still empty."
+  },
+  "review.error.number": {
+    "message": "Keep the number {number} in this sentence. The app puts the real number in its place.",
+    "description": "Error under a text field when the user removed the example number from a sentence. {number} is that example number."
   }
 }

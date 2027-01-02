@@ -55,6 +55,14 @@
     "message": "{keys} translates right away",
     "description": "Small hint under the text box on computers with a keyboard. {keys} is a key combination such as “Ctrl + Enter” or “⌘ + Enter”. The app normally translates by itself when the user pauses typing; this key combination skips the wait."
   },
+  "shortcut.keys": {
+    "message": "Ctrl + Enter",
+    "description": "The key combination named in the “translates right away” hint, on Windows, Linux and ChromeOS keyboards. Use the names printed on keyboards sold for your language (e.g. “Strg + Eingabe” in German)."
+  },
+  "shortcut.keysMac": {
+    "message": "⌘ + Return",
+    "description": "The key combination named in the “translates right away” hint, on Apple keyboards: the Command key (⌘) and the Return key. Use the key names Apple uses in your language."
+  },
   "swap": {
     "message": "Translate the other way",
     "description": "Accessible name and tooltip of the round button between the two cards. It moves the translation into the text box and exchanges the two languages."

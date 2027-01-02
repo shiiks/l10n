@@ -2174,6 +2174,22 @@
     ],
     "plural": false
   },
+  "selfloc.case.exact": {
+    "message": "Exactly {number}",
+    "description": "Label above a sentence that is used only when a count is exactly this number. {number} is a number such as 1.",
+    "args": [
+      "number"
+    ],
+    "plural": false
+  },
+  "selfloc.case.like": {
+    "message": "Numbers like {number}",
+    "description": "Label above a sentence that is used for a whole group of numbers. {number} is one example of that group, such as 5.",
+    "args": [
+      "number"
+    ],
+    "plural": false
+  },
   "selfloc.demo": {
     "message": "Sample mode: the text is marked up instead of translated.",
     "description": "Note shown in the app's demonstration mode, where no real translation engine is used.",
@@ -2377,6 +2393,18 @@
     "args": [],
     "plural": false
   },
+  "selfloc.review.cases.hint": {
+    "message": "This text changes with a number or a choice. Write one sentence for each case.",
+    "description": "Hint above a group of text fields in which the user translates each variant of one message (for example the singular and the plural).",
+    "args": [],
+    "plural": false
+  },
+  "selfloc.review.cases.incomplete": {
+    "message": "Fill in every case to save this text.",
+    "description": "Shown while some variants of a message are still empty.",
+    "args": [],
+    "plural": false
+  },
   "selfloc.review.count": {
     "message": "{count, plural, =0 {Nothing matches} one {# phrase} other {# phrases}}",
     "description": "Number of pieces of interface text shown in the list.",
@@ -2397,6 +2425,14 @@
     "message": "Write the translation, or leave it as it was.",
     "description": "Validation error: the corrected translation is empty.",
     "args": [],
+    "plural": false
+  },
+  "selfloc.review.error.number": {
+    "message": "Keep the number {number} in this sentence. The app puts the real number in its place.",
+    "description": "Error under a text field when the user removed the example number from a sentence. {number} is that example number.",
+    "args": [
+      "number"
+    ],
     "plural": false
   },
   "selfloc.review.error.syntax": {
@@ -2962,6 +2998,18 @@
     "args": [
       "keys"
     ],
+    "plural": false
+  },
+  "text.shortcut.keys": {
+    "message": "Ctrl + Enter",
+    "description": "The key combination named in the “translates right away” hint, on Windows, Linux and ChromeOS keyboards. Use the names printed on keyboards sold for your language (e.g. “Strg + Eingabe” in German).",
+    "args": [],
+    "plural": false
+  },
+  "text.shortcut.keysMac": {
+    "message": "⌘ + Return",
+    "description": "The key combination named in the “translates right away” hint, on Apple keyboards: the Command key (⌘) and the Return key. Use the key names Apple uses in your language.",
+    "args": [],
     "plural": false
   },
   "text.speak.demo": {

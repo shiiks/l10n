@@ -348,7 +348,7 @@ function silenceSchwas(phones, rule) {
     const kept = before?.kind === 'c'
       ? rule.afterCluster === 'keep' || GLIDES.has(consonant)
       : consonant === 'y' && before?.kind === 'v' && VOWELS_KEEPING_FINAL_YA.has(before.iso);
-    if (!kept && endsInVowelSound(before) || (!kept && before?.kind === 'c')) final.silent = true;
+    if (!kept) final.silent = true;
   }
   if (!rule.medial) return;
   for (let i = last - 1; i >= 2; i -= 1) {
@@ -370,6 +370,9 @@ const SIMPLE_VOWELS = {
   'ā': 'aa', 'ī': 'ee', 'ū': 'oo', 'ē': 'e', 'ō': 'o', 'ê': 'e', 'ô': 'o', 'æ': 'ae', 'ǣ': 'aae', [HALF_U]: 'u',
   [VOCALIC_R]: 'ri', [VOCALIC_RR]: 'ree', [VOCALIC_L]: 'li', [VOCALIC_LL]: 'lee',
 };
+
+/** Nobody doubles a long vowel at the end of a word: लड़का is ladka, पानी is paani, आलू is aalu. */
+const FINAL_LONG_VOWELS = { 'ā': 'a', 'ī': 'i', 'ū': 'u' };
 
 const VELARS = new Set(['k', 'kh', 'g', 'gh']);
 const PALATALS = new Set(['c', 'ch', 'j', 'jh']);
@@ -486,6 +489,7 @@ function spellBrahmic(phones, scriptCode, language, style) {
         break;
       case 'v':
         if (!simple) out += phone.iso;
+        else if (i > 0 && i === list.length - 1 && FINAL_LONG_VOWELS[phone.iso]) out += FINAL_LONG_VOWELS[phone.iso];
         else out += (phone.iso === VOCALIC_R && language.vocalicR) || SIMPLE_VOWELS[phone.iso] || phone.iso;
         break;
       case 'anusvara':
@@ -530,6 +534,559 @@ function brahmicTransliterator(scriptCode) {
 }
 
 /* ==================================================================================================================
+ * Helpers shared by the alphabets
+ * ================================================================================================================ */
+
+/**
+ * Read a table written as alternating "source latin" words; "-" stands for the empty string.
+ * (Keeps right-to-left letters and their Latin values readable on one line.)
+ * @param {string} spec
+ * @returns {Record<string, string>}
+ */
+function table(spec) {
+  const words = spec.trim().split(/\s+/);
+  /** @type {Record<string, string>} */
+  const map = {};
+  for (let i = 0; i + 1 < words.length; i += 2) map[words[i]] = words[i + 1] === '-' ? '' : words[i + 1];
+  return map;
+}
+
+/** @param {string|undefined} ch */
+const isUpperCase = (ch) => ch !== undefined && ch !== ch.toLowerCase();
+
+/**
+ * Give a Latin spelling the case of the letter(s) it stands for: Щ → Shch, and SHCH inside a word in capitals.
+ * @param {string} latin  lower-case spelling
+ * @param {string[]} chars source letters of the word
+ * @param {number} i      index of the source letter
+ * @param {number} [span] how many source letters the spelling covers
+ */
+function likeSource(latin, chars, i, span = 1) {
+  if (!latin || !isUpperCase(chars[i])) return latin;
+  const next = chars[i + span];
+  const inCapitals = isUpperCase(next) || (next === undefined && isUpperCase(chars[i - 1]));
+  return inCapitals ? latin.toUpperCase() : latin[0].toUpperCase() + latin.slice(1);
+}
+
+/* ==================================================================================================================
+ * Cyrillic: Russian, Ukrainian, Bulgarian, Serbian (+ Macedonian, Belarusian and the Turkic/Tajik extra letters)
+ *   simple: the romanisation each country uses on passports and road signs (Serbian: its own Latin alphabet)
+ *   iso:    ISO 9:1995, one Latin letter per Cyrillic letter
+ * ================================================================================================================ */
+
+const CYRILLIC_ISO9 = table(`а a б b в v г g ґ g\u0300 д d ђ đ ѓ ǵ е e ё ë є ê ж ž з z ѕ ẑ и i і ì ї ï й j ј ǰ к k л l љ l\u0302
+  м m н n њ n\u0302 о o п p р r с s т t ћ ć ќ ḱ у u ў ŭ ф f х h ц c ч č џ d\u0302 ш š щ ŝ ъ ʺ ы y ь ʹ э è ю û я â
+  ә a\u030b ғ ġ қ ķ ң ņ ө ô ұ u\u0304 ү ù һ ḥ`);
+
+/** Russian-based default; each language below lists only what it does differently. */
+const CYRILLIC_SIMPLE = table(`а a б b в v г g ґ g д d е e ё yo ж zh з z и i й y к k л l м m н n о o п p р r с s т t у u ф f
+  х kh ц ts ч ch ш sh щ shch ъ - ы y ь - э e ю yu я ya і i ї yi є ye ў w ј j љ lj њ nj ћ c ђ dj џ dzh ѓ gj ќ kj ѕ dz
+  ә a ғ gh қ q ң ng ө o ұ u ү u һ h`);
+
+const CYRILLIC_VOWELS = new Set('аеёиоуыэюяіїєў');
+
+/**
+ * @typedef {Object} CyrillicLanguage
+ * @property {Record<string, string>} [letters]     spellings that differ from CYRILLIC_SIMPLE
+ * @property {Record<string, string>} [initial]     spellings at the start of a word
+ * @property {Record<string, string>} [afterVowel]  spellings after a vowel or a hard/soft sign
+ * @property {Record<string, string>} [pairs]       two letters spelled together
+ * @property {Record<string, string>} [finalPairs]  two letters spelled together at the end of a word
+ */
+/** @type {Record<string, CyrillicLanguage>} */
+const CYRILLIC_LANGUAGES = {
+  // BGN/PCGN as commonly simplified: Ельцин → Yeltsin, Достоевский → Dostoyevskiy, новый → novy.
+  ru: { initial: { е: 'ye' }, afterVowel: { е: 'ye' }, pairs: { ый: 'y' } },
+  // Ukrainian national system (2010): Київ → Kyiv, Запоріжжя → Zaporizhzhia.
+  uk: {
+    letters: table('г h ґ g и y і i ї i й i є ie ю iu я ia'),
+    initial: table('ї yi й y є ye ю yu я ya'),
+    pairs: { зг: 'zgh' },
+  },
+  // Bulgarian streamlined system: София → Sofia, Благодаря → Blagodarya, щ → sht, ъ → a.
+  bg: { letters: table('х h щ sht ъ a ь y'), finalPairs: { ия: 'ia' } },
+  // Serbian is digraphic; its Latin alphabet (Gaj) is what readers expect, diacritics included.
+  sr: { letters: table('ж ž х h ц c ч č ш š ћ ć ђ đ џ dž ј j љ lj њ nj') },
+  mk: { letters: table('х h ц c ј j') },
+  be: { letters: table('г h'), initial: { е: 'ye' }, afterVowel: { е: 'ye' } },
+};
+
+const COMBINING_ACUTE = '\u0301';
+
+/** @type {Transliterator} */
+function cyrillic(run, ctx) {
+  const chars = Array.from(run.normalize('NFC')).filter((ch) => ch !== COMBINING_ACUTE); // stress marks in dictionaries
+  const rules = CYRILLIC_LANGUAGES[ctx.lang] ?? CYRILLIC_LANGUAGES.ru;
+  const lower = chars.map((ch) => ch.toLowerCase());
+  let out = '';
+  for (let i = 0; i < chars.length; i += 1) {
+    const ch = lower[i];
+    if (ctx.style === 'iso') {
+      out += ch in CYRILLIC_ISO9 ? likeSource(CYRILLIC_ISO9[ch], chars, i) : chars[i];
+      continue;
+    }
+    const pair = ch + (lower[i + 1] ?? '');
+    const joined = rules.pairs?.[pair] ?? (i + 2 === chars.length ? rules.finalPairs?.[pair] : undefined);
+    if (joined !== undefined) { out += likeSource(joined, chars, i, 2); i += 1; continue; }
+    const previous = lower[i - 1];
+    const latin = (i === 0 ? rules.initial?.[ch] : undefined)
+      ?? (previous !== undefined && (CYRILLIC_VOWELS.has(previous) || previous === 'ъ' || previous === 'ь') ? rules.afterVowel?.[ch] : undefined)
+      ?? rules.letters?.[ch]
+      ?? CYRILLIC_SIMPLE[ch];
+    out += latin === undefined ? chars[i] : likeSource(latin, chars, i);
+  }
+  return out;
+}
+
+/* ==================================================================================================================
+ * Greek (modern): ELOT 743 with the pronunciation of the digraphs; accents and breathings are dropped
+ * ================================================================================================================ */
+
+const GREEK_SIMPLE = table('α a β v γ g δ d ε e ζ z η i θ th ι i κ k λ l μ m ν n ξ x ο o π p ρ r σ s ς s τ t υ y φ f χ ch ψ ps ω o');
+/** ISO 843 keeps η and ω apart from ι and ο. */
+const GREEK_ISO = { ...GREEK_SIMPLE, η: 'ī', ω: 'ō' };
+const GREEK_VOICELESS = new Set('θκξπσςτφχψ');
+const GREEK_DIAERESIS = '\u0308';
+const GREEK_ACCENTS = new Set(['\u0301', '\u0342', '\u0300']);
+
+/**
+ * Greek letter pairs that are one sound. `at` limits a rule to the start of a word ('start') or to any other
+ * position ('inside'); rules are tried in order.
+ * @type {{pair: string, latin: string, at?: 'start'|'inside'}[]}
+ */
+const GREEK_PAIRS = [
+  { pair: 'ου', latin: 'ou' },
+  { pair: 'γγ', latin: 'ng' }, { pair: 'γξ', latin: 'nx' }, { pair: 'γχ', latin: 'nch' },
+  { pair: 'γκ', latin: 'g', at: 'start' }, { pair: 'γκ', latin: 'gk', at: 'inside' },
+  { pair: 'μπ', latin: 'b', at: 'start' }, { pair: 'μπ', latin: 'mp', at: 'inside' },
+  { pair: 'ντ', latin: 'd', at: 'start' }, { pair: 'ντ', latin: 'nt', at: 'inside' },
+];
+
+/** @type {Transliterator} */
+function greek(run, ctx) {
+  // Decompose, then keep the letters and remember only the marks that change the reading.
+  /** @type {string[]} */
+  const chars = [];
+  /** @type {{diaeresis?: boolean, accent?: boolean}[]} */
+  const marks = [];
+  for (const ch of run.normalize('NFD')) {
+    if (!COMBINING_MARK.test(ch)) { chars.push(ch); marks.push({}); continue; }
+    const mark = marks[marks.length - 1];
+    if (!mark) continue;
+    if (ch === GREEK_DIAERESIS) mark.diaeresis = true;
+    else if (GREEK_ACCENTS.has(ch)) mark.accent = true;
+  }
+  const lower = chars.map((ch) => ch.toLowerCase());
+  const letters = ctx.style === 'iso' ? GREEK_ISO : GREEK_SIMPLE;
+  let out = '';
+  for (let i = 0; i < chars.length; i += 1) {
+    const ch = lower[i];
+    const next = lower[i + 1];
+    // A diaeresis on the second vowel, or an accent on the first, keeps the two vowels apart (αϋ, άυ).
+    const together = next !== undefined && !marks[i + 1].diaeresis && !marks[i].accent;
+    if (together && ctx.style === 'simple' && next === 'υ' && (ch === 'α' || ch === 'ε' || ch === 'η')) {
+      const after = lower[i + 2];
+      const voiceless = after === undefined || GREEK_VOICELESS.has(after);
+      out += likeSource(letters[ch] + (voiceless ? 'f' : 'v'), chars, i, 2);
+      i += 1;
+      continue;
+    }
+    const rule = together && GREEK_PAIRS.find((r) => r.pair === ch + next
+      && (ctx.style === 'simple' || r.pair === 'ου')
+      && (!r.at || (r.at === 'start') === (i === 0)));
+    if (rule) { out += likeSource(rule.latin, chars, i, 2); i += 1; continue; }
+    out += ch in letters ? likeSource(letters[ch], chars, i) : chars[i];
+  }
+  return out;
+}
+
+/* ==================================================================================================================
+ * Hangul: Revised Romanization of Korean, computed from the arithmetic of the syllable block
+ * (syllable = 0xAC00 + (initial × 21 + vowel) × 28 + final), with the standard sound changes between syllables
+ * ================================================================================================================ */
+
+const HANGUL_FIRST = 0xac00;
+const HANGUL_LAST = 0xd7a3;
+const HANGUL_INITIALS = ['g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp', 's', 'ss', '', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+const HANGUL_VOWELS = ['a', 'ae', 'ya', 'yae', 'eo', 'e', 'yeo', 'ye', 'o', 'wa', 'wae', 'oe', 'yo', 'u', 'wo', 'we', 'wi', 'yu', 'eu', 'ui', 'i'];
+/** Finals in Unicode order: (none) ㄱ ㄲ ㄳ ㄴ ㄵ ㄶ ㄷ ㄹ ㄺ ㄻ ㄼ ㄽ ㄾ ㄿ ㅀ ㅁ ㅂ ㅄ ㅅ ㅆ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ */
+/** …as pronounced at the end of a word or before a consonant (only seven sounds are possible). */
+const HANGUL_FINALS = ['', 'k', 'k', 'k', 'n', 'n', 'n', 't', 'l', 'k', 'm', 'l', 'l', 'l', 'p', 'l', 'm', 'p', 'p', 't', 't', 'ng', 't', 't', 'k', 't', 'p', 't'];
+/** …as pronounced when a vowel follows: the final moves into the next syllable with its full value. */
+const HANGUL_LINKED = ['', 'g', 'kk', 'ks', 'n', 'nj', 'n', 'd', 'r', 'lg', 'lm', 'lb', 'ls', 'lt', 'lp', 'r', 'm', 'b', 'ps', 's', 'ss', 'ng', 'j', 'ch', 'k', 't', 'p', ''];
+const INITIAL = { G: 0, N: 2, D: 3, R: 5, M: 6, S: 9, NONE: 11, J: 12 };
+const FINAL = { D: 7, NH: 6, LH: 15, T: 25, H: 27 };
+const VOWEL = { YEO: 6, I: 20 };
+/** Finals containing ㅎ: what is left of them, and how ㅎ aspirates the next ㄱ ㄷ ㅈ. */
+const H_FINAL_REST = { [FINAL.H]: '', [FINAL.NH]: 'n', [FINAL.LH]: 'l' };
+const ASPIRATED = { [INITIAL.G]: 'k', [INITIAL.D]: 't', [INITIAL.J]: 'ch' };
+const NASALISED = { k: 'ng', t: 'n', p: 'm' };
+/** Compatibility jamo typed on their own (ㅋㅋ, ㅠㅠ): consonants then vowels, in Unicode order from U+3131. */
+const COMPAT_CONSONANTS = ['g', 'kk', 'gs', 'n', 'nj', 'nh', 'd', 'tt', 'r', 'lg', 'lm', 'lb', 'ls', 'lt', 'lp', 'lh', 'm', 'b', 'pp', 'bs', 's', 'ss', 'ng', 'j', 'jj', 'ch', 'k', 't', 'p', 'h'];
+
+/** @param {string|undefined} ch @returns {{initial: number, vowel: number, final: number}|null} */
+function hangulSyllable(ch) {
+  const cp = ch?.codePointAt(0);
+  if (cp === undefined || cp < HANGUL_FIRST || cp > HANGUL_LAST) return null;
+  const index = cp - HANGUL_FIRST;
+  return { initial: Math.floor(index / 588), vowel: Math.floor((index % 588) / 28), final: index % 28 };
+}
+
+/**
+ * How a final and the initial of the next syllable are pronounced together.
+ * @param {number} final
+ * @param {{initial: number, vowel: number}|null} next
+ * @returns {[string, string|null]} [spelling of the final, spelling of the next initial or null when unchanged]
+ */
+function hangulBoundary(final, next) {
+  const sound = HANGUL_FINALS[final];
+  if (!next || final === 0) return [sound, null];
+  if (next.initial === INITIAL.NONE) {
+    // 같이 → gachi, 굳이 → guji: ㄷ ㅌ before i / yeo are palatalised.
+    const palatal = next.vowel === VOWEL.I || next.vowel === VOWEL.YEO;
+    if (palatal && final === FINAL.D) return ['j', null];
+    if (palatal && final === FINAL.T) return ['ch', null];
+    return [HANGUL_LINKED[final], null];
+  }
+  if (final in H_FINAL_REST) {
+    if (next.initial in ASPIRATED) return [H_FINAL_REST[final], ASPIRATED[next.initial]]; // 좋다 → jota
+    if (next.initial === INITIAL.S) return [H_FINAL_REST[final], null];
+  }
+  if (next.initial === INITIAL.N || next.initial === INITIAL.M) {
+    if (sound === 'l' && next.initial === INITIAL.N) return ['l', 'l']; // 설날 → seollal
+    return [NASALISED[sound] ?? sound, null]; // 합니다 → hamnida
+  }
+  if (next.initial === INITIAL.R) {
+    if (sound === 'n' || sound === 'l') return ['l', 'l']; // 신라 → silla
+    return [NASALISED[sound] ?? sound, 'n']; // 종로 → jongno, 독립 → dongnip
+  }
+  return [sound, null];
+}
+
+/** @type {Transliterator} */
+function hangul(run) {
+  const chars = Array.from(run.normalize('NFC'));
+  let out = '';
+  /** @type {string|null} */
+  let initialOverride = null;
+  for (let i = 0; i < chars.length; i += 1) {
+    const syllable = hangulSyllable(chars[i]);
+    if (!syllable) {
+      const compat = chars[i].codePointAt(0) - 0x3131;
+      if (compat >= 0 && compat < COMPAT_CONSONANTS.length) out += COMPAT_CONSONANTS[compat];
+      else if (compat >= COMPAT_CONSONANTS.length && compat < COMPAT_CONSONANTS.length + HANGUL_VOWELS.length) out += HANGUL_VOWELS[compat - COMPAT_CONSONANTS.length];
+      else out += chars[i];
+      initialOverride = null;
+      continue;
+    }
+    const [final, nextInitial] = hangulBoundary(syllable.final, hangulSyllable(chars[i + 1]));
+    out += (initialOverride ?? HANGUL_INITIALS[syllable.initial]) + HANGUL_VOWELS[syllable.vowel] + final;
+    initialOverride = nextInitial;
+  }
+  return out;
+}
+
+/* ==================================================================================================================
+ * Kana: Hepburn. simple = as typed (arigatou, raamen); iso = with macrons (arigatō, rāmen)
+ * ================================================================================================================ */
+
+/** @returns {Record<string, string>} hiragana → romaji */
+function kanaTable() {
+  /** @type {Record<string, string>} */
+  const map = {};
+  const rows = table('- あいうえお k かきくけこ g がぎぐげご s さしすせそ z ざじずぜぞ t たちつてと d だぢづでど n なにぬねの h はひふへほ b ばびぶべぼ p ぱぴぷぺぽ m まみむめも r らりるれろ');
+  for (const [consonant, kana] of Object.entries(rows).map(([k, v]) => [k === '-' ? '' : k, v])) {
+    Array.from(kana).forEach((ch, i) => { map[ch] = consonant + 'aiueo'[i]; });
+  }
+  return Object.assign(map, table(`し shi ち chi つ tsu ふ fu じ ji ぢ ji づ zu や ya ゆ yu よ yo わ wa ゐ i ゑ e を o ん n ゔ vu
+    ぁ a ぃ i ぅ u ぇ e ぉ o ゃ ya ゅ yu ょ yo ゎ wa ゕ ka ゖ ke`));
+}
+const KANA = kanaTable();
+/** Kana followed by a small vowel, mostly in loanwords (ファ, ティ, ウィ …). Regular ki+ya → kya is computed. */
+const KANA_DIGRAPHS = table(`ふぁ fa ふぃ fi ふぇ fe ふぉ fo ふゅ fyu うぃ wi うぇ we うぉ wo ゔぁ va ゔぃ vi ゔぇ ve ゔぉ vo ゔゅ vyu
+  てぃ ti でぃ di とぅ tu どぅ du てゅ tyu でゅ dyu しぇ she じぇ je ちぇ che つぁ tsa つぃ tsi つぇ tse つぉ tso いぇ ye くぁ kwa ぐぁ gwa`);
+const KANA_GLIDES = { 'ゃ': 'a', 'ゅ': 'u', 'ょ': 'o' };
+const SOKUON = 'っ';
+const LONG_MARK = 'ー';
+const MACRONS = { a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' };
+/** Greetings that end in the particle は, which is read wa. */
+const KANA_WA_WORDS = ['こんにちは', 'こんばんは'];
+const LETTER = /^\p{L}$/u;
+
+/** @param {string} ch one kana @returns {string} its hiragana (katakana and hiragana are 0x60 apart) */
+function toHiragana(ch) {
+  const cp = ch.codePointAt(0);
+  return cp >= 0x30a1 && cp <= 0x30f6 ? String.fromCodePoint(cp - 0x60) : ch;
+}
+
+/**
+ * Romaji of the syllable starting at index i.
+ * @param {string[]} kana hiragana
+ * @param {number} i
+ * @returns {{latin: string, length: number}|null}
+ */
+function kanaSyllable(kana, i) {
+  const ch = kana[i];
+  const next = kana[i + 1];
+  if (next !== undefined) {
+    const digraph = KANA_DIGRAPHS[ch + next];
+    if (digraph) return { latin: digraph, length: 2 };
+    const base = KANA[ch];
+    const glide = KANA_GLIDES[next];
+    if (glide && base && base.length > 1 && base.endsWith('i')) {
+      const stem = base.slice(0, -1);
+      // shi + ya → sha, chi + yo → cho, ji + yu → ju; ki + ya → kya
+      return { latin: stem + (/(sh|ch|j)$/.test(stem) ? '' : 'y') + glide, length: 2 };
+    }
+  }
+  return KANA[ch] === undefined ? null : { latin: KANA[ch], length: 1 };
+}
+
+/** @type {Transliterator} */
+function kana(run, ctx) {
+  const text = run.normalize('NFKC'); // half-width katakana, and voicing marks typed separately
+  const source = Array.from(text);
+  const hira = source.map(toHiragana);
+  const word = hira.join('');
+  let out = '';
+  let doubled = false;
+  for (let i = 0; i < hira.length; i += 1) {
+    const ch = hira[i];
+    if (ch === SOKUON) { doubled = true; continue; }
+    if (ch === LONG_MARK && /[aiueo]$/.test(out)) {
+      const vowel = out[out.length - 1];
+      out = ctx.style === 'iso' ? out.slice(0, -1) + MACRONS[vowel] : out + vowel;
+      continue;
+    }
+    const syllable = kanaSyllable(hira, i);
+    if (!syllable) { out += source[i]; doubled = false; continue; }
+    let { latin } = syllable;
+    const last = i + syllable.length === hira.length;
+    // The topic particle は is read wa: on its own after a word, and at the end of the fixed greetings.
+    if (ch === 'は' && last && (hira.length === 1 ? LETTER.test(ctx.before) : KANA_WA_WORDS.some((w) => word.endsWith(w)))) latin = 'wa';
+    if (doubled && /^[^aiueo]/.test(latin)) latin = (latin.startsWith('ch') ? 't' : latin[0]) + latin;
+    doubled = false;
+    // ん before a vowel or y is set off so that it is not read as na, ni, nya …
+    if (/n$/.test(out) && hira[i - 1] === 'ん' && /^[aiueoy]/.test(latin)) out += "'";
+    out += latin;
+    i += syllable.length - 1;
+  }
+  return ctx.style === 'iso' ? out.replace(/o[ou]/g, 'ō').replace(/uu/g, 'ū') : out;
+}
+
+/* ==================================================================================================================
+ * Arabic script (Arabic, Persian, Urdu, Pashto, Sindhi, Kurdish, Uyghur …) — APPROXIMATE
+ *
+ * Short vowels are normally not written, so this is a consonantal reading with the long vowels filled in:
+ * كتاب → ktaab. When the text carries vowel marks (harakat) they are used and the result is accurate:
+ * مَرْحَبًا → marhaban.
+ * ================================================================================================================ */
+
+const ARABIC_SIMPLE = table(`ب b پ p ت t ٹ t ث th ج j چ ch ح h خ kh د d ڈ d ذ dh ر r ڑ r ز z ژ zh س s ش sh ص s ض d ط t ظ z غ gh
+  ف f ق q ك k ک k ڪ k گ g ل l م m ن n ں n ه h ہ h ھ h ة a ى a ے e ۓ e ء ' أ a إ i ؤ u ئ ' آ aa
+  ٺ th ٽ t ٿ th ڀ bh ٻ b ڄ j ڃ ny ڇ chh ڏ d ڊ d ڌ dh ڍ dh ڻ n ڳ g ڱ ng ڦ ph ڙ r
+  ټ t ډ d ړ r ڼ n ښ sh ږ zh څ ts ځ dz ګ g ې e ۍ ai ڕ r ڵ l ۆ o ێ e ە a ڤ v ۇ u ۈ u ۋ w ڭ ng ۾ men ۽ ain`);
+const ARABIC_ISO = { ...ARABIC_SIMPLE, ...table(`ث ṯ ج ǧ چ č ح ḥ خ ḫ ذ ḏ ژ ž ش š ص ṣ ض ḍ ط ṭ ظ ẓ غ ġ ء ʾ ئ ʾ آ ā ى ā ٹ ṭ ڈ ḍ ڑ ṛ ں ṉ`) };
+/** Outside Arabic these letters lost their Arabic sounds. */
+const ARABIC_NON_ARABIC = table('ث s ذ z ض z');
+
+/**
+ * @typedef {Object} ArabicLanguage
+ * @property {{a: string, i: string, u: string}} long   'simple' spelling of the long vowels ا ي و
+ * @property {string} w                                  consonantal و
+ * @property {string} finalH                             silent final ه: خانه is khane in Persian, خانہ khana in Urdu
+ * @property {boolean} [article]                         ال is the definite article
+ * @property {Record<string, string>} [letters]
+ */
+/** @type {Record<string, ArabicLanguage>} */
+const ARABIC_LANGUAGES = {
+  ar: { long: { a: 'aa', i: 'ee', u: 'oo' }, w: 'w', finalH: 'h', article: true },
+  fa: { long: { a: 'a', i: 'i', u: 'u' }, w: 'v', finalH: 'e', letters: ARABIC_NON_ARABIC },
+  ur: { long: { a: 'aa', i: 'ee', u: 'o' }, w: 'v', finalH: 'a', letters: ARABIC_NON_ARABIC },
+  other: { long: { a: 'aa', i: 'ee', u: 'o' }, w: 'w', finalH: 'a', letters: ARABIC_NON_ARABIC },
+};
+const ISO_LONG = { a: 'ā', i: 'ī', u: 'ū' };
+
+const ALEF = 'ا';
+const AYN = 'ع';
+const SHADDA = '\u0651';
+const ARABIC_SHORT_VOWELS = { '\u064e': 'a', '\u064f': 'u', '\u0650': 'i', '\u0670': 'a' };
+const ARABIC_NUNATION = { '\u064b': 'an', '\u064c': 'un', '\u064d': 'in' };
+const ARABIC_WAW = new Set(['و']);
+const ARABIC_YA = new Set(['ي', 'ی']);
+const ARABIC_HA = new Set(['ه', 'ہ']);
+const TATWEEL = 'ـ';
+
+/**
+ * A letter with the marks written on it.
+ * @typedef {{ch: string, vowel: string|null, nunation: string|null, doubled: boolean, marked: boolean}} ArabicLetter
+ * @param {string} word
+ * @returns {ArabicLetter[]}
+ */
+function arabicLetters(word) {
+  /** @type {ArabicLetter[]} */
+  const letters = [];
+  for (const ch of word) {
+    if (ch === TATWEEL) continue;
+    const letter = letters[letters.length - 1];
+    if (!COMBINING_MARK.test(ch)) { letters.push({ ch, vowel: null, nunation: null, doubled: false, marked: false }); continue; }
+    if (!letter) continue;
+    letter.marked = true;
+    if (ch in ARABIC_SHORT_VOWELS) letter.vowel = ARABIC_SHORT_VOWELS[ch];
+    else if (ch in ARABIC_NUNATION) letter.nunation = ARABIC_NUNATION[ch];
+    else if (ch === SHADDA) letter.doubled = true;
+  }
+  return letters;
+}
+
+/**
+ * @param {string} word one word without joiners
+ * @param {ArabicLanguage} language
+ * @param {Style} style
+ */
+function arabicWord(word, language, style) {
+  const letters = arabicLetters(word);
+  const consonants = style === 'iso' ? ARABIC_ISO : ARABIC_SIMPLE;
+  const long = style === 'iso' ? ISO_LONG : language.long;
+  /** و or ي standing for the long vowel u / i rather than the consonant w / y. @param {number} i @param {Set<string>} kind @param {string} short */
+  const isLongVowel = (i, kind, short) => {
+    const letter = letters[i];
+    if (!letter || !kind.has(letter.ch) || i === 0 || letter.vowel || letter.nunation || letter.doubled) return false;
+    const next = letters[i + 1]?.ch;
+    if (next === ALEF || next === 'آ') return false; // وا, يا: consonant + long a
+    const before = letters[i - 1];
+    return !before.vowel || before.vowel === short; // after another short vowel it closes a diphthong: يَوْم yawm
+  };
+  const longU = (/** @type {number} */ i) => isLongVowel(i, ARABIC_WAW, 'u');
+  const longI = (/** @type {number} */ i) => isLongVowel(i, ARABIC_YA, 'i');
+  let out = '';
+  let start = 0;
+  let hyphenAfterFirstHalf = false;
+  if (language.article && letters.length > 3 && letters[0].ch === ALEF && letters[1].ch === 'ل' && !letters[1].vowel) {
+    // The article's l assimilates to a doubled "sun letter": السَّلام is as-salaam, not al-ssalaam.
+    const assimilated = letters[2].doubled;
+    out = assimilated ? 'a' : 'al-';
+    start = 2;
+    if (assimilated) hyphenAfterFirstHalf = true;
+  }
+  for (let i = start; i < letters.length; i += 1) {
+    const letter = letters[i];
+    const { ch } = letter;
+    const last = i === letters.length - 1;
+    // A written short vowel is part of the long vowel letter that follows it (ـَا, ـِي, ـُو).
+    const absorbed = (letter.vowel === 'a' && letters[i + 1]?.ch === ALEF) || (letter.vowel === 'i' && longI(i + 1)) || (letter.vowel === 'u' && longU(i + 1));
+    const tail = (letter.vowel && !absorbed ? letter.vowel : '') + (letter.nunation ?? '');
+    let sound;
+    if (ch === ALEF) {
+      if (i === 0) sound = letter.marked ? '' : (longU(1) || longI(1) ? '' : 'a'); // a bare seat for the vowel that follows
+      else sound = letter.nunation || letters[i - 1].nunation ? '' : long.a;
+    } else if (ch === AYN) {
+      if (style === 'iso') sound = 'ʿ';
+      else sound = i === 0 ? (letter.marked || longU(1) || longI(1) ? '' : 'a') : "'";
+    } else if (longU(i)) sound = long.u;
+    else if (longI(i)) sound = long.i;
+    else if (ARABIC_WAW.has(ch)) sound = style === 'iso' ? 'w' : language.w;
+    else if (ARABIC_YA.has(ch)) sound = 'y';
+    else if (ARABIC_HA.has(ch) && last && i > 0 && !letter.marked && style === 'simple' && !letters[i - 1].vowel && letters[i - 1].ch !== ALEF && !longU(i - 1)) {
+      sound = language.finalH;
+    } else if ((ch === 'ة' || ch === 'ى') && letters[i - 1]?.vowel === 'a') sound = '';
+    else sound = (style === 'simple' ? language.letters?.[ch] : undefined) ?? consonants[ch] ?? ch;
+    const link = hyphenAfterFirstHalf && i === start ? '-' : '';
+    out += (letter.doubled ? sound + link + sound : sound) + tail;
+  }
+  return out;
+}
+
+/** @type {Transliterator} */
+function arabic(run, ctx) {
+  const language = ARABIC_LANGUAGES[ctx.lang] ?? ARABIC_LANGUAGES.other;
+  // Presentation forms fold back to letters; a zero-width non-joiner ends a word part (Persian می‌خواهم).
+  return run.normalize('NFKC').split(/[\u200c\u200d]+/u).map((part) => arabicWord(part, language, ctx.style)).join('');
+}
+
+/* ==================================================================================================================
+ * Hebrew — APPROXIMATE
+ *
+ * Unpointed Hebrew writes consonants and a few vowel letters: שלום → shlom. Pointed text (niqqud) is read with
+ * its vowels: שָׁלוֹם → shalom. iso = consonant-for-consonant transliteration (ISO 259 letters).
+ * ================================================================================================================ */
+
+const HEBREW_SIMPLE = table('ב v ג g ד d ה h ו v ז z ח ch ט t י y כ kh ך kh ל l מ m ם m נ n ן n ס s פ f ף f צ ts ץ ts ק k ר r ש sh ת t װ v ױ oy ײ ey');
+const HEBREW_ISO = table('א ʾ ב b ג g ד d ה h ו w ז z ח ḥ ט ṭ י y כ k ך k ל l מ m ם m נ n ן n ס s ע ʿ פ p ף p צ ṣ ץ ṣ ק q ר r ש š ת t װ w ױ wy ײ yy');
+/** ב כ פ are b k p at the start of a word or with a dagesh, v kh f otherwise. */
+const HEBREW_HARD = table('ב b כ k ך k פ p ף p');
+const HEBREW_VOWELS = table('\u05b0 - \u05b1 e \u05b2 a \u05b3 o \u05b4 i \u05b5 e \u05b6 e \u05b7 a \u05b8 a \u05b9 o \u05ba o \u05bb u \u05c7 o');
+const HEBREW_PUNCTUATION = { '־': '-', '׳': "'", '״': '"', '׃': ':' };
+const DAGESH = '\u05bc';
+const SIN_DOT = '\u05c2';
+const HEBREW_SILENT = new Set(['א', 'ע']);
+
+/**
+ * @typedef {{ch: string, vowel: string|null, dagesh: boolean, sin: boolean, pointed: boolean}} HebrewLetter
+ * @param {string} word
+ * @returns {HebrewLetter[]}
+ */
+function hebrewLetters(word) {
+  /** @type {HebrewLetter[]} */
+  const letters = [];
+  for (const ch of word) {
+    const letter = letters[letters.length - 1];
+    if (!COMBINING_MARK.test(ch)) { letters.push({ ch, vowel: null, dagesh: false, sin: false, pointed: false }); continue; }
+    if (!letter) continue;
+    if (ch in HEBREW_VOWELS) { letter.vowel = HEBREW_VOWELS[ch]; letter.pointed = true; }
+    else if (ch === DAGESH) { letter.dagesh = true; letter.pointed = true; }
+    else if (ch === SIN_DOT) letter.sin = true;
+  }
+  return letters;
+}
+
+/** @param {string} word @param {Style} style */
+function hebrewWord(word, style) {
+  const letters = hebrewLetters(word);
+  const pointed = letters.some((l) => l.pointed);
+  /** Unpointed ו / י inside a word stand for o / i. @param {number} i */
+  const isVowelLetter = (i) => {
+    const letter = letters[i];
+    return Boolean(letter) && i > 0 && !pointed && (letter.ch === 'ו' || letter.ch === 'י') && letters[i - 1].ch !== letter.ch && letters[i + 1]?.ch !== letter.ch;
+  };
+  let out = '';
+  for (let i = 0; i < letters.length; i += 1) {
+    const letter = letters[i];
+    const { ch } = letter;
+    const previous = letters[i - 1];
+    const last = i === letters.length - 1;
+    const vowel = letter.vowel ?? '';
+    if (ch in HEBREW_PUNCTUATION) { out += HEBREW_PUNCTUATION[ch]; continue; }
+    if (style === 'iso') { out += (HEBREW_ISO[ch] ?? ch) + vowel; continue; }
+    let sound;
+    if (HEBREW_SILENT.has(ch)) {
+      // Silent letters only carry a vowel. Unpointed, the likeliest one is a — unless a vowel letter follows or precedes.
+      sound = pointed || isVowelLetter(i + 1) || (last && isVowelLetter(i - 1)) ? '' : 'a';
+    } else if (ch === 'ו') {
+      if (letter.dagesh && !letter.vowel) sound = 'u'; // shuruk
+      else if (letter.vowel === 'o') { out += 'o'; continue; } // holam male
+      else if (previous?.ch === 'ו' && !pointed) sound = ''; // וו is one v
+      else sound = isVowelLetter(i) ? 'o' : 'v';
+    } else if (ch === 'י') {
+      if (pointed && !letter.vowel && (previous?.vowel === 'i' || previous?.vowel === 'e')) sound = ''; // mater lectionis
+      else if (previous?.ch === 'י' && !pointed) sound = '';
+      else sound = isVowelLetter(i) ? 'i' : 'y';
+    } else if (ch === 'ה' && last && i > 0) {
+      sound = pointed ? (previous.vowel ? '' : 'h') : (isVowelLetter(i - 1) ? 'h' : 'a');
+    } else if (ch === 'ש') sound = letter.sin ? 's' : 'sh';
+    else if (ch in HEBREW_HARD && (letter.dagesh || (i === 0 && !pointed))) sound = HEBREW_HARD[ch];
+    else sound = HEBREW_SIMPLE[ch] ?? ch;
+    out += sound + vowel;
+  }
+  return out;
+}
+
+/** @type {Transliterator} */
+function hebrew(run, ctx) {
+  return hebrewWord(run.normalize('NFC'), ctx.style);
+}
+
+/* ==================================================================================================================
  * Dispatch: split the text into runs of one script, transliterate the runs we can, keep the rest
  * ================================================================================================================ */
 
@@ -538,7 +1095,7 @@ function brahmicTransliterator(scriptCode) {
  * (reading them needs a dictionary).
  * @type {Record<string, Transliterator>}
  */
-const TRANSLITERATORS = {};
+const TRANSLITERATORS = { Cyrl: cyrillic, Grek: greek, Hang: hangul, Hira: kana, Kana: kana, Arab: arabic, Hebr: hebrew };
 for (const scriptCode of Object.keys(BRAHMIC_SCRIPTS)) TRANSLITERATORS[scriptCode] = brahmicTransliterator(scriptCode);
 
 /** Scripts whose romanisation is a consonantal approximation (short vowels are not written). */

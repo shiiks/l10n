@@ -1,1 +1,133 @@
-/* text view styles. Tokens and components come from ../tokens.css and ../components.css. */
+/* Text view (#/text): two cards — what was written, what it means for the reader. Layout only; colours come from tokens. */
+
+.textview .page { gap: var(--s-5); }
+.textview-demo { display: flex; }
+
+/* ---- the two cards and the swap between them ------------------------------------------------- */
+.textview-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+.textview-swapcell { position: relative; z-index: 2; display: grid; place-items: center; block-size: var(--s-3); }
+.textview-swap {
+  --btn-bg: var(--surface); --btn-bd: var(--line-strong);
+  inline-size: 2.75rem; block-size: 2.75rem; min-height: 2.75rem; padding: 0; border-radius: var(--r-full);
+  color: var(--text-2); box-shadow: var(--shadow-2);
+}
+.textview-swap:hover { --btn-bg: var(--surface); color: var(--a); border-color: color-mix(in srgb, var(--a) 45%, var(--line)); }
+.textview-swap .icon { transform: rotate(90deg); }
+@media (min-width: 861px) {
+  .textview-grid { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; }
+  .textview-swapcell { inline-size: var(--s-4); block-size: auto; place-items: start center; padding-block-start: calc(var(--s-5) + .375rem); }
+  .textview-swap .icon { transform: none; }
+}
+
+.textview-card { position: relative; gap: var(--s-3); min-height: 13rem; padding: var(--s-5); overflow: hidden; }
+.textview-in { transition: border-color var(--dur-1), box-shadow var(--dur-2); }
+.textview-in:focus-within { border-color: color-mix(in srgb, var(--a) 55%, var(--line)); box-shadow: var(--shadow-2); }
+.textview-outcard { background: color-mix(in srgb, var(--b-soft) 34%, var(--surface)); }
+@media (min-width: 861px) { .textview-card { min-height: 21rem; } }
+
+.textview-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); }
+.textview-lang { display: flex; min-width: 0; max-width: 100%; }
+.textview-lang .langbtn { flex: 0 1 auto; min-width: 11rem; max-width: 100%; }
+.textview-tone:empty { display: none; }
+.textview-tone .seg > button { min-height: 2.75rem; }
+
+/* ---- input ----------------------------------------------------------------------------------- */
+.textview .textview-input {
+  flex: 1 1 auto; min-height: 5.5rem; max-height: 60dvh; overflow-y: auto; padding-block: var(--s-1);
+  font-size: var(--fs-5); font-weight: 500; line-height: var(--lh-text); color: var(--text);
+}
+.textview .textview-input[data-size="lg"] { font-size: clamp(1.25rem, 1.05rem + .9vw, 1.625rem); line-height: var(--lh-say, 1.4); }
+.textview .textview-input[data-size="md"] { font-size: var(--fs-6); line-height: var(--lh-say, 1.45); }
+.textview-input::placeholder { color: var(--text-3); font-weight: 500; }
+.textview-limit { display: flex; align-items: flex-start; gap: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--warn-soft); color: var(--text); font-size: var(--fs-2); line-height: 1.45; }
+.textview-limit .icon { flex: none; margin-block-start: .1rem; color: var(--warn); }
+.textview-foot { flex-wrap: wrap; gap: var(--s-1) var(--s-3); min-height: 2.75rem; margin-block-end: calc(var(--s-2) * -1); margin-inline-end: calc(var(--s-3) * -1); }
+.textview-count.is-over { color: var(--warn); font-weight: 650; }
+.textview-shortcut { color: var(--text-3); }
+@media (hover: none), (max-width: 860px) { .textview-shortcut { display: none; } }
+.textview-footbtn { padding-inline: var(--s-3); color: var(--text-2); font-size: var(--fs-3); }
+
+/* ---- result ---------------------------------------------------------------------------------- */
+.textview-out { display: flex; flex-direction: column; gap: var(--s-3); min-height: 5.5rem; padding-block: var(--s-1); }
+.textview-out > * { transition: opacity var(--dur-2); }
+.textview-outcard.is-stale .textview-out > * { opacity: .45; }
+.textview-placeholder { max-width: 34ch; color: var(--text-3); font-size: var(--fs-5); font-weight: 500; line-height: 1.5; }
+.textview-say { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-5); font-weight: 560; line-height: var(--lh-text); }
+.textview-say[data-size="lg"] { font-size: clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem); font-weight: 650; line-height: var(--lh-say, 1.35); letter-spacing: -.01em; }
+.textview-say[data-size="md"] { font-size: var(--fs-6); font-weight: 620; line-height: var(--lh-say, 1.42); }
+.textview-roman { display: grid; gap: .15rem; }
+.textview-roman .bubble-roman { margin: 0; white-space: pre-wrap; font-size: var(--fs-4); color: var(--text-2); }
+.textview-chips { margin-block-start: 0; }
+.textview-out .bubble-note { margin-block-start: 0; background: color-mix(in srgb, var(--surface) 70%, var(--surface-2)); }
+
+.textview-skeleton { display: grid; gap: .7rem; opacity: 0; animation: fade var(--dur-2) 200ms forwards; }
+.textview-skeleton .skeleton { display: block; block-size: 1.5rem; inline-size: 92%; }
+.textview-skeleton .skeleton:nth-child(2) { inline-size: 74%; }
+.textview-skeleton .skeleton:nth-child(3) { inline-size: 46%; }
+
+/* A thin travelling bar: quiet progress that only appears when a translation takes longer than a blink. */
+.textview-progress { position: absolute; inset-block-start: 0; inset-inline: 0; block-size: 3px; overflow: hidden; opacity: 0; }
+.textview-outcard.is-busy .textview-progress { opacity: 1; transition: opacity var(--dur-2) 200ms; }
+.textview-progress::after { content: ""; display: block; block-size: 100%; inline-size: 38%; border-radius: var(--r-full); background: var(--grad); }
+.textview-outcard.is-busy .textview-progress::after { animation: textview-travel 1.15s var(--ease) infinite; }
+.textview-outcard.is-busy:dir(rtl) .textview-progress::after { animation-direction: reverse; }
+@keyframes textview-travel { from { transform: translateX(-110%); } to { transform: translateX(290%); } }
+@media (prefers-reduced-motion: reduce) { .textview-outcard.is-busy .textview-progress::after { animation: none; inline-size: 100%; } }
+:root[data-motion="reduced"] .textview-outcard.is-busy .textview-progress::after { animation: none; inline-size: 100%; }
+
+.textview-banner-body { display: grid; gap: var(--s-3); min-width: 0; flex: 1; }
+.textview-banner-body p { line-height: 1.5; }
+.textview-error .btn, .textview-same .btn { white-space: normal; text-align: start; padding-block: .4rem; }
+
+.textview-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); margin-block-start: auto; margin-inline-start: calc(var(--s-1) * -1); padding-block-start: var(--s-1); }
+.textview-copy { margin-inline: var(--s-1) var(--s-2); }
+.textview-actions .btn-ghost { color: var(--text-2); }
+.textview-actions .btn-ghost:hover { color: var(--text); --btn-bg: color-mix(in srgb, var(--text) 8%, transparent); }
+.textview-actions .btn-ghost[aria-pressed="true"] { color: var(--a); --btn-bg: transparent; box-shadow: none; }
+.textview-actions .btn-ghost[data-action="star"][aria-pressed="true"] { color: var(--warn); }
+@media (max-width: 420px) {
+  .textview-copy { inline-size: 2.75rem; padding: 0; }
+  .textview-copy-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* ---- "Localized for …" ----------------------------------------------------------------------- */
+.textview-locale { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.textview-locale-mark { display: grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--r-full); background: var(--ok-soft); color: var(--ok); }
+.textview-locale.is-off .textview-locale-mark { background: var(--surface-2); color: var(--text-3); }
+.textview-locale-mark .icon { inline-size: 1.15rem; block-size: 1.15rem; }
+.textview-locale-text { flex: 1 1 14rem; min-width: 0; color: var(--text-2); font-size: var(--fs-3); line-height: 1.5; }
+.textview-link { display: inline-block; padding-block: .7rem; margin-block: -.7rem; padding-inline: .15rem; font-weight: 650; white-space: nowrap; }
+.textview-convcopy { white-space: normal; text-align: start; padding-block: .4rem; }
+.textview-switch { display: inline-flex; align-items: center; justify-content: center; flex: none; min-inline-size: 2.75rem; min-block-size: 2.75rem; margin-inline-start: auto; cursor: pointer; }
+
+/* ---- examples -------------------------------------------------------------------------------- */
+.textview-examples { gap: var(--s-4); }
+.textview-examples-head { display: grid; gap: var(--s-1); }
+.textview-examples-head p { max-width: 60ch; line-height: 1.5; }
+.textview-examples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--s-3); }
+.textview-example {
+  display: flex; align-items: flex-start; gap: var(--s-3); min-height: 4.5rem; padding: var(--s-4);
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1);
+  text-align: start;
+  transition: border-color var(--dur-1), box-shadow var(--dur-1), transform var(--dur-1) var(--ease);
+}
+.textview-example:hover { border-color: color-mix(in srgb, var(--a) 45%, var(--line)); box-shadow: var(--shadow-2); }
+.textview-example:active { transform: scale(.985); }
+.textview-example-mark { display: grid; place-items: center; flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--r-md); background: var(--a-soft); color: var(--a); }
+.textview-example-body { display: grid; gap: .3rem; min-width: 0; }
+.textview-example-text { color: var(--text); font-size: var(--fs-4); font-weight: 500; line-height: 1.5; }
+
+/* ---- recent ---------------------------------------------------------------------------------- */
+.textview-recent-list { margin: 0; padding: var(--s-1) var(--s-2); list-style: none; }
+.textview-recent-list li + li { border-block-start: 1px solid var(--line); }
+.textview-recent-item {
+  display: flex; align-items: center; gap: var(--s-4); inline-size: 100%; min-height: 4rem; padding: var(--s-3);
+  border: 0; border-radius: var(--r-md); background: none; text-align: start;
+  transition: background-color var(--dur-1);
+}
+.textview-recent-item:hover { background: var(--surface-2); }
+.textview-recent-main { display: grid; gap: .15rem; flex: 1; min-width: 0; }
+.textview-recent-src { font-weight: 620; }
+.textview-recent-tgt { color: var(--text-2); font-size: var(--fs-3); }
+.textview-recent-meta { display: grid; justify-items: end; gap: .1rem; flex: 0 1 auto; max-width: 42%; min-width: 0; color: var(--text-2); font-size: var(--fs-1); text-align: end; }
+.textview-recent-meta > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

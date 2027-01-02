@@ -243,7 +243,9 @@ describe('mass', () => {
     assert.deepEqual([price.kind, price.unit, price.out.value], ['currency', 'GBP', 2000]);
     none('that is 20 pounds', 'en', INDIA, { ...CTX, srcRegion: 'GB' });
     none('that is 20 pounds', 'en', INDIA, { ...CTX, srcRegion: 'IN' });
-    none('we paid 20 pounds and it weighs 3 pounds', 'en', INDIA, { ...CTX, srcRegion: 'GB' });
+    const both = adapt('we paid 20 pounds and it weighs 3 pounds', 'en', INDIA, { ...CTX, srcRegion: 'GB' });
+    assert.deepEqual(both.map((item) => [item.kind, item.unit, item.value]), [['currency', 'GBP', 20], ['mass', 'pound', 3]]);
+    none('a tyre at 30 pounds per square inch', 'en', INDIA, { ...CTX, srcRegion: 'US' });
     assert.equal(one('that is 20 pounds', 'en', INDIA, { ...CTX, srcRegion: 'US' }).kind, 'mass', 'in the US pounds are weight');
   });
 });
@@ -287,7 +289,7 @@ describe('temperature', () => {
 
 describe('volume', () => {
   it('converts US measures for a metric listener', () => {
-    const cases = [['2 gallons of milk', 7.6, 'liter'], ['8 fl oz', 240, 'milliliter'], ['12 fluid ounces', 350, 'milliliter'],
+    const cases = [['2 gallons of milk', 7.6, 'liter'], ['8 fl oz', 240, 'milliliter'], ['12 fluid ounces', 355, 'milliliter'],
       ['2 pints', 950, 'milliliter'], ['a quart', null, null], ['3 quarts', 2.8, 'liter']];
     for (const [text, value, unitId] of cases) {
       if (value === null) {
@@ -414,7 +416,8 @@ describe('ranges', () => {
 
   it('does not treat scores, phone numbers or descending figures as ranges', () => {
     none('they won 3-2 miles from home', 'en', INDIA);
-    none('call 555-1234 lb', 'en', INDIA);
+    none('call 1-800-555-1234 lb', 'en', INDIA);
+    none('sizes 10-12-14 lb', 'en', INDIA);
     const found = one('from 10 to 5 miles', 'en', INDIA);
     assert.equal(found.source, '5 miles');
   });
@@ -607,7 +610,7 @@ describe('time', () => {
       ['3pm Pacific time', 'America/Los_Angeles', '2027-01-15T23:00:00Z'],
       ['noon-ish, 12:15 PM Central', 'America/Chicago', '2027-01-15T18:15:00Z'],
       ['8 AM Mountain Time', 'America/Denver', '2027-01-15T15:00:00Z'],
-      ['14:00 CET', 'Europe/Paris', '2027-01-15T13:00:00Z'],
+      ['14:00 EET', 'Europe/Athens', '2027-01-15T12:00:00Z'],
       ['10:00 GMT', 'UTC', '2027-01-15T10:00:00Z'],
       ['9 PM JST', 'Asia/Tokyo', '2027-01-15T12:00:00Z'],
       ['7 am SGT', 'Asia/Singapore', '2027-01-14T23:00:00Z'],
@@ -642,6 +645,8 @@ describe('time', () => {
     none('3 PM EST', 'en', USA);
     none('3 PM ET', 'en', { ...USA, timeZone: 'America/Toronto' });
     none('4:30 PM IST', 'en', INDIA, { ...CTX, srcRegion: 'IN' });
+    none('14:00 CET', 'en', GERMANY);
+    assert.equal(one('14:00 CET', 'en', INDIA).unit, 'Europe/Paris');
     none('15:00 UTC', 'en', { ...BRITAIN, timeZone: 'Europe/London' }, { ...CTX, now: JANUARY });
     assert.equal(adapt('15:00 UTC', 'en', BRITAIN, { ...CTX, now: JULY }).length, 1, 'London is an hour ahead of UTC in summer');
   });

@@ -982,6 +982,24 @@ describe('HubTransport', () => {
     };
   }
 
+  /** Everything a test opened, released even when an assertion fails (open sockets would keep the process alive). */
+  function tracker(hub) {
+    const opened = [];
+    return {
+      host: (opts = {}) => { const host = new RoomHost(new HubTransport({ url: hub.url, ...opts })); opened.push(() => host.close()); return host; },
+      guest: (opts = {}, guestOpts = {}) => {
+        const transport = new HubTransport({ url: hub.url, ...opts });
+        const guest = new RoomGuest(transport, guestOpts);
+        opened.push(() => { guest.leave(); transport.close(); });
+        return guest;
+      },
+      release: async () => {
+        for (const close of opened.reverse()) { try { await close(); } catch { /* best effort */ } }
+        await hub.close();
+      },
+    };
+  }
+
   const until = async (check, ms = 3000) => {
     const deadline = Date.now() + ms;
     while (!check()) {
@@ -1001,12 +1019,13 @@ describe('HubTransport', () => {
 
   test('a room over the hub: each guest is its own listener, segments reach everyone, bye is noticed', async () => {
     const hub = await startHub();
+    const opened = tracker(hub);
     try {
-      const host = new RoomHost(new HubTransport({ url: hub.url }));
+      const host = opened.host();
       const code = await host.open({ name: 'मेला', lang: 'hi' });
       const guests = [];
       for (const lang of ['ta', 'ur', 'ta']) {
-        const guest = new RoomGuest(new HubTransport({ url: hub.url, lang }));
+        const guest = opened.guest({ lang });
         const segs = record(guest, 'seg');
         const room = await guest.join(code, { lang });
         assert.equal(room.name, 'मेला');
@@ -1029,17 +1048,18 @@ describe('HubTransport', () => {
       await host.close();
       await until(() => guests[0].guest.state === 'ended' && guests[2].guest.state === 'ended');
     } finally {
-      await hub.close();
+      await opened.release();
     }
   });
 
   test('a hub that does not tag frames still works: one anonymous listener, broadcasts', async () => {
     const hub = await startHub({ tagged: false });
+    const opened = tracker(hub);
     try {
-      const host = new RoomHost(new HubTransport({ url: hub.url }));
+      const host = opened.host();
       const code = await host.open({ name: 'Plain', lang: 'en' });
-      const a = new RoomGuest(new HubTransport({ url: hub.url }));
-      const b = new RoomGuest(new HubTransport({ url: hub.url }));
+      const a = opened.guest();
+      const b = opened.guest();
       const segsA = record(a, 'seg');
       const segsB = record(b, 'seg');
       await a.join(code, { lang: 'hi' });
@@ -1053,7 +1073,7 @@ describe('HubTransport', () => {
       assert.equal(host.totals.total, 1);
       await host.close();
     } finally {
-      await hub.close();
+      await opened.release();
     }
   });
 
@@ -1070,10 +1090,11 @@ describe('HubTransport', () => {
 
   test('a guest behind the hub reconnects after the hub drops it', async () => {
     const hub = await startHub();
+    const opened = tracker(hub);
     try {
-      const host = new RoomHost(new HubTransport({ url: hub.url }));
+      const host = opened.host();
       const code = await host.open({ name: 'Flaky', lang: 'en' });
-      const guest = new RoomGuest(new HubTransport({ url: hub.url }), { backoff: [30, 30, 30] });
+      const guest = opened.guest({}, { backoff: [30, 30, 30] });
       const segs = record(guest, 'seg');
       const states = record(guest, 'state');
       await guest.join(code, { lang: 'hi' });
@@ -1088,7 +1109,7 @@ describe('HubTransport', () => {
       await until(() => host.totals.total === 1);
       await host.close();
     } finally {
-      await hub.close();
+      await opened.release();
     }
   });
 });

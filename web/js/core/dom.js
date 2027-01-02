@@ -35,6 +35,7 @@ export function h(selector, props, children) {
 export function setProps(el, props) {
   for (const [key, value] of Object.entries(props)) {
     if (value == null || value === false) {
+      if (key === 'class') continue;   // `class: cond && 'x'` adds nothing; the selector's classes stay
       if (key in el && typeof el[key] === 'boolean') el[key] = false;
       else if (!key.startsWith('on')) el.removeAttribute(key);
       continue;

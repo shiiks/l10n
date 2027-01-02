@@ -1,1 +1,145 @@
 /* listen view styles. Tokens and components come from ../tokens.css and ../components.css. */
+
+/* ---- frame: head, captions (their own scroller), dock — the page itself does not scroll ---------- */
+.listen {
+  --cap-scale: 1;
+  /* a dark plate that reads on any footage, in either theme: the scrim token layered on itself */
+  --listen-plate: linear-gradient(var(--scrim), var(--scrim));
+  block-size: calc(100dvh - var(--listen-top, var(--topbar-h)) - var(--tabbar-h) - var(--safe-b));
+  min-block-size: 31rem;
+  flex: none;
+}
+.listen-head { display: grid; gap: var(--s-3); padding: var(--s-2) var(--s-4) var(--s-3); }
+.listen-sources > button { flex: 1 1 0; min-inline-size: 0; min-block-size: 2.75rem; gap: .4rem; white-space: normal; line-height: 1.15; }
+.listen-sources > button .icon { flex: none; }
+@media (max-width: 30rem) {
+  .listen-sources > button { flex-direction: column; gap: .2rem; padding: .4rem .25rem; font-size: var(--fs-2); }
+}
+
+.listen-body { flex: 1; min-block-size: 0; display: flex; flex-direction: column; gap: var(--s-3); padding-inline: var(--s-4); }
+
+/* ---- caption panel ---------------------------------------------------------------------------- */
+.listen-panel { position: relative; flex: 1; min-block-size: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.listen-panel-body { position: relative; flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
+.listen-tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1) var(--s-2); padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4); border-block-end: 1px solid var(--line); }
+.listen-original { display: inline-flex; align-items: center; gap: var(--s-2); min-block-size: 2.75rem; color: var(--text-2); font-size: var(--fs-3); font-weight: 650; cursor: pointer; }
+.listen-size-glyph { font-size: var(--fs-5); font-weight: 760; letter-spacing: -.02em; }
+.listen-size-glyph.is-small { font-size: var(--fs-3); }
+.listen-size:disabled { opacity: .4; cursor: default; }
+.listen-clear { color: var(--text-3); }
+
+.listen-problem { margin: var(--s-3) var(--s-3) 0; align-items: flex-start; }
+.listen-problem-text { display: grid; gap: var(--s-2); }
+.listen-problem-actions { --gap: var(--s-2); }
+
+.listen-scroll { flex: 1; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.listen-scroll:focus-visible { outline-offset: -3px; }
+.listen-empty { flex: 1; align-content: center; padding-block: var(--s-6); }
+.listen-empty p { max-inline-size: 38ch; }
+.listen-empty-actions { justify-content: center; }
+.listen-empty.listen-drop { margin: var(--s-3); border: 2px dashed var(--line-strong); border-radius: var(--r-lg); }
+.listen-wait-eq { block-size: 1.75rem; color: var(--b); }
+
+.listen-caps { min-block-size: 0; gap: var(--s-2); padding: var(--s-4) var(--s-5) var(--s-5); }
+.listen .cap { opacity: 1; }
+.listen .cap-src { display: block; font-size: calc(var(--fs-4) * var(--cap-scale)); color: var(--text-3); }
+.listen .cap-tgt { display: block; min-block-size: calc(1em * var(--lh-say, 1.28)); font-size: calc(var(--fs-caption) * var(--cap-scale)); color: var(--text-2); overflow-wrap: anywhere; transition: color var(--dur-3); }
+.listen .cap:last-child .cap-tgt, .listen .is-browsing .cap-tgt { color: var(--text); }
+.listen .cap.interim .cap-tgt { color: var(--text-2); }
+.listen .cap.is-error .cap-tgt { font-size: var(--fs-4); font-weight: 600; color: var(--bad); }
+.listen-line { display: block; inline-size: 100%; min-block-size: 2.75rem; margin: 0; padding: var(--s-2) var(--s-3); margin-inline: calc(-1 * var(--s-3)); inline-size: calc(100% + 2 * var(--s-3)); border: 0; border-radius: var(--r-md); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color var(--dur-1); }
+.listen-line[aria-disabled="true"] { cursor: default; }
+@media (hover: hover) { .listen-line:not([aria-disabled="true"]):hover { background: var(--surface-2); } }
+.listen-roman { display: block; margin-block-start: .15rem; color: var(--text-3); font-size: calc(var(--fs-3) * var(--cap-scale)); font-style: italic; line-height: 1.5; }
+.listen-chips { display: flex; flex-wrap: wrap; gap: .4rem; padding-block: 0 var(--s-2); }
+.listen-pending { display: inline-flex; align-items: center; gap: .22em; block-size: 1em; vertical-align: middle; }
+.listen-pending i { inline-size: .22em; block-size: .22em; border-radius: 50%; background: currentColor; opacity: .7; animation: pulse 1.1s ease-in-out infinite; }
+.listen-pending i:nth-child(2) { animation-delay: .18s; }
+.listen-pending i:nth-child(3) { animation-delay: .36s; }
+
+.listen-jump { position: absolute; inset-block-end: var(--s-3); inset-inline-start: 50%; transform: translateX(-50%); min-block-size: 2.75rem; padding-inline: var(--s-4); box-shadow: var(--shadow-2); animation: pop var(--dur-2) var(--ease) both; }
+.listen-jump:dir(rtl) { transform: translateX(50%); }
+
+.listen-veil { position: absolute; inset: var(--s-2); z-index: 3; display: none; place-content: center; justify-items: center; gap: var(--s-3); border: 2px dashed var(--a); border-radius: var(--r-lg); background: var(--a-soft); color: var(--a-ink); font-size: var(--fs-5); font-weight: 700; text-align: center; pointer-events: none; }
+.listen-veil .icon { inline-size: 2.2rem; block-size: 2.2rem; }
+.listen.is-dragging .listen-veil { display: grid; }
+.listen-away { flex: 1; align-content: center; }
+
+/* ---- file source: player, burned-in subtitles, dubbing mixer ------------------------------------ */
+.listen-media { display: grid; gap: var(--s-3); min-inline-size: 0; }
+.listen-frame { position: relative; display: grid; overflow: hidden; border-radius: var(--r-xl); background: var(--listen-plate), var(--listen-plate), var(--listen-plate), var(--listen-plate), var(--surface); color: var(--on-fill); box-shadow: var(--shadow-2); }
+.listen-video { display: block; inline-size: 100%; max-block-size: 34dvh; object-fit: contain; grid-area: 1 / 1; }
+.listen-art { grid-area: 1 / 1; display: none; place-content: center; justify-items: center; gap: var(--s-3); padding: var(--s-5) var(--s-4) 4.25rem; }
+.listen-art-mark { inline-size: 4.5rem; block-size: 4.5rem; display: grid; place-items: center; border-radius: var(--r-xl); background: var(--grad); box-shadow: var(--glow); }
+.listen-art-mark .icon { inline-size: 2.1rem; block-size: 2.1rem; }
+.listen-art-eq { block-size: 1.4rem; opacity: .85; }
+.listen-art-eq i { animation-play-state: paused; }
+.listen-frame.is-playing .listen-art-eq i { animation-play-state: running; }
+.listen-frame.is-audio .listen-art { display: grid; }
+.listen-frame.is-audio .listen-video { align-self: end; block-size: 3.5rem; }
+.listen-subs { position: absolute; inset-inline: 4%; inset-block-end: 3.9rem; display: grid; justify-items: center; gap: .3rem; text-align: center; pointer-events: none; }
+.listen-sub { max-inline-size: 44ch; padding: .18em .6em; border-radius: var(--r-sm); background: var(--listen-plate), var(--listen-plate); color: var(--on-fill); font-size: calc(clamp(1rem, .72rem + 1.5vw, 1.55rem) * var(--cap-scale)); font-weight: 680; line-height: 1.32; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 1px 2px var(--scrim); }
+.listen-sub-src { font-size: calc(clamp(.8rem, .62rem + .9vw, 1.05rem) * var(--cap-scale)); font-weight: 520; }
+
+.listen-mixer { display: grid; gap: var(--s-2); }
+.listen-file { display: flex; align-items: center; gap: var(--s-2); min-inline-size: 0; color: var(--text-2); font-size: var(--fs-3); font-weight: 600; }
+.listen-file-icon { display: inline-flex; color: var(--text-3); }
+.listen-file-name { flex: 1; min-inline-size: 0; }
+.listen-file-change { min-block-size: 2.75rem; flex: none; }
+.listen-mixer-grid { display: grid; gap: 0 var(--s-5); padding: var(--s-1) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.listen-mixer-row { display: flex; align-items: center; gap: var(--s-3); min-block-size: 3rem; min-inline-size: 0; }
+.listen-mixer-row + .listen-mixer-row { border-block-start: 1px solid var(--line); }
+.listen-mixer-row .label { display: inline-flex; align-items: center; gap: .4rem; flex: none; }
+.listen-mixer-row .range { flex: 1; min-inline-size: 4rem; }
+.listen-mixer-value { flex: none; min-inline-size: 3.2em; color: var(--text-2); font-size: var(--fs-3); font-weight: 650; font-variant-numeric: tabular-nums; text-align: end; }
+.listen-mixer-speak { justify-content: space-between; padding-block: var(--s-2); cursor: pointer; }
+.listen-mixer-text { display: grid; gap: .1rem; min-inline-size: 0; }
+.listen-mixer-speak .switch { flex: none; }
+
+/* ---- dock ------------------------------------------------------------------------------------- */
+.listen-dock { gap: var(--s-3); padding-block: var(--s-3) var(--s-5); position: static; }
+.listen-dock-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--s-5); }
+.listen-dock-side { display: flex; align-items: center; justify-content: flex-start; }
+.listen-dock-side:first-child { justify-content: flex-end; }
+.listen-timer { min-inline-size: 3.5em; color: var(--text-2); font-size: var(--fs-5); font-weight: 650; font-variant-numeric: tabular-nums; text-align: end; }
+.listen-timer.is-idle { color: var(--text-3); font-weight: 550; }
+.listen-statusline { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-2); min-block-size: 1.75rem; }
+.listen-speak { color: var(--text-3); }
+.listen-speak[aria-pressed="true"] { --btn-bg: var(--a-soft); color: var(--a-ink); }
+.listen .mic:disabled { opacity: .4; cursor: not-allowed; }
+.listen-play[data-icon="play"] .icon { transform: translateX(6%); }
+.listen-play[data-icon="play"]:dir(rtl) .icon { transform: translateX(-6%); }
+
+/* ---- wide screens: the player sits beside the transcript ---------------------------------------- */
+@media (min-width: 64rem) {
+  .listen-body.has-media { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-4); }
+  .listen-body.has-media .listen-media { align-content: start; overflow-y: auto; }
+  .listen-video { max-block-size: 52dvh; }
+  .listen-mixer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .listen-mixer-row + .listen-mixer-row { border-block-start: 0; }
+}
+@media (max-height: 44rem) {
+  .listen-video { max-block-size: 26dvh; }
+  .listen-mixer-speak .hint { display: none; }
+}
+
+/* ---- stage mode: full-screen captions for an audience (colours come from .stage) ---------------- */
+.listen-stage { gap: 2.5vmin; overflow: hidden; }
+.listen-stage-top { position: absolute; inset-block-start: 3vmin; inset-inline-start: 6vmin; display: flex; align-items: center; gap: 1.6vmin; min-block-size: 2.75rem; font-size: clamp(.9rem, 2.2vmin, 1.5rem); font-weight: 650; }
+.listen-stage-live { inline-size: .7em; block-size: .7em; border-radius: 50%; background: currentColor; opacity: .35; }
+.listen-stage[data-phase="listening"] .listen-stage-live, .listen-stage[data-phase="thinking"] .listen-stage-live, .listen-stage[data-phase="speaking"] .listen-stage-live { background: var(--ok); opacity: 1; animation: pulse 1.6s ease-in-out infinite; }
+.listen-stage-hint { opacity: .55; font-weight: 500; }
+@media (hover: none) { .listen-stage-hint { display: none; } }
+.listen-stage-exit { min-block-size: 2.75rem; }
+.listen-stage-lines { display: flex; flex-direction: column; justify-content: flex-end; gap: 3vmin; min-block-size: 0; }
+.listen-stage .cap { opacity: .5; animation: none; }
+.listen-stage .cap:nth-last-child(2) { opacity: .72; }
+.listen-stage .cap:last-child { opacity: 1; }
+.listen-stage .cap.interim .cap-tgt { color: inherit; }
+.listen-stage .cap-src, .listen-stage .cap-tgt { margin: 0; overflow-wrap: anywhere; }
+.listen-stage-wait { font-size: clamp(1.4rem, 4.4vmin, 3.4rem); font-weight: 650; opacity: .45; }
+
+/* ---- floating caption window (Document Picture-in-Picture) ------------------------------------- */
+.listen-pip { block-size: 100dvh; min-block-size: 0; margin: 0; display: flex; flex-direction: column; background: var(--surface); }
+.listen-pip .listen-caps { padding: var(--s-3) var(--s-4) var(--s-4); }
+.listen-pip .cap-tgt { font-size: calc(clamp(1.25rem, 1rem + 2.4vw, 2.2rem) * var(--cap-scale)); }

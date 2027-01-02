@@ -224,3 +224,71 @@ export function splitPair(pair) {
   const [from = '', to = ''] = String(pair || '').split('|');
   return [from, to];
 }
+
+/**
+ * Speak a saved line with the text-to-speech engine in use. `can(lang)` is false when no engine can
+ * speak that language here — callers then leave the button out.
+ * @param {App} app @param {import('../../../core/dom.js').Scope} scope
+ * @returns {Promise<{can: (lang: string) => boolean, speak: (text: string, lang: string, button?: HTMLElement) => Promise<void>}>}
+ */
+export async function createSpeaker(app, scope) {
+  /** @type {any} */
+  let engines = null;
+  try { engines = await app.engines(); } catch { /* no engines: no Speak buttons */ }
+  /** @param {string} lang */
+  const find = (lang) => {
+    try { return engines?.resolveEngine?.('tts', store, { lang }) || null; } catch { return null; }
+  };
+  /** @type {any} */
+  let active = null;
+  /** @type {HTMLElement|null} */
+  let busy = null;
+  const quiet = () => {
+    try { active?.cancel?.(); } catch { /* already silent */ }
+    busy?.removeAttribute('aria-busy');
+    active = null;
+    busy = null;
+  };
+  scope.add(quiet);
+  return {
+    can: (lang) => Boolean(find(lang)),
+    async speak(text, lang, button) {
+      const engine = find(lang);
+      if (!engine) { app.toast(t('library.speak.unavailable')); return; }
+      quiet();
+      active = engine;
+      busy = button || null;
+      busy?.setAttribute('aria-busy', 'true');
+      try {
+        await engine.speak(text, lang, { rate: store.get('audio.rate') || 1, voice: store.get('audio.voices')?.[lang] });
+      } catch (err) {
+        const code = /** @type {any} */ (err)?.code || /** @type {any} */ (err)?.name;
+        if (code !== 'aborted' && code !== 'AbortError' && code !== 'cancelled' && code !== 'interrupted') app.toast.bad(app.errorText(err));
+      } finally {
+        if (active === engine) { busy?.removeAttribute('aria-busy'); active = null; busy = null; }
+      }
+    },
+  };
+}
+
+/**
+ * Put a line into the phrasebook or take it out (the same record converse.js writes when a line is starred).
+ * @param {import('../../../core/db.js').Db} db @param {import('../../../types.js').Segment} seg @param {boolean} on
+ */
+export async function setStarred(db, seg, on) {
+  if (on) {
+    await db.put('phrases', {
+      id: seg.id, createdAt: Date.now(),
+      source: { lang: seg.source.lang, text: seg.source.text },
+      target: { lang: seg.target.lang, text: seg.target.text, roman: seg.target.roman || '' },
+    });
+  } else {
+    await db.delete('phrases', seg.id);
+  }
+}
+
+/** Is the Library still the screen in front of the user (for Undo actions that outlive a view)? @param {App} app @param {string} tab */
+export function onTab(app, tab) {
+  const route = app.router.route;
+  return route?.name === 'library' && (route.params[0] || 'history') === tab;
+}

@@ -439,6 +439,8 @@ export class PeerTransport extends Emitter {
 const HUB_ROOM_TAKEN = 4409;
 /** Peer id for guests of a hub that does not say who a frame is from: the host then sees one anonymous listener. */
 const HUB_EVERYONE = 'hub';
+/** How long a host socket must stay open before the room counts as ours. */
+const HUB_SETTLE_MS = 250;
 const HUB_RETRY_MIN_MS = 1000;
 const HUB_RETRY_MAX_MS = 15000;
 const WS_OPEN = 1;
@@ -496,11 +498,18 @@ export class HubTransport extends Emitter {
         try { socket.close(); } catch { /* never opened */ }
         reject(error);
       };
-      const timer = setTimeout(() => fail(roomError('network', 'the box did not answer')), this._timeoutMs);
-      socket.onopen = () => {
+      let timer = setTimeout(() => fail(roomError('network', 'the box did not answer')), this._timeoutMs);
+      const accept = () => {
         clearTimeout(timer);
         socket.onopen = socket.onclose = socket.onerror = null;
         resolve(socket);
+      };
+      // The hub completes the handshake before it refuses a second host (close 4409), so a host socket only
+      // counts as ours once it has stayed open for a moment.
+      socket.onopen = () => {
+        if (role !== 'host') { accept(); return; }
+        clearTimeout(timer);
+        timer = setTimeout(accept, HUB_SETTLE_MS);
       };
       socket.onclose = (event) => fail(roomError(event?.code === HUB_ROOM_TAKEN ? 'unavailable-id' : 'network', `closed ${event?.code ?? ''} ${event?.reason ?? ''}`.trim()));
       socket.onerror = () => { /* a close event with the details follows */ };

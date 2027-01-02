@@ -496,3 +496,15 @@ dialog.sheet.sheet-tall { block-size: min(92dvh, 52rem); max-block-size: min(92d
 [data-correcting] body { -webkit-touch-callout: none; }
 [data-correcting] body :not(input):not(textarea) { -webkit-user-select: none; user-select: none; }
 [data-correcting] .incontext-hot { outline: 2px dashed var(--b); outline-offset: 3px; border-radius: .3rem; cursor: context-menu; }
+
+/* ---- A message with cases: one sentence per case --------------------------------------------------- */
+.selfloc-cases-hint { font-size: var(--fs-2); }
+.selfloc-case { display: grid; gap: var(--s-1); }
+.selfloc-case + .selfloc-case { margin-block-start: var(--s-2); }
+.selfloc-case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); }
+.selfloc-case-label { display: inline-flex; flex-wrap: wrap; gap: var(--s-1); }
+.selfloc-case-name {
+  font-size: var(--fs-1); font-weight: 700; letter-spacing: .02em; padding: .1rem .5rem; border-radius: var(--r-full);
+  background: var(--a-soft); color: var(--a-ink);
+}
+code.selfloc-case-name { font-family: var(--font-mono); font-weight: 600; }

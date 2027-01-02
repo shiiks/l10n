@@ -11,6 +11,7 @@ import { i18n, t, fmt, parseMessage, messageArgs, stripMarks } from '../core/i18
 import { store } from '../core/store.js';
 import { downloadFile } from '../core/util.js';
 import { icon } from './icons.js';
+import { casesOf, messageFromCases, caseLabels } from '../l10n/caseedit.js';
 import { langBadge, pickLanguage } from './langpicker.js';
 import {
   listDeviceLocales, readDeviceLocale, writeDeviceLocale, deleteDeviceLocale, freshMessages, checkEdit,
@@ -446,9 +447,85 @@ export async function openLocaleEditor(app, tag) {
     return saving;
   };
 
+  /**
+   * Keep a corrected message: in the record, on screen, on disk.
+   * @param {string} key @param {string} value @param {HTMLElement} status @param {HTMLElement} mark
+   */
+  async function commit(key, value, status, mark) {
+    record.messages[key] = value;
+    record.sourceOf[key] = source[key];
+    if (!record.edited.includes(key)) record.edited.push(key);
+    mark.hidden = false;
+    i18n.patch(tag, key, value);
+    await persist();
+    status.className = 'selfloc-row-status is-ok';
+    status.textContent = t('selfloc.review.saved');
+  }
+
+  /** @param {HTMLElement} status @param {string} problem @param {Record<string, any>} [params] */
+  const complain = (status, problem, params = {}) => {
+    status.className = 'selfloc-row-status is-bad';
+    status.textContent = t(`selfloc.review.error.${problem}`, params);
+  };
+
+  /**
+   * A message that changes with a number or a choice: one plain sentence per case of this language.
+   * @param {string} key @param {import('../l10n/caseedit.js').Case[]} cases
+   */
+  function caseRow(key, cases) {
+    const english = source[key];
+    const status = h('div.selfloc-row-status', { role: 'status' });
+    const mark = h('span.chip.chip-info.selfloc-mine', { hidden: !record.edited.includes(key) }, t('selfloc.review.filter.edited'));
+    const example = [...messageArgs(parseMessage(english))][0];
+    const fields = cases.map((item) => {
+      const label = caseLabels(item).map((part) => (part.kind === 'named'
+        ? h('code.selfloc-case-name', { dir: 'ltr' }, part.name)
+        : h('span.selfloc-case-name', t(`selfloc.case.${part.kind}`, { number: part.number }))));
+      const input = /** @type {HTMLTextAreaElement} */ (h('textarea.textarea.selfloc-edit', {
+        rows: 1, lang: tag, dir: 'auto', spellcheck: true, placeholder: item.english,
+        'aria-label': stripMarks(t('selfloc.review.translation', { english: item.english })),
+      }));
+      input.value = item.text;
+      return { item, input, label };
+    });
+    const saved = cases.map((item) => item.text);
+    for (const field of fields) {
+      field.input.addEventListener('change', async () => {
+        for (const other of fields) other.input.removeAttribute('aria-invalid');
+        const texts = fields.map((entry) => entry.input.value.trim());
+        if (texts.every((text, index) => text === saved[index])) { status.textContent = ''; return; }
+        if (!field.input.value.trim()) { field.input.setAttribute('aria-invalid', 'true'); complain(status, 'empty'); return; }
+        if (texts.some((text) => !text)) {
+          status.className = 'selfloc-row-status';
+          status.textContent = t('selfloc.review.cases.incomplete');
+          return;
+        }
+        const built = messageFromCases(english, cases, texts, tag);
+        if ('problem' in built) {
+          const bad = fields[built.index];
+          bad.input.setAttribute('aria-invalid', 'true');
+          complain(status, built.problem, { example: example ? `{${example}}` : '{…}', number: bad.item.unit.numbered?.number ?? 0 });
+          return;
+        }
+        texts.forEach((text, index) => { saved[index] = text; });
+        await commit(key, built.message, status, mark);
+      });
+    }
+    return h('div.selfloc-row.selfloc-row-cases', [
+      h('div.faint.selfloc-cases-hint', t('selfloc.review.cases.hint')),
+      ...fields.map((field) => h('div.selfloc-case', [
+        h('div.selfloc-case-head', [h('div.selfloc-case-label', field.label), h('div.selfloc-row-en', { lang: 'en', dir: 'ltr' }, field.item.english)]),
+        field.input,
+      ])),
+      h('div.selfloc-row-foot', [h('code.selfloc-key', { dir: 'ltr' }, key), mark, status]),
+    ]);
+  }
+
   /** @param {string} key */
   function row(key) {
     const english = source[key];
+    const cases = casesOf(english, valueOf(key), tag);
+    if (cases) return caseRow(key, cases);
     const status = h('div.selfloc-row-status', { role: 'status' });
     const field = /** @type {HTMLTextAreaElement} */ (h('textarea.textarea.selfloc-edit', {
       rows: Math.min(6, Math.max(1, Math.ceil(english.length / 48))),
@@ -465,19 +542,11 @@ export async function openLocaleEditor(app, tag) {
       if (problem) {
         field.setAttribute('aria-invalid', 'true');
         const example = [...messageArgs(parseMessage(english))][0];
-        status.className = 'selfloc-row-status is-bad';
-        status.textContent = t(`selfloc.review.error.${problem}`, { example: example ? `{${example}}` : '{…}' });
+        complain(status, problem, { example: example ? `{${example}}` : '{…}' });
         return;
       }
       field.removeAttribute('aria-invalid');
-      record.messages[key] = value;
-      record.sourceOf[key] = english;
-      if (!record.edited.includes(key)) record.edited.push(key);
-      mark.hidden = false;
-      i18n.patch(tag, key, value);
-      await persist();
-      status.className = 'selfloc-row-status is-ok';
-      status.textContent = t('selfloc.review.saved');
+      await commit(key, value, status, mark);
     });
     return h('div.selfloc-row', [
       h('div.selfloc-row-en', { lang: 'en', dir: 'ltr' }, english),
