@@ -682,6 +682,18 @@ test('webspeech: onDevice() asks the browser per language and remembers the answ
   assert.equal(await stt.onDevice('hi'), 'unavailable');
 });
 
+test('webspeech: headless Chromium is never asked about on-device recognition (the call crashes the page)', async (t) => {
+  stt.resetOnDevice();
+  const Recognition = makeRecognition({ modern: true, availability: { 'hi-IN': 'available' } });
+  setGlobal(t, 'SpeechRecognition', Recognition);
+  setGlobal(t, 'navigator', { userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.112 Safari/537.36' });
+  assert.equal(await stt.onDevice('hi'), 'unavailable');
+  assert.equal(stt.engines[0].where(fakeStore(), { lang: 'hi' }), 'google');
+  await assert.rejects(stt.installOnDevice('hi'), (err) => err.code === 'not-supported');
+  assert.deepEqual(Recognition.availableCalls, []);
+  assert.deepEqual(Recognition.installCalls, []);
+});
+
 test('webspeech: `where` is truthful — device only once the browser has said so', async (t) => {
   stt.resetOnDevice();
   const availability = { 'hi-IN': 'available', 'en-US': 'downloadable' };

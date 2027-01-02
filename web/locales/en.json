@@ -253,6 +253,7 @@
   "selfloc.done.title": "{language} is ready",
   "selfloc.engine.cloud": "Translated by {provider}. Only the app's own text is sent. What you say or type is never sent.",
   "selfloc.engine.device": "Translated on this device. Nothing is sent anywhere.",
+  "selfloc.engine.informed": "Translated by {provider}, which is told where each phrase appears in the app. Only the app's own text is sent. What you say or type is never sent.",
   "selfloc.engine.none": "No translation engine can translate into {language} right now.",
   "selfloc.engine.none.hint": "Choose another translation engine in Settings, or add the key it needs.",
   "selfloc.export": "Export to share",

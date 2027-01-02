@@ -12,7 +12,7 @@
  *   - Keep-alive: while an utterance is still running after 10 s, desktop browsers are nudged with pause()/resume()
  *     (the other half of the 15 s workaround). Not on Android, where the same nudge kills the audio.
  *   - Unlock: browsers only allow programmatic speech after speak() has been called once from a user gesture; the
- *     first pointer or key event does that with an empty utterance (see unlock()).
+ *     first tap, click or key press does that with an empty utterance (see unlock()).
  *   - Lost events: utterances are kept referenced until they end (browsers garbage-collect them otherwise and the
  *     'end' event never comes), and the engine state is polled so that a missing 'start' or 'end' cannot hang the
  *     queue.
@@ -360,7 +360,8 @@ function armUnlock() {
   const target = /** @type {any} */ (globalThis);
   if (!synth() || typeof target.addEventListener !== 'function') return;
   unlockArmed = true;
-  const events = ['pointerdown', 'keydown', 'touchend'];
+  // Events that count as a user gesture on every input type (a touch 'pointerdown' does not: the finger may scroll).
+  const events = ['pointerup', 'touchend', 'keydown', 'click'];
   const once = () => {
     for (const type of events) target.removeEventListener(type, once, true);
     unlock();

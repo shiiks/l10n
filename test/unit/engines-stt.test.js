@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   DEFAULT_WHISPER_MODEL, TRANSFORMERS_URL, WHISPER_MODELS,
-  appCodeForWhisper, cleanTranscript, createWhisper, detectWhisperLanguage, engines as whisperEngines, whisperCode,
+  appCodeForWhisper, cleanTranscript, collapseRepeats, createWhisper, detectWhisperLanguage, engines as whisperEngines, whisperCode,
 } from '../../web/js/engines/stt-whisper.js';
 import { AUTO_TRANSCRIPT_SCHEMA, MAX_SAMPLES, buildTranscribePrompt, createGeminiStt, engines as geminiEngines } from '../../web/js/engines/stt-gemini.js';
 import { GEMINI_BASE_URL, GEMINI_MODEL, resetLlmState } from '../../web/js/engines/llm.js';
@@ -284,6 +284,28 @@ test('cleanTranscript drops what Whisper makes up for silence and noise', () => 
     assert.equal(cleanTranscript(speech), speech);
   }
   assert.equal(cleanTranscript('  padded  '), 'padded');
+});
+
+test('collapseRepeats undoes decoding loops and leaves ordinary repetition and numbers alone', () => {
+  // Output of whisper-tiny (q8, WASM) on a Hindi FLEURS clip, 2027-01-02 — shortened.
+  assert.equal(collapseRepeats(`${'7th, '.repeat(150)}7th,`), '7th,');
+  // The same failure on a Tamil clip: two loops, one after the other.
+  const tamil = `இது நான் ${'என்று திரும்பில் '.repeat(20)}${'என்பில் '.repeat(12)}என்பில`;
+  assert.equal(collapseRepeats(tamil), 'இது நான் என்று திரும்பில் என்பில');
+  assert.equal(collapseRepeats('駅はどこですか。'.repeat(6)), '駅はどこですか。', 'scripts without spaces');
+  assert.equal(collapseRepeats('and then and then and then and then we left'), 'and then we left');
+
+  for (const fine of [
+    'no, no, no',                                      // three times is emphasis
+    'It costs 100000000 rupees',                       // digits are never a loop
+    '1 1 1 1 1 1',
+    'very very good, very very good',
+    'The station is far. The station is near.',
+    'ha ha',
+    '',
+  ]) assert.equal(collapseRepeats(fine), fine, fine);
+  assert.equal(cleanTranscript(`${'Thank you. '.repeat(30)}`), '', 'a loop of a stock phrase is still a hallucination');
+  assert.equal(cleanTranscript(`So ${'okay '.repeat(9)}let us go`), 'So okay let us go');
 });
 
 test('whisper: stock phrases are dropped for near-silent audio only', async () => {

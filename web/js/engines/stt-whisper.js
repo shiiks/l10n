@@ -10,7 +10,8 @@
  * language token (among `opts.candidates` when given). If that is not possible with the loaded library, the audio is
  * transcribed without a language and the language is guessed from the text (l10n/detect.js).
  *
- * Whisper invents text for silence and noise ("Thank you.", "[Music]"); `cleanTranscript` drops those.
+ * Whisper invents text for silence and noise ("Thank you.", "[Music]") and can loop on a phrase; `cleanTranscript`
+ * drops the first and collapses the second.
  *
  * Failures are AppErrors: `network` (the library or model could not be downloaded), `not-supported` (this device
  * cannot run the model), `unsupported-language`.
@@ -43,13 +44,24 @@ const NOT_SPEECH = /^[\s[(].*[\])]\s*$|^[\s\p{P}\p{S}]*$/u;
 const SILENCE_PHRASES = /^(thank you\.?|thanks for watching[.!]?|you|bye\.?|ご視聴ありがとうございました。?|謝謝觀看。?|谢谢观看。?)$/i;
 
 /**
- * Drop what Whisper makes up when there is no speech.
+ * Undo a decoding loop: Whisper (the small models above all) can get stuck repeating a word or phrase until the token
+ * limit ("7th, 7th, 7th, …" — seen with whisper-tiny on Hindi). A phrase said four or more times in a row is kept once.
+ * Runs of digits are left alone ("100000000" is a number, not a loop).
+ * @param {string} text
+ * @returns {string}
+ */
+export function collapseRepeats(text) {
+  return String(text ?? '').replace(/(.{2,60}?)(?:\s*\1){3,}/gsu, (run, unit) => (/\p{L}/u.test(unit) ? unit : run));
+}
+
+/**
+ * Drop what Whisper makes up when there is no speech, and undo decoding loops.
  * @param {string} text
  * @param {{quiet?: boolean}} [opts]  quiet: the audio was near silence (default true: always drop the stock phrases, as v1 did)
  * @returns {string} the transcript, or '' when it is a hallucination
  */
 export function cleanTranscript(text, opts = {}) {
-  const value = String(text ?? '').trim();
+  const value = collapseRepeats(String(text ?? '').trim()).trim();
   if (NOT_SPEECH.test(value)) return '';
   if (opts.quiet !== false && SILENCE_PHRASES.test(value)) return '';
   return value;

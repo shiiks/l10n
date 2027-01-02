@@ -7,7 +7,7 @@
  *   server → setupComplete / sessionResumptionUpdate / serverContent{…} / goAway / usageMetadata
  *
  * Behaviour
- *  - Every `turnEvery` audio chunks (10 ≈ 1 s) it answers with a source transcript (with languageCode), a 0.3 s tone
+ *  - Every `turnEvery` audio chunks (10 ≈ 1 s; chunks of digital silence count too and are tallied as silentChunks) it answers with a source transcript (with languageCode), a 0.3 s tone
  *    as "translated speech" plus its transcript, then generationComplete and turnComplete.
  *  - After `recycleAt` chunks on one connection it sends goAway and closes with 1008 `closeDelayMs` later, like the
  *    real end-of-session notice, so a make-before-break client can be seen opening its replacement first.
@@ -56,11 +56,12 @@ const CORS = {
 };
 
 /**
- * @param {{port?: number, recycleAt?: number, closeDelayMs?: number, idleMs?: number, turnEvery?: number, quiet?: boolean}} [options]
- *   recycleAt: chunks on one connection before goAway (0 = never); idleMs: inactivity timeout (0 = never)
+ * @param {{port?: number, recycleAt?: number, closeDelayMs?: number, idleMs?: number, idleLimit?: number, turnEvery?: number, quiet?: boolean}} [options]
+ *   recycleAt: chunks on one connection before goAway (0 = never); idleMs: inactivity timeout (0 = never);
+ *   idleLimit: how many sessions may be closed for inactivity in total (default: no limit)
  * @returns {Promise<{url: string, httpUrl: string, tokenUrl: string, constrainedUrl: string, port: number,
  *   stats: () => {connections: any[], tokens: number},
- *   configure: (changes: {recycleAt?: number, closeDelayMs?: number, idleMs?: number, turnEvery?: number}) => void,
+ *   configure: (changes: {recycleAt?: number, closeDelayMs?: number, idleMs?: number, idleLimit?: number, turnEvery?: number}) => void,
  *   close: () => Promise<void>}>}
  */
 export async function start(options = {}) {
@@ -69,7 +70,9 @@ export async function start(options = {}) {
     closeDelayMs: options.closeDelayMs ?? 1500,
     idleMs: options.idleMs ?? 0,
     turnEvery: options.turnEvery ?? 10,
+    idleLimit: options.idleLimit ?? Infinity,
   };
+  let idleCloses = 0;
   const quiet = options.quiet ?? true;
   /** @type {any[]} */
   const connections = [];
@@ -120,7 +123,13 @@ export async function start(options = {}) {
     let idleTimer = null;
     const touch = () => {
       clearTimeout(idleTimer);
-      if (config.idleMs > 0 && rec.setupAt) idleTimer = setTimeout(() => refuse(1008, IDLE_REASON), config.idleMs);
+      if (config.idleMs > 0 && rec.setupAt && idleCloses < config.idleLimit) {
+        idleTimer = setTimeout(() => {
+          if (idleCloses >= config.idleLimit) return;
+          idleCloses++;
+          refuse(1008, IDLE_REASON);
+        }, config.idleMs);
+      }
     };
     const timers = new Set();
     const later = (fn, ms) => { const timer = setTimeout(() => { timers.delete(timer); fn(); }, ms); timers.add(timer); };
@@ -225,13 +234,9 @@ export async function start(options = {}) {
           log(`bad audio chunk mime=${mimeType} bytes=${bytes.length}`);
           return;
         }
-        if (bytes.every((byte) => byte === 0)) {
-          // Silence keeps the session open but there is nothing to translate.
-          rec.silentChunks++;
-          return;
-        }
         if (bytes.length !== 3200) rec.partialChunks++; // only expected at a flush
         rec.chunks++;
+        if (bytes.every((byte) => byte === 0)) rec.silentChunks++; // digital silence: a keep-alive (or a muted source)
         if (config.turnEvery > 0 && rec.chunks % config.turnEvery === 0) {
           const turn = ++rec.turns;
           send({ serverContent: { inputTranscription: { text: `heard ${bytes.length}B x${config.turnEvery} (turn ${turn}) `, languageCode: 'en' } } });

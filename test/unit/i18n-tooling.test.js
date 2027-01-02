@@ -275,7 +275,25 @@ describe('i18n-build', () => {
     const again = await build(paths);
     assert.deepEqual(again.written, []);
     assert.deepEqual(await snapshot(), before);
-    assert.deepEqual((await fs.readdir(paths.outDir)).sort(), ['ar.json', 'en.json', 'hi.json', 'index.json'], 'no temporary files left behind');
+    assert.deepEqual((await fs.readdir(paths.outDir)).sort(), ['ar.json', 'en.json', 'hi.json', 'index.json', 'meta'], 'no temporary files left behind');
+    assert.deepEqual(await fs.readdir(path.join(paths.outDir, 'meta')), ['source.json']);
+  });
+
+  test('writes what the app needs to translate itself: notes for a language model and the names to keep', async () => {
+    const paths = await project({ 'a.json': {
+      live: { message: 'Live', description: 'Label of the real-time mode.' },
+      brand: { message: 'l10n', description: 'Product name.', notranslate: true },
+      bare: 'No description here',
+    } });
+    const result = await build(paths);
+    const metaFile = path.join(paths.outDir, 'meta', 'source.json');
+    assert.ok(result.written.includes(metaFile));
+    assert.deepEqual(await readJson(metaFile), {
+      notes: { 'a.brand': 'Product name.', 'a.live': 'Label of the real-time mode.' },
+      keep: ['a.brand'],
+    });
+    const index = await readJson(path.join(paths.outDir, 'index.json'));
+    assert.deepEqual(index.map((entry) => entry.tag), ['en'], 'the meta folder is not taken for a locale');
   });
 
   test('rebuilds after a source change and reports what it wrote', async () => {

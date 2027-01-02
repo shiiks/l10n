@@ -20,9 +20,19 @@ import { AppError, clamp } from '../core/util.js';
 export const SAMPLE_RATE = 16000;
 /** Samples per batch posted by the worklet (100 ms). */
 export const BATCH_SAMPLES = 1600;
-/** getUserMedia constraints that suit speech capture; pass to `navigator.mediaDevices.getUserMedia`. */
+/**
+ * getUserMedia constraints that suit speech capture; pass to `navigator.mediaDevices.getUserMedia`.
+ * Echo cancellation asks for 'all' (Chrome 141+: also removes sound the system itself plays, such as the app's own
+ * browser voice on a loudspeaker); browsers that only know the boolean form read the string as `true`.
+ * @type {MediaStreamConstraints}
+ */
 export const MIC_CONSTRAINTS = Object.freeze({
-  audio: Object.freeze({ echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }),
+  audio: Object.freeze({
+    echoCancellation: /** @type {any} */ (Object.freeze({ ideal: 'all' })),
+    noiseSuppression: true,
+    autoGainControl: true,
+    channelCount: 1,
+  }),
 });
 
 const WORKLET_URL = new URL('./worklets/pcm-worklet.js', import.meta.url);

@@ -180,7 +180,7 @@ export async function installOnDevice(lang) {
   const tag = speechTag(lang);
   const Ctor = recognitionCtor();
   if (!tag) throw new AppError('unsupported-language', `no Web Speech tag for ${lang}`, { lang, engine: 'webspeech' });
-  if (typeof Ctor?.install !== 'function' || typeof Ctor?.available !== 'function') {
+  if (typeof Ctor?.install !== 'function' || typeof Ctor?.available !== 'function' || !canProbeOnDevice()) {
     throw new AppError('not-supported', 'this browser has no on-device speech recognition', { feature: 'on-device-speech' });
   }
   // install() goes first, with nothing awaited before it, so that the user gesture is still fresh.
@@ -528,7 +528,7 @@ function listen(store, opts) {
       // and keep trying.
       failed = true;
       const mapped = code === 'network' ? 'network' : code === 'audio-capture' ? 'mic-unavailable' : 'stt-failed';
-      if (outage !== mapped) {
+      if (outage !== mapped && !stopping) {
         outage = mapped;
         call(onError, new AppError(mapped, `speech recognition: ${code || 'error'}`, { reason: code, engine: 'webspeech', retrying: true }));
       }

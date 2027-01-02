@@ -41,6 +41,7 @@ export function defaultState() {
       stt: 'auto',               // 'auto' | 'webspeech' | 'whisper' | 'bhashini' | 'gemini' | 'box'
       whisperModel: 'base',      // 'tiny' | 'base' | 'small'
       mt: 'google',              // 'google' | 'bhashini' | 'gemini' | 'claude' | 'device' | 'box'
+      mtFallback: true,        // when Google's endpoint fails, try MyMemory (a second company sees the text)
       tts: 'browser',            // 'browser' | 'bhashini' | 'box'
       tokenEndpoint: '',
       boxUrl: '',

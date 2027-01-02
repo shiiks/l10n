@@ -79,6 +79,8 @@ const MAX_QUEUE = 8;
 const CONTEXT_PAIRS = 3;
 /** Glossary phrases offered to a recogniser for contextual biasing. */
 const MAX_PHRASES = 100;
+/** Below this, guessLanguage() is only naming a prior among languages that share a script, not deciding. */
+const TEXT_CERTAINTY = 0.6;
 /** How long a live session's last audio may still be playing after its turn ended. */
 const LIVE_PLAYOUT_MS = 20000;
 /** Errors after which a session cannot go on. */
@@ -193,13 +195,8 @@ function regionOfLocale(locale) {
 /** @param {any} err */
 const codeOf = (err) => (err && typeof err.code === 'string' && err.code) || (err?.name === 'AbortError' ? 'aborted' : 'generic');
 
-/** Resolve after `ms`, without keeping a Node process alive. @param {number} ms */
-function pause(ms) {
-  return new Promise((resolve) => {
-    const timer = setTimeout(resolve, ms);
-    /** @type {any} */ (timer)?.unref?.();
-  });
-}
+/** @param {number} ms @returns {Promise<void>} */
+const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 /**
  * What a configuration can do with the engines and keys at hand, so the UI offers only what works.
@@ -516,9 +513,9 @@ export class Session extends Emitter {
 
   /** Let everything that was heard come out: the input's tail, the translations, the speech. */
   async _drain() {
-    const ears = [this._ear, ...this._closing].filter(Boolean);
-    this._ear = null;
-    await Promise.all(ears.map((ear) => ear.finish().catch(() => {})));
+    // The open input joins the ones that are already finishing; _teardown() closes them all.
+    if (this._ear) { this._closing.push(this._ear); this._ear = null; }
+    await Promise.all(this._closing.map((ear) => ear.finish().catch(() => {})));
     await Promise.all(this._links.map(async (link) => {
       try {
         link.rt.endAudioStream?.();
@@ -674,8 +671,8 @@ export class Session extends Emitter {
   }
 
   /**
-   * Who said this? The script decides when the two languages are written differently; otherwise the language the
-   * transcriber reported, then function words; when nothing decides, the previous speaker keeps the floor.
+   * Who said this? The text itself decides when it can (its script first, function words second); otherwise the
+   * language the transcriber reported; when nothing decides, the previous speaker keeps the floor.
    * @param {string} text @param {string} [reported]
    * @returns {Side}
    */
@@ -684,12 +681,10 @@ export class Session extends Emitter {
     const match = (code) => (sameLang(code, a.lang) ? 'a' : sameLang(code, b.lang) ? 'b' : null);
     let guess = null;
     try { guess = this._mods.detect?.guessLanguage(text, [a.lang, b.lang]) || null; } catch { guess = null; }
-    const sure = guess ? (guess.confidence ?? guess.certainty ?? 0) : 0;
     /** @type {Side|null} */
     let side = null;
-    if (guess && guess.method === 'script' && sure >= 0.6) side = match(guess.lang);
+    if (guess && guess.confidence >= TEXT_CERTAINTY) side = match(guess.lang);
     if (!side && reported) side = match(reported);
-    if (!side && guess && sure >= 0.5) side = match(guess.lang);
     return side || this._lastSide || 'a';
   }
 
@@ -1062,10 +1057,14 @@ export class Session extends Emitter {
     for (const want of wanted) {
       const engine = this.engines.resolveEngine('realtime', this.settings, { lang: want.target });
       if (!engine) {
-        const why = this.engines.listEngines('realtime').map((descriptor) => this.engines.unusableReason(descriptor, this.settings, { lang: want.target }));
+        const descriptors = this.engines.listEngines('realtime');
+        const why = descriptors.map((descriptor) => this.engines.unusableReason(descriptor, this.settings, { lang: want.target }));
         if (why.length && why.every((reason) => reason === 'unsupported-language')) return null;
-        if (!why.length) throw new AppError('not-supported', 'no live engine is available', { kind: 'realtime' });
-        this.engines.requireEngine('realtime', this.settings, { lang: want.target });
+        const data = { kind: 'realtime', lang: want.target, engine: descriptors[0]?.id || '' };
+        const keyless = descriptors[why.indexOf('key-missing')];
+        if (keyless) throw new AppError('key-missing', 'the live engine needs a key', { ...data, engine: keyless.id, needs: this.engines.missingKeys(keyless, this.settings) });
+        if (why.includes('local-only')) throw new AppError('local-only', 'live translation is a cloud service', data);
+        throw new AppError('not-supported', 'no live engine is available', data);
       }
       plan.push({ ...want, engine });
     }
@@ -1277,7 +1276,7 @@ export class Session extends Emitter {
 
   /**
    * A final utterance enters the chain. Utterances are processed one after the other, in the order they were said.
-   * @param {Segment} seg @param {{translated?: boolean, timed?: boolean, signal?: AbortSignal, speak?: boolean}} [opts]
+   * @param {Segment} seg @param {{translated?: boolean, timed?: boolean, signal?: AbortSignal}} [opts]
    * @returns {Promise<void>}
    */
   _utterance(seg, opts = {}) {
@@ -1291,6 +1290,10 @@ export class Session extends Emitter {
       seg.target = { lang: seg.source.lang, text: seg.source.text, final: true, engine: 'none' };
       seg.ms.total = seg.ms.stt || 0;
       this._done(seg);
+      return Promise.resolve();
+    }
+    if (opts.translated) {           // a live turn: already translated and spoken
+      this._finish(seg);
       return Promise.resolve();
     }
     this.emit('segment', seg);
@@ -1315,14 +1318,10 @@ export class Session extends Emitter {
     this.emit('segment', seg);
   }
 
-  /** @param {Segment} seg @param {number} run @param {{translated?: boolean, signal?: AbortSignal, speak?: boolean}} opts */
+  /** Translate, localise, publish and speak one utterance. @param {Segment} seg @param {number} run @param {{signal?: AbortSignal}} opts */
   async _process(seg, run, opts) {
     const signal = opts.signal || this._abort.signal;
     if (!seg.source.text) { this.segments.delete(seg.id); return; }
-    if (opts.translated) {
-      this._finish(seg);
-      return;
-    }
     this._busy(1, seg.side);
     try {
       await this._translate(seg, signal);
@@ -1567,7 +1566,8 @@ export class Session extends Emitter {
         try {
           tts = this.engines.requireEngine('tts', this.settings, { lang });
         } catch (err) {
-          this._report(codeOf(err) === 'unsupported-language' ? new AppError('no-voice', err.message, { ...err.data, lang }) : err, false, `tts:${lang}`);
+          const voiceless = codeOf(err) === 'unsupported-language' || codeOf(err) === 'not-supported';
+          this._report(voiceless ? new AppError('no-voice', err.message, { ...err.data, lang }) : err, false, `tts:${lang}`);
           return;
         }
         this._tts = tts;

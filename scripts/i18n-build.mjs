@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * i18n build: i18n/source/<namespace>.json  →  web/locales/en.json, i18n/catalog.json, web/locales/index.json
+ * i18n build: i18n/source/<namespace>.json  →  web/locales/en.json, i18n/catalog.json, web/locales/index.json,
+ *             web/locales/meta/source.json
  *
  *   node scripts/i18n-build.mjs [--source i18n/source] [--out web/locales] [--catalog i18n/catalog.json]
  *
@@ -25,6 +26,7 @@ import { parseMessage, messageArgs } from '../web/js/core/i18n.js';
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_LOCALE = 'en';
 const INDEX_FILE = 'index.json';
+const META_FILE = path.join('meta', 'source.json');
 const ENTRY_FIELDS = new Set(['message', 'description', 'maxLength', 'notranslate']);
 
 /** Scripts written right-to-left (ISO 15924). */
@@ -317,6 +319,17 @@ export async function build(options = {}) {
   const englishFile = path.join(outDir, `${SOURCE_LOCALE}.json`);
   if (await writeIfChanged(englishFile, toJson(english))) written.push(englishFile);
   if (await writeIfChanged(catalogFile, toJson(catalog))) written.push(catalogFile);
+
+  // What the app needs to translate its own interface on a device (web/js/ui/selflocalize.js): where each message
+  // appears, for a language model to read, and which messages are names that stay as they are. It sits in a
+  // sub-folder because every *.json directly in the locales folder is taken for a locale.
+  const meta = {
+    notes: Object.fromEntries(Object.entries(catalog).filter(([, entry]) => entry.description).map(([key, entry]) => [key, entry.description])),
+    keep: Object.keys(catalog).filter((key) => catalog[key].notranslate),
+  };
+  const metaFile = path.join(outDir, META_FILE);
+  await fs.mkdir(path.dirname(metaFile), { recursive: true });
+  if (await writeIfChanged(metaFile, toJson(meta))) written.push(metaFile);
 
   const { index, skipped } = await buildIndex(outDir, catalog);
   const indexFile = path.join(outDir, INDEX_FILE);

@@ -18,7 +18,14 @@ import {
 
 /** @typedef {typeof import('../app.js').app} App */
 /** @typedef {import('../core/devicelocales.js').DeviceLocale} DeviceLocale */
-/** @typedef {{id: string, where: string, translate: (text: string, target: string) => Promise<string>}} Translator */
+/**
+ * @typedef {Object} Translator
+ * @property {string} id      engine id
+ * @property {string} where   where that engine runs
+ * @property {boolean} [informed]   a language model that is told where each phrase appears
+ * @property {number} [batch]       lines handed over at once
+ * @property {(lineBatcher: Function) => Promise<(texts: string[], tag: string, info: Array<{key: string}>) => Promise<string[]>>} make
+ */
 
 const PAGE = 40;
 
@@ -46,21 +53,55 @@ function shippedFor(code) {
 }
 
 /**
- * The engine that will translate the catalogue into `tag`: the user's own choice of translation engine.
+ * The engine that will translate the catalogue into `tag`.
+ *
+ * A language model is preferred when the person has given a key for one: it is told where each phrase appears
+ * (the descriptions written for human translators), which plain machine translation cannot use. Otherwise the
+ * translation engine chosen in Settings does the work. "On this device only" is honoured either way: the
+ * registry does not offer engines that the setting rules out.
  * @param {App} app @param {string} tag @param {AbortSignal} signal
  * @returns {Promise<Translator|null>}
  */
 async function translatorFor(app, tag, signal) {
-  if (app.demo) return { id: 'sample', where: 'device', translate: sampleTranslate };
+  if (app.demo) return { id: 'sample', where: 'device', make: async (lineBatcher) => lineBatcher(sampleTranslate) };
   try {
     const registry = await app.engines();
-    const engine = registry.resolveEngine('mt', store, { lang: 'en', tgt: tag });
+    const request = { lang: 'en', tgt: tag };
+    const usable = registry.candidates('mt', store, request);
+    const model = usable.find((descriptor) => descriptor.llm && (descriptor.id === 'gemini' || descriptor.id === 'claude'));
+    if (model) {
+      return {
+        id: model.id,
+        where: registry.whereOf(model, store, request),
+        informed: true,
+        batch: 90,
+        make: async () => {
+          const [llm, { llmInterfaceTranslator }, { notes }] = await Promise.all([
+            import('../engines/llm.js'), import('../l10n/autolocalize-llm.js'), loadSourceMeta(),
+          ]);
+          const call = model.id === 'claude'
+            ? async ({ system, user }) => (await llm.callClaude({
+              apiKey: String(store.get('keys.anthropic') || '').trim(), model: llm.claudeModelFor(store), system,
+              messages: [{ role: 'user', content: user }], maxTokens: 8000, timeoutMs: 90000, signal,
+            })).text
+            : async ({ system, user }) => (await llm.callGemini({
+              apiKey: String(store.get('keys.gemini') || '').trim(), model: llm.geminiModelFor(store), system,
+              parts: [{ text: user }], json: true, maxTokens: 8000, timeoutMs: 90000, signal,
+            })).text;
+          return llmInterfaceTranslator({
+            call, signal,
+            language: app.langs?.getLang(tag)?.name || tag,
+            notes,
+          });
+        },
+      };
+    }
+    const engine = registry.resolveEngine('mt', store, request);
     if (!engine) return null;
-    const where = registry.whereOf(engine.descriptor || engine, store, { lang: 'en', tgt: tag });
     return {
       id: engine.id,
-      where,
-      translate: async (text, target) => (await engine.translate(text, 'en', target, { signal })).text,
+      where: registry.whereOf(engine.descriptor || engine, store, request),
+      make: async (lineBatcher) => lineBatcher(async (text, target) => (await engine.translate(text, 'en', target, { signal })).text),
     };
   } catch (err) {
     console.warn('[selfloc] no translation engine', err);
@@ -74,17 +115,25 @@ function engineNote(app, translator) {
   if (translator.where === 'device') return t('selfloc.engine.device');
   if (translator.where === 'box') return t('privacy.note.box');
   const key = `privacy.where.${translator.where}`;
-  return t('selfloc.engine.cloud', { provider: i18n.has(key) ? t(key) : translator.where });
+  const provider = i18n.has(key) ? t(key) : translator.where;
+  return t(translator.informed ? 'selfloc.engine.informed' : 'selfloc.engine.cloud', { provider });
 }
 
-/** Names that one message must keep as written (its `notranslate` list), by key. Ships with the locale files. */
-let keepByKey = null;
-async function notranslate() {
-  if (!keepByKey) {
-    const data = await i18n.loadJson('notranslate.json');
-    keepByKey = data && typeof data === 'object' ? data : {};
+/**
+ * What ships with the catalogue for this purpose (scripts/i18n-build.mjs): `notes` says where each message
+ * appears, `keep` lists the messages that are names and stay as they are.
+ * @returns {Promise<{notes: Record<string, string>, keep: Set<string>}>}
+ */
+let sourceMeta = null;
+async function loadSourceMeta() {
+  if (!sourceMeta) {
+    const data = await i18n.loadJson('meta/source.json');
+    sourceMeta = {
+      notes: data && typeof data.notes === 'object' && data.notes ? data.notes : {},
+      keep: new Set(Array.isArray(data?.keep) ? data.keep : []),
+    };
   }
-  return keepByKey;
+  return sourceMeta;
 }
 
 /** List a device-made locale with the runtime so the rest of the app can offer it. */
@@ -245,13 +294,14 @@ export async function openSelfLocalize(app) {
     const existing = await readDeviceLocale(db, tag).catch(() => null);
     let result = null;
     try {
-      const [{ localizeCatalogue, lineBatcher }, keep] = await Promise.all([import('../l10n/autolocalize.js'), notranslate()]);
+      const [{ localizeCatalogue, lineBatcher }, { keep }] = await Promise.all([import('../l10n/autolocalize.js'), loadSourceMeta()]);
       result = await localizeCatalogue(source, {
         tag,
-        translate: lineBatcher(translator.translate),
+        translate: await translator.make(lineBatcher),
+        batch: translator.batch,
         existing: existing?.messages,
         existingSource: existing?.sourceOf,
-        keepFor: (key) => keep[key],
+        keepFor: (key) => keep.has(key),
         signal,
         onProgress: (done, total) => {
           const share = total ? Math.round((done / total) * 100) : 100;

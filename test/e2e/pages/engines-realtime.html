@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gemini Live engine bench</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-inline-size: 46rem; margin: 2rem auto; padding-inline: 1rem; }
+  fieldset { border: 1px solid #8884; border-radius: 8px; margin-block: 1rem; padding: 0.75rem 1rem; }
+  label, button, input, select { font: inherit; margin-inline-end: 0.75rem; }
+  button { padding: 0.35rem 0.8rem; }
+  input[type=text] { inline-size: 22rem; max-inline-size: 100%; }
+  .row { margin-block: 0.5rem; }
+  pre { background: #8881; border-radius: 8px; padding: 0.75rem 1rem; white-space: pre-wrap; min-block-size: 8rem; }
+</style>
+</head>
+<body>
+<h1>Gemini Live engine bench</h1>
+<p>
+  Automated checks drive this page against the protocol mock: <code>node test/e2e/engines-realtime.spec.mjs</code>.<br>
+  By hand: start the mock (<code>node test/e2e/mocks/mock-live.mjs</code>), press <em>Start</em> and speak; every second
+  of sound is answered by a short tone and a transcript line. Pausing shows the keep-alive in the mock's log.
+</p>
+
+<fieldset>
+  <legend>Session</legend>
+  <div class="row"><label>Endpoint <input id="endpoint" type="text" value="ws://localhost:9001"></label></div>
+  <div class="row">
+    <label>Translate into <input id="target" type="text" value="hi" style="inline-size: 5rem"></label>
+    <label>Instruction <input id="instruction" type="text" placeholder="glossary and register"></label>
+  </div>
+  <div class="row">
+    <button id="start" type="button">Start</button>
+    <button id="pause" type="button" disabled>Pause</button>
+    <button id="restart" type="button" disabled>Restart with instruction</button>
+    <button id="stop" type="button" disabled>Stop</button>
+  </div>
+</fieldset>
+<pre id="log" dir="auto"></pre>
+
+<script type="module">
+  import { RealtimeTranslator, engines, supports } from '/web/js/engines/realtime.js';
+  import { getAudioContext, MIC_CONSTRAINTS } from '/web/js/audio/capture.js';
+
+  const ctx = getAudioContext();
+  /** @type {MediaStream|null} */
+  let mic = null;
+  /** name → { rt, events, ear } */
+  const sessions = new Map();
+  /** name → { node, analyser, peak, freqAtPeak } : one "ear" per name, audible through nothing (gain 0 to the output) */
+  const ears = new Map();
+
+  const silentSink = new GainNode(ctx, { gain: 0 });
+  silentSink.connect(ctx.destination);
+
+  /** An AudioNode to play into, with a meter on it. It is not connected to the speakers. */
+  function ear(name) {
+    let entry = ears.get(name);
+    if (!entry) {
+      const node = new GainNode(ctx);
+      const analyser = new AnalyserNode(ctx, { fftSize: 2048, smoothingTimeConstant: 0 });
+      node.connect(analyser).connect(silentSink); // keeps the analyser in the rendered graph
+      entry = { node, analyser, peak: 0, freqAtPeak: 0, time: new Float32Array(2048), freq: new Float32Array(1024) };
+      ears.set(name, entry);
+    }
+    return entry;
+  }
+
+  // Meter every ear 50 times a second: loudest RMS seen, and the dominant frequency at that moment.
+  setInterval(() => {
+    for (const entry of ears.values()) {
+      entry.analyser.getFloatTimeDomainData(entry.time);
+      let sum = 0;
+      for (const sample of entry.time) sum += sample * sample;
+      const rms = Math.sqrt(sum / entry.time.length);
+      if (rms > entry.peak) {
+        entry.peak = rms;
+        entry.analyser.getFloatFrequencyData(entry.freq);
+        let best = 0;
+        for (let i = 1; i < entry.freq.length; i++) if (entry.freq[i] > entry.freq[best]) best = i;
+        entry.freqAtPeak = best * ctx.sampleRate / entry.analyser.fftSize;
+      }
+    }
+  }, 20);
+
+  async function start() {
+    await ctx.resume();
+    mic ||= await navigator.mediaDevices.getUserMedia(MIC_CONSTRAINTS);
+    return { state: ctx.state, sampleRate: ctx.sampleRate, tracks: mic.getAudioTracks().length };
+  }
+
+  function record(name, rt, earName) {
+    const events = { states: [], errors: [], turns: [], transcripts: 0, usage: null, levels: 0, maxLevel: 0 };
+    sessions.set(name, { rt, events, earName });
+    return {
+      onState: (state, detail) => events.states.push({ state, ...detail }),
+      onError: (err) => events.errors.push({ code: err.code, message: err.message, ...err.data }),
+      onTurn: (turn) => events.turns.push(turn),
+      onTranscript: () => { events.transcripts += 1; },
+      onUsage: (usage) => { events.usage = usage; },
+      onLevel: (rms) => { events.levels += 1; events.maxLevel = Math.max(events.maxLevel, rms); },
+    };
+  }
+
+  /**
+   * Open a session straight from the class.
+   * options: everything RealtimeTranslator takes, plus `ear` (name of the ear to play into; omit for the context
+   * output) and `mic` (false: do not attach the microphone).
+   */
+  async function open(name, options = {}) {
+    const { ear: earName, mic: useMic = true, ...rest } = options;
+    const holder = {};
+    const callbacks = record(name, holder, earName);
+    const rt = new RealtimeTranslator({ target: 'hi', audioContext: ctx, destination: earName ? ear(earName).node : undefined, id: name, ...rest, ...callbacks });
+    sessions.get(name).rt = rt;
+    await rt.connect();
+    if (useMic) await rt.attachStream(mic);
+    return snapshot(name);
+  }
+
+  /** Open a session the way the app does: through the engine descriptor, with settings from a store. */
+  async function openViaEngine(name, settings = {}, options = {}) {
+    const { ear: earName, ...rest } = options;
+    const store = { get: (path) => settings[path] };
+    const engine = engines[0].create({ store, keys: () => ({ gemini: settings['keys.gemini'] || '' }), fetchImpl: undefined, audioContext: () => ctx, onProgress() {} });
+    const callbacks = record(name, null, earName);
+    const rt = engine.open({ target: 'hi', destination: earName ? ear(earName).node : undefined, id: name, ...rest, ...callbacks });
+    sessions.get(name).rt = rt;
+    await rt.connect();
+    await rt.attachStream(mic);
+    return snapshot(name);
+  }
+
+  function snapshot(name) {
+    const session = sessions.get(name);
+    if (!session) return null;
+    const { rt, events } = session;
+    return {
+      state: rt.state, ready: rt.ready, active: rt.active, paused: rt.paused, model: rt.model,
+      states: events.states, errors: events.errors, turns: events.turns, transcripts: events.transcripts,
+      usage: events.usage, levels: events.levels, maxLevel: events.maxLevel,
+      stats: JSON.parse(JSON.stringify(rt.stats)),
+    };
+  }
+
+  /** Call a method of a session's translator; promises are awaited. */
+  async function call(name, method, ...args) {
+    const { rt } = sessions.get(name);
+    return await rt[method](...args);
+  }
+
+  function close(name) {
+    const session = sessions.get(name);
+    if (session) session.rt.close();
+    sessions.delete(name);
+  }
+
+  const hear = (name) => { const entry = ear(name); return { peak: entry.peak, freq: entry.freqAtPeak }; };
+  const resetEars = () => { for (const entry of ears.values()) { entry.peak = 0; entry.freqAtPeak = 0; } };
+
+  window.bench = {
+    ctx, start, open, openViaEngine, snapshot, call, close, hear, resetEars,
+    available: () => engines[0].available(), supports,
+  };
+  window.benchReady = true;
+
+  // ---- by hand ----
+  const $ = (id) => document.getElementById(id);
+  const log = (line) => { $('log').textContent = `${line}\n${$('log').textContent}`.slice(0, 6000); };
+  let paused = false;
+  $('start').onclick = async () => {
+    try {
+      await start();
+      const holder = record('manual', null, null);
+      const rt = new RealtimeTranslator({
+        apiKey: 'bench', endpoint: $('endpoint').value, target: $('target').value, systemInstruction: $('instruction').value, audioContext: ctx, id: 'manual',
+        ...holder,
+        onState: (state, detail) => log(`state ${state} ${JSON.stringify(detail)}`),
+        onError: (err) => log(`error ${err.code} ${JSON.stringify(err.data)}`),
+        onTurn: (turn) => log(`turn ${turn.seq} [${turn.inLang}→${turn.outLang}] ${turn.input} ⇒ ${turn.output}`),
+      });
+      sessions.get('manual').rt = rt;
+      await rt.connect();
+      await rt.attachStream(mic);
+      for (const id of ['pause', 'restart', 'stop']) $(id).disabled = false;
+    } catch (err) {
+      log(`failed: ${err.code || err.name} ${err.message}`);
+    }
+  };
+  $('pause').onclick = () => { paused = !paused; sessions.get('manual')?.rt.setPaused(paused); $('pause').textContent = paused ? 'Resume' : 'Pause'; };
+  $('restart').onclick = () => sessions.get('manual')?.rt.restart({ systemInstruction: $('instruction').value, force: true });
+  $('stop').onclick = () => { close('manual'); for (const id of ['pause', 'restart', 'stop']) $(id).disabled = true; };
+</script>
+</body>
+</html>

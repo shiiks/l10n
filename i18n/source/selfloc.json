@@ -59,6 +59,10 @@
     "message": "Translated by {provider}. Only the app's own text is sent. What you say or type is never sent.",
     "description": "Privacy note when a cloud engine translates the interface. {provider} is a company or service name such as Google."
   },
+  "engine.informed": {
+    "message": "Translated by {provider}, which is told where each phrase appears in the app. Only the app's own text is sent. What you say or type is never sent.",
+    "description": "Privacy note when a language model translates the interface using a description of each piece of text. {provider} is a service name such as Google Gemini."
+  },
   "engine.none": {
     "message": "No translation engine can translate into {language} right now.",
     "description": "Error when the configured translation engines do not support the chosen language. {language} is a language name."

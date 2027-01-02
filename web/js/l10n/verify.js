@@ -14,7 +14,14 @@
 /** @typedef {{op: 'eq'|'del'|'ins', text: string}} DiffPart */
 /** @typedef {'number-mismatch'|'negation-mismatch'|'length-mismatch'|'empty'} VerifyFlag */
 /** @typedef {'ok'|'check'|'risk'} VerifyLevel */
-/** @typedef {{score: number, level: VerifyLevel, flags: VerifyFlag[], diff: DiffPart[]}} Comparison */
+/**
+ * @typedef {Object} Comparison
+ * @property {number} score        0..1, chrF of the two texts
+ * @property {VerifyLevel} level
+ * @property {VerifyFlag[]} flags
+ * @property {DiffPart[]} diff     word diff source → back-translation
+ * @property {[string, string]|null} swapped   two source words that traded places in the back-translation, if any
+ */
 
 // ---------------------------------------------------------------------------------------------
 // Levels
@@ -391,10 +398,30 @@ function diffWords(textA, textB, lang, out) {
   const b = wordUnits(textB, lang);
   const pairs = align(a.map((unit) => unit.core), b.map((unit) => unit.core));
   if (!pairs) return false;
-  walkAlignment(a, b, pairs, out, (removed, added) => {
-    out.push({ op: 'del', text: unitsText(removed) }, { op: 'ins', text: unitsText(added) });
-  });
+  walkAlignment(a, b, pairs, out, (removed, added) => emitChange(removed, added, out));
   return true;
+}
+
+/**
+ * Emits a run of words that has no counterpart on the other side. When words were REPLACED, punctuation and
+ * whitespace that is the same at both edges of the run stays unchanged, so that only the words themselves are marked:
+ * "the hospital?" → "the clinic?" removes "hospital", not "hospital?".
+ * @param {Unit[]} removed
+ * @param {Unit[]} added
+ * @param {DiffPart[]} out
+ */
+function emitChange(removed, added, out) {
+  const before = unitsText(removed);
+  const after = unitsText(added);
+  const replaced = removed.length > 0 && added.length > 0;
+  const lead = replaced && removed[0].lead === added[0].lead ? removed[0].lead : '';
+  const trail = replaced && removed[removed.length - 1].trail === added[added.length - 1].trail ? added[added.length - 1].trail : '';
+  out.push(
+    { op: 'eq', text: lead },
+    { op: 'del', text: before.slice(lead.length, before.length - trail.length) },
+    { op: 'ins', text: after.slice(lead.length, after.length - trail.length) },
+    { op: 'eq', text: trail },
+  );
 }
 
 /**
@@ -937,6 +964,42 @@ function hasNegation(text, lang) {
 // ---------------------------------------------------------------------------------------------
 
 /**
+ * Two words that exchanged places while the words between them stayed where they were — "María lent Juan her car"
+ * coming back as "Juan lent María her car". A similarity score cannot see this (the same characters are all there),
+ * yet it is the classic way a translation reverses who did what to whom.
+ *
+ * Only words that occur exactly once in each text are looked at. They must be in the same order in both texts except
+ * for one pair, and at least one of them must sit between the pair (two neighbours trading places is ordinary
+ * rephrasing). A phrase that moved as a block is not a swap.
+ *
+ * @param {string} source
+ * @param {string} back
+ * @param {string} lang
+ * @returns {[string, string]|null} the two words as written in the source, or null
+ */
+function findSwappedWords(source, back, lang) {
+  const a = wordUnits(source, lang).map((unit) => unit.core);
+  const b = wordUnits(back, lang).map((unit) => unit.core);
+  const occurrences = (/** @type {string[]} */ words) => {
+    /** @type {Map<string, number>} */
+    const counts = new Map();
+    for (const word of words) counts.set(foldCase(word), (counts.get(foldCase(word)) ?? 0) + 1);
+    return counts;
+  };
+  const inA = occurrences(a);
+  const inB = occurrences(b);
+  const onceInBoth = (/** @type {string} */ word) => inA.get(foldCase(word)) === 1 && inB.get(foldCase(word)) === 1;
+  const sharedA = a.filter(onceInBoth);
+  const sharedB = b.filter(onceInBoth);
+
+  const moved = sharedA.flatMap((word, i) => (foldCase(word) === foldCase(sharedB[i]) ? [] : [i]));
+  if (moved.length !== 2) return null;
+  const [first, second] = moved;
+  const traded = foldCase(sharedA[first]) === foldCase(sharedB[second]) && foldCase(sharedA[second]) === foldCase(sharedB[first]);
+  return traded && second - first >= 2 ? [sharedA[first], sharedA[second]] : null;
+}
+
+/**
  * @param {number} sourceLength code points
  * @param {number} backLength code points
  * @returns {boolean} the back-translation is much shorter or longer than the source
@@ -962,8 +1025,12 @@ function lengthsDiffer(sourceLength, backLength) {
  *  - 'empty':             either text is empty.
  * A number or negation mismatch therefore never leaves the level at 'ok'.
  *
- * What this cannot see (the diff still shows it): two names that swapped roles while every word came back verbatim,
- * a wrong word of similar spelling and length, and a changed number that is spelled out in a language without a
+ * One more signal lowers the level by a step without being a flag (the contract's flag list is closed and the UI has
+ * a label for each): `swapped`, two words that traded places while everything between them stayed put — who did what
+ * to whom may have been reversed (see `findSwappedWords`).
+ *
+ * What this cannot see (the diff still shows it): roles that were swapped while the sentence was also rephrased, a
+ * wrong word of similar spelling and length, and a changed number that is spelled out in a language without a
  * number-word table.
  *
  * @param {string} source what was said (language `lang`)
@@ -975,7 +1042,9 @@ export function compare(source, back, lang) {
   const original = nfc(source).trim();
   const returned = nfc(back).trim();
   const diff = wordDiff(original, returned, lang);
-  if (!original || !returned) return { score: chrF(original, returned), level: original === returned ? 'check' : 'risk', flags: ['empty'], diff };
+  if (!original || !returned) {
+    return { score: chrF(original, returned), level: original === returned ? 'check' : 'risk', flags: ['empty'], diff, swapped: null };
+  }
 
   const sourceNumbers = findNumbers(original, lang);
   const backNumbers = findNumbers(returned, lang);
@@ -989,7 +1058,9 @@ export function compare(source, back, lang) {
   if (negated !== null && negated !== hasNegation(returned, lang)) flags.push('negation-mismatch');
   if (lengthsDiffer(Array.from(plainSource).length, Array.from(plainBack).length)) flags.push('length-mismatch');
 
+  const swapped = findSwappedWords(original, returned, lang);
   const score = chrF(plainSource, plainBack);
   const byScore = score >= THRESHOLDS.ok ? 0 : score >= THRESHOLDS.check ? 1 : 2;
-  return { score, level: LEVELS[Math.min(LEVELS.length - 1, byScore + flags.length)], flags, diff };
+  const steps = byScore + flags.length + (swapped ? 1 : 0);
+  return { score, level: LEVELS[Math.min(LEVELS.length - 1, steps)], flags, diff, swapped };
 }

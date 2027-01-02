@@ -398,7 +398,8 @@ export function finishMessage(plan, translated, tag) {
  * @param {Record<string, string>} source   key → English ICU message
  * @param {Object} opts
  * @param {string} opts.tag                 target locale
- * @param {(texts: string[], target: string) => Promise<string[]>} opts.translate   same length and order out
+ * @param {(texts: string[], target: string, info: Array<{key: string}>) => Promise<string[]>} opts.translate
+ *   same length and order out; `info` names the message each line belongs to
  * @param {Record<string, string>} [opts.existing]         earlier result for this locale…
  * @param {Record<string, string>} [opts.existingSource]   …and the English each of its messages was made from
  * @param {string[]} [opts.keep]            names never to translate (defaults to KEEP)
@@ -440,6 +441,7 @@ export async function localizeCatalogue(source, opts) {
   }
 
   const units = jobs.flatMap((job) => job.plan.units.map((unit) => unit.text));
+  const unitInfo = jobs.flatMap((job) => job.plan.units.map(() => ({ key: job.key })));
   /** @type {string[]} */
   const lines = new Array(units.length);
   let done = 0;
@@ -451,7 +453,7 @@ export async function localizeCatalogue(source, opts) {
     if (opts.signal?.aborted) { aborted = true; break; }
     const slice = units.slice(at, at + batchSize);
     let out;
-    try { out = await opts.translate(slice, opts.tag); } catch { out = null; }
+    try { out = await opts.translate(slice, opts.tag, unitInfo.slice(at, at + batchSize)); } catch { out = null; }
     for (let i = 0; i < slice.length; i += 1) lines[at + i] = Array.isArray(out) && out.length === slice.length ? out[i] : '';
     done += slice.length;
     opts.onProgress?.(done, units.length);

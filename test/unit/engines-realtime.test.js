@@ -1275,7 +1275,7 @@ describe('against the mock Live API', () => {
       assert.equal(connections.length, 1, 'never closed, never reconnected');
       assert.equal(connections[0].closeCode, null);
       assert.ok(connections[0].silentChunks >= 2, `silent chunks: ${connections[0].silentChunks}`);
-      assert.equal(connections[0].chunks, 0);
+      assert.equal(connections[0].chunks, connections[0].silentChunks, 'nothing but silence was sent');
       assert.equal(stateNamesOf(events), 'connecting,live');
     } finally {
       rt.close();
@@ -1307,3 +1307,87 @@ describe('against the mock Live API', () => {
 });
 
 function stateNamesOf(events) { return events.states.map(([state]) => state).join(); }
+
+// ---------------------------------------------------------------------------------------------
+// server/token-server.js: the ephemeral-token endpoint a deployment runs next to the app
+// ---------------------------------------------------------------------------------------------
+
+describe('token server', async () => {
+  const { tokenRequest, createTokenServer, DEFAULT_MODEL: SERVER_MODEL } = await import('../../server/token-server.js');
+
+  /** Run the server on a free port with a scripted Gemini API. */
+  async function serveTokens(options, upstream) {
+    const calls = [];
+    const fetchImpl = async (url, init) => { calls.push({ url, init, body: JSON.parse(init.body) }); return upstream(calls.length); };
+    const logged = [];
+    const server = createTokenServer({ apiKey: 'server-secret', fetchImpl, log: (line) => logged.push(line), ...options });
+    await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+    const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
+    const close = () => new Promise((resolve) => { server.close(() => resolve(undefined)); server.closeAllConnections(); });
+    return { url: `http://127.0.0.1:${port}/api/token`, calls, logged, close };
+  }
+  const minted = () => ({ ok: true, status: 200, json: async () => ({ name: 'auth_tokens/abc', expireTime: '2027-01-02T12:05:00Z' }) });
+
+  test('the token fixes the model, audio output and transcripts, and leaves the rest to the browser', () => {
+    const now = Date.parse('2027-01-02T11:00:00Z');
+    const request = tokenRequest({ now });
+    assert.equal(SERVER_MODEL, DEFAULT_MODEL, 'the server and the app default to the same model');
+    assert.deepEqual(request, {
+      uses: 1,
+      expireTime: '2027-01-02T12:05:00.000Z',
+      newSessionExpireTime: '2027-01-02T11:02:00.000Z',
+      bidiGenerateContentSetup: {
+        model: 'models/gemini-4-live-translate',
+        generationConfig: { responseModalities: ['AUDIO'] },
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+      },
+      lock_additional_fields: [],
+    });
+    const text = JSON.stringify(request);
+    for (const field of ['translationConfig', 'targetLanguageCode', 'systemInstruction', 'speechConfig', 'sessionResumption']) {
+      assert.equal(text.includes(field), false, `${field} is the browser's to set`);
+    }
+    assert.equal(tokenRequest({ model: PREVIEW_MODEL, now }).bidiGenerateContentSetup.model, `models/${PREVIEW_MODEL}`);
+  });
+
+  test('POST /api/token mints a token with the server’s key and answers in the shape the engine reads', async () => {
+    const service = await serveTokens({ origin: 'https://app.example' }, minted);
+    try {
+      const res = await fetch(service.url, { method: 'POST' });
+      assert.equal(res.status, 200);
+      assert.deepEqual(await res.json(), { token: 'auth_tokens/abc', expires_at: '2027-01-02T12:05:00Z' });
+      assert.equal(res.headers.get('access-control-allow-origin'), 'https://app.example');
+      assert.equal(res.headers.get('access-control-allow-credentials'), 'true');
+      assert.equal(res.headers.get('cache-control'), 'no-store');
+      const [call] = service.calls;
+      assert.equal(call.url, 'https://generativelanguage.googleapis.com/v1beta/auth_tokens');
+      assert.equal(call.init.headers['x-goog-api-key'], 'server-secret');
+      assert.deepEqual(call.body.lock_additional_fields, []);
+      assert.equal(call.body.uses, 1);
+
+      const preflight = await fetch(service.url, { method: 'OPTIONS' });
+      assert.equal(preflight.status, 204);
+      assert.equal(preflight.headers.get('access-control-allow-methods'), 'POST, OPTIONS');
+      assert.equal((await fetch(service.url)).status, 404, 'GET is not offered');
+      assert.equal((await fetch(service.url.replace('/api/token', '/'), { method: 'POST' })).status, 404);
+    } finally {
+      await service.close();
+    }
+  });
+
+  test('a refusal by the Gemini API is a 502 that does not leak the reason; requests are rate-limited per address', async () => {
+    const service = await serveTokens({ perMinute: 2 }, (n) => (n === 1 ? { ok: false, status: 403, text: async () => 'API key server-secret is not valid' } : minted()));
+    try {
+      const refused = await fetch(service.url, { method: 'POST' });
+      assert.equal(refused.status, 502);
+      assert.deepEqual(await refused.json(), { error: 'could not mint a token' });
+      assert.match(service.logged[0], /auth_tokens 403/);
+      assert.equal((await fetch(service.url, { method: 'POST' })).status, 200);
+      assert.equal((await fetch(service.url, { method: 'POST' })).status, 429);
+      assert.equal(service.calls.length, 2);
+    } finally {
+      await service.close();
+    }
+  });
+});
