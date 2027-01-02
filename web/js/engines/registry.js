@@ -53,6 +53,8 @@ import { AppError } from '../core/util.js';
  * @property {() => boolean} [available]      false when the environment cannot run it (no SpeechRecognition, no WebGPU…)
  * @property {boolean} [llm]                  mt: takes the glossary as prompt text (glossary.promptBlock) rather than placeholders
  * @property {boolean} [routable]             tts: renders through Web Audio and honours opts.destination (split-ear routing)
+ * @property {(store: StoreLike, opts: ResolveOptions) => Where|null} [alsoWhere]   a second place data may go (a
+ *                                            fallback service that takes over when the first does not answer)
  * @property {(ctx: EngineContext) => Object} [create]   factory; omit when the descriptor carries the methods itself
  */
 
@@ -325,7 +327,9 @@ export function privacyRoute(store, opts = {}) {
   const mode = opts.mode || store.get('engines.mode') || 'chunked';
   const stage = (kind, options) => {
     const [descriptor] = candidates(kind, store, options);
-    return descriptor ? { id: descriptor.id, where: whereOf(descriptor, store, options) } : null;
+    if (!descriptor) return null;
+    const also = typeof descriptor.alsoWhere === 'function' ? descriptor.alsoWhere(store, options) : null;
+    return { id: descriptor.id, where: whereOf(descriptor, store, options), ...(also ? { also } : {}) };
   };
   if (mode === 'realtime') {
     const live = stage('realtime', { lang: a }) || stage('realtime', { lang: b });

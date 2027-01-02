@@ -114,7 +114,12 @@ describe('Devanagari', () => {
   });
 
   test('Sanskrit keeps every inherent vowel', () => {
-    expectAll('sa', { 'धर्मक्षेत्रे कुरुक्षेत्रे': 'dharmakshetre kurukshetre', 'रामः': 'raamah', 'कमल': 'kamala', 'योग': 'yoga' });
+    expectAll('sa', { 'धर्मक्षेत्रे कुरुक्षेत्रे': 'dharmakshetre kurukshetre', 'रामः': 'raamah', 'कमल': 'kamala', 'योग': 'yoga', 'सोऽहम्': 'soham' });
+    expectAll('sa', { 'सोऽहम्': 'sō\u2019ham', 'कमल': 'kamala' }, { style: 'iso' }); // avagraha
+  });
+
+  test('Sindhi implosives are read as their plain partners', () => {
+    assert.equal(romanize('ॻ ॼ ॾ ॿ', 'sd'), 'ga ja da ba');
   });
 
   test('Marathi and Nepali differ from Hindi where their speakers do', () => {
@@ -161,6 +166,7 @@ describe('Bengali and Assamese', () => {
       'হ্যাঁ': 'hyaan', // … and ya-phala is y
       'বিশ্ব': 'bishwa', // ba-phala
       'চাঁদ': 'chaand',
+      'অ্যাপ': 'ep', // the vowel of "app"
     });
   });
 
@@ -449,6 +455,20 @@ describe('Hangul: Revised Romanization', () => {
       '설날': 'seollal',
       '국물': 'gungmul',
       '대한민국': 'daehanminguk',
+    });
+  });
+
+  test('the examples of the official romanisation rules (National Institute of Korean Language)', () => {
+    // Not covered, because they depend on the word's make-up rather than on its letters: ㄴ-insertion
+    // (알약 allyak, 학여울 Hangnyeoul), 신문로 Sinmunno, and ㅎ after ㄱ ㄷ ㅂ in verbs (잡혀 japyeo; nouns keep the h).
+    expectAll('ko', {
+      '구미': 'gumi', '영동': 'yeongdong', '백암': 'baegam', '옥천': 'okcheon', '합덕': 'hapdeok', '호법': 'hobeop',
+      '월곶': 'wolgot', '벚꽃': 'beotkkot', '한밭': 'hanbat', '구리': 'guri', '설악': 'seorak', '칠곡': 'chilgok',
+      '임실': 'imsil', '울릉': 'ulleung', '대관령': 'daegwallyeong', '백마': 'baengma', '왕십리': 'wangsimni',
+      '별내': 'byeollae', '해돋이': 'haedoji', '좋고': 'joko', '놓다': 'nota', '낳지': 'nachi', '묵호': 'mukho',
+      '집현전': 'jiphyeonjeon', '압구정': 'apgujeong', '낙동강': 'nakdonggang', '죽변': 'jukbyeon', '울산': 'ulsan',
+      '팔당': 'paldang', '샛별': 'saetbyeol', '독도': 'dokdo', '경복궁': 'gyeongbokgung', '불국사': 'bulguksa',
+      '속리산': 'songnisan', '청량리': 'cheongnyangni', '촉석루': 'chokseongnu', '의정부시': 'uijeongbusi', '광희문': 'gwanghuimun',
     });
   });
 

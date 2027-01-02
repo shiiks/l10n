@@ -252,7 +252,7 @@ export function mountHost(root, ctx, hooks) {
   mount(root, h('div.rooms-host', [invite, audience, transcript, dock]));
 
   ctx.setActions([
-    h('button.btn.btn-danger.btn-sm', { type: 'button', onclick: () => confirmEnd(null) }, [icon('x', { class: 'icon-sm' }), t('rooms.host.end')]),
+    h('button.btn.btn-danger', { type: 'button', onclick: () => confirmEnd(null) }, [icon('x', { class: 'icon-sm' }), t('rooms.host.end')]),
   ]);
 
   // ---- invitation -----------------------------------------------------------------------------
@@ -270,7 +270,9 @@ export function mountHost(root, ctx, hooks) {
   const shareLink = () => share({ title: room.name || t('rooms.invite.shareTitle'), text: t('rooms.invite.shareText', { code: room.code }), url: room.url });
   const canShare = typeof navigator.share === 'function';
 
+  let inviteShown = room.inviteOpen;
   function renderInvite() {
+    inviteShown = room.inviteOpen;
     invite.classList.toggle('is-compact', !room.inviteOpen);
     const tools = (compact) => [
       h(`button.btn.${compact ? 'btn-ghost.btn-icon' : 'btn-primary'}`, { type: 'button', onclick: copyLink, 'aria-label': compact ? t('rooms.invite.copy') : null, title: compact ? t('rooms.invite.copy') : null }, compact ? [icon('link')] : [icon('link', { class: 'icon-sm' }), t('rooms.invite.copy')]),
@@ -348,7 +350,7 @@ export function mountHost(root, ctx, hooks) {
         ])))
         : h('p.muted.small', t(room.everJoined ? 'rooms.audience.left' : 'rooms.audience.waiting')),
     ]);
-    if (grew) renderInvite();
+    if (inviteShown !== room.inviteOpen) renderInvite();
   }
 
   // ---- my transcript --------------------------------------------------------------------------

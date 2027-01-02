@@ -177,11 +177,18 @@ export const app = {
     return i18n.has(`engine.name.${id}`) ? t(`engine.name.${id}`) : id;
   },
 
-  /** Localised message for an error (AppError code, or anything thrown). @param {any} err */
+  /**
+   * Localised message for an error (AppError code, or anything thrown). Empty for something the person did
+   * themselves (stopped, cancelled): there is nothing to tell them, and a toast with no text is not shown.
+   * @param {any} err
+   */
   errorText(err) {
-    const code = err?.code;
+    let code = err?.code;
+    if (code === 'aborted' || code === 'cancelled' || err?.name === 'AbortError') return '';
+    const data = err?.data || {};
+    // The browser refused to play sound before a tap: say what to do, not what failed.
+    if (code === 'tts-failed' && (data.reason === 'not-allowed' || data.reason === 'suspended')) code = 'needs-gesture';
     if (code && i18n.has(`error.${code}`)) {
-      const data = err.data || {};
       return t(`error.${code}`, {
         ...data,
         language: data.lang ? i18n.langName(data.lang) : data.language || '',

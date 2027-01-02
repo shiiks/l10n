@@ -25,6 +25,9 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : shown}`);
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** Listener counts by language, in a fixed order (guests join in parallel, so the host's order varies). */
+const counts = (byLang) => JSON.stringify(Object.entries(byLang || {}).sort(([a], [b]) => (a < b ? -1 : 1)));
+const sameCounts = (a, b) => counts(a) === counts(b);
 
 /** Signalling server on a free port; unknown peers expire quickly so "no such room" is answered within a second. */
 const signal = await new Promise((resolve) => {
@@ -58,7 +61,10 @@ const finals = async (page, count) => {
 };
 /** Wait for the host to count listeners by language. @param {import('playwright').Page} page @param {Record<string, number>} byLang */
 const audience = async (page, byLang, timeout = 15000) => {
-  await page.waitForFunction((want) => JSON.stringify(window.bench.totals().byLang) === want, JSON.stringify(byLang), { timeout }).catch(() => {});
+  await page.waitForFunction(
+    (want) => JSON.stringify(Object.entries(window.bench.totals().byLang).sort(([a], [b]) => (a < b ? -1 : 1))) === want,
+    counts(byLang), { timeout },
+  ).catch(() => {});
   return page.evaluate(() => window.bench.totals());
 };
 
@@ -95,7 +101,7 @@ try {
   check('guest A joins and is greeted with the room info', joinedA.ok && joinedA.room.name === 'सभा · Town hall' && joinedA.room.lang === 'en', joinedA);
   check('guest B joins with a sloppily typed code', joinedB.ok === true, joinedB);
   const twoListeners = await audience(hostPage, { hi: 1, ar: 1 });
-  check('host counts two listeners by language', twoListeners.total === 2 && same(twoListeners.byLang, { hi: 1, ar: 1 }), twoListeners);
+  check('host counts two listeners by language', twoListeners.total === 2 && sameCounts(twoListeners.byLang, { hi: 1, ar: 1 }), twoListeners);
   check('audience entries carry id, lang, joinedAt, lastSeen',
     twoListeners.guests.every((guest) => typeof guest.id === 'string' && guest.id && guest.joinedAt > 0 && guest.lastSeen >= guest.joinedAt), twoListeners.guests);
 
@@ -120,7 +126,7 @@ try {
   // ---- language change --------------------------------------------------------------------------------------
   await guestA.evaluate(() => window.bench.setLang('ta'));
   const switched = await audience(hostPage, { ta: 1, ar: 1 });
-  check('a listener switching language updates the host totals', same(switched.byLang, { ta: 1, ar: 1 }), switched.byLang);
+  check('a listener switching language updates the host totals', sameCounts(switched.byLang, { ta: 1, ar: 1 }), switched.byLang);
 
   // ---- errors a person can cause ------------------------------------------------------------------------------
   const stranger = await openBench('stranger');
@@ -142,7 +148,7 @@ try {
     same(replayed.map((seg) => [seg.id, seg.text]), SPEECH.map((line) => [line.id, line.text])), replayed.map((seg) => seg.id));
   check('backlog segments are marked so that they are shown, not spoken', replayed.length > 0 && replayed.every((seg) => seg.backlog === true));
   const afterReload = await audience(hostPage, { ta: 1, ar: 1 }, 30000);
-  check('the reloaded guest is counted once', afterReload.total === 2 && same(afterReload.byLang, { ta: 1, ar: 1 }), afterReload.byLang);
+  check('the reloaded guest is counted once', afterReload.total === 2 && sameCounts(afterReload.byLang, { ta: 1, ar: 1 }), afterReload.byLang);
 
   await hostPage.evaluate(() => window.bench.publish({ id: 'u7', text: 'שלום וברוכים השבים', lang: 'he', final: true }));
   const liveA = await finals(guestA, SPEECH.length + 1);
@@ -163,7 +169,7 @@ try {
   const reopened = await hostPage.evaluate(({ code, peer }) => window.bench.open({ name: 'सभा · Town hall', lang: 'en', code, peer }), { code: opened.code, peer });
   check('the host re-opens the room under the same code', reopened.ok === true && reopened.code === opened.code, reopened);
   const back = await audience(hostPage, { ta: 1, ar: 1 }, 30000);
-  check('both guests reconnect by themselves, with the languages they had', same(back.byLang, { ta: 1, ar: 1 }), back.byLang);
+  check('both guests reconnect by themselves, with the languages they had', sameCounts(back.byLang, { ta: 1, ar: 1 }), back.byLang);
   await hostPage.evaluate(() => window.bench.publish({ id: 'again', text: 'ہم واپس آ گئے ہیں۔', lang: 'ur', final: true }));
   for (const [label, page] of [['A', guestA], ['B', guestB]]) {
     await page.waitForFunction(() => window.bench.seen.segs.some((seg) => seg.id === 'again'), null, { timeout: 15000 }).catch(() => {});

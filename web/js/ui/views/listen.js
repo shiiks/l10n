@@ -113,13 +113,7 @@ export default {
     const volume = /** @type {HTMLInputElement} */ (h('input.range#listen-volume', { type: 'range', min: '0', max: '1', step: '0.01' }));
     const volumeOut = h('output.listen-mixer-value', { for: 'listen-volume' });
     const speakSwitch = /** @type {HTMLInputElement} */ (h('input.switch#listen-speak', { type: 'checkbox', role: 'switch' }));
-    const mixer = h('div.listen-mixer', [
-      h('div.listen-file', [
-        h('span.listen-file-icon', { 'aria-hidden': 'true' }),
-        fileLabel,
-        h('button.btn.btn-ghost.btn-sm.listen-file-change', { type: 'button', onclick: pickFile }, t('listen.file.change')),
-      ]),
-      h('div.listen-mixer-grid', { role: 'group', 'aria-label': t('listen.mixer.title') }, [
+    const mixerGrid = h('div.listen-mixer-grid', { role: 'group', 'aria-label': t('listen.mixer.title') }, [
         h('div.listen-mixer-row', [
           h('label.label', { for: 'listen-volume' }, [icon('volume', { class: 'icon-sm' }), h('span', t('listen.mixer.original'))]),
           volume,
@@ -132,7 +126,15 @@ export default {
           ]),
           speakSwitch,
         ]),
+    ]);
+    const mixer = h('div.listen-mixer', [
+      h('div.listen-file', [
+        h('span.listen-file-icon', { 'aria-hidden': 'true' }),
+        fileLabel,
+        h('button.btn.btn-ghost.btn-sm.listen-mixer-open', { type: 'button', onclick: openMixer }, [icon('sliders', { class: 'icon-sm' }), h('span', t('listen.mixer.title'))]),
+        h('button.btn.btn-ghost.btn-sm.listen-file-change', { type: 'button', 'aria-label': t('listen.file.change'), title: t('listen.file.change'), onclick: pickFile }, [icon('upload', { class: 'icon-sm' }), h('span', t('listen.file.change'))]),
       ]),
+      mixerGrid,
     ]);
     const media = h('div.listen-player', { hidden: true }, [frame, mixer]);
 
@@ -180,11 +182,12 @@ export default {
     const popBtn = 'documentPictureInPicture' in window && tabSupport() !== 'phone'
       ? h('button.btn.btn-ghost.btn-icon.btn-sm', { type: 'button', 'aria-label': t('listen.action.popout'), title: t('listen.action.popout'), 'data-action': 'popout', onclick: () => (pip ? closePip() : openPip()) }, [icon('external')])
       : null;
-    ctx.setActions([
+    // one unbreakable group: the top bar may shorten the title, but never stacks these
+    ctx.setActions([h('div.listen-actions', [
       h('button.btn.btn-ghost.btn-icon.btn-sm', { type: 'button', 'aria-label': t('listen.action.export'), title: t('listen.action.export'), 'data-action': 'export', onclick: exportCaptions }, [icon('download')]),
       popBtn,
       h('button.btn.btn-ghost.btn-icon.btn-sm', { type: 'button', 'aria-label': t('listen.action.stage'), title: t('listen.action.stage'), 'data-action': 'stage', onclick: openStage }, [icon('maximize')]),
-    ]);
+    ])]);
 
     // ---- caption lines --------------------------------------------------------------------------
     /** One caption: the original (small, optional) above the translation (large). @param {Segment} first */
@@ -519,7 +522,7 @@ export default {
         throw Object.assign(new Error('superseded'), { code: 'aborted' });
       }
       session = created;
-      sessionIsDemo = Boolean(created.demo);
+      sessionIsDemo = Boolean(/** @type {any} */ (created).demo);
       offs = [
         session.on('segment', onSegment),
         session.on('state', (next) => {
@@ -749,6 +752,15 @@ export default {
     scope.on(volume, 'input', () => { store.set('audio.originalVolume', Number(volume.value)); renderMixer(); });
     scope.on(speakSwitch, 'change', () => setSpeak(speakSwitch.checked));
 
+    /** Small screens keep the player and the captions in view: the mixer opens in a sheet there. */
+    /** @type {{close: () => void}|null} */ let mixerSheet = null;
+    function openMixer() {
+      if (mixerSheet) return;
+      const sheet = app.openSheet({ title: t('listen.mixer.title'), body: h('div.listen-mixer-sheet', [mixerGrid]) });
+      mixerSheet = sheet;
+      Promise.resolve(sheet.closed).finally(() => { mixerSheet = null; mixer.appendChild(mixerGrid); });
+    }
+
     function clearCaptions() {
       drop();
       closeTab();
@@ -911,6 +923,7 @@ export default {
     scope.add(() => {
       disposed = true;
       clearInterval(clock);
+      mixerSheet?.close();
       closeStage();
       closePip();
       drop();

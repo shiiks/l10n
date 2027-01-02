@@ -6,7 +6,7 @@ import { range } from '../../../core/db.js';
 import { debounce } from '../../../core/util.js';
 import { icon } from '../../icons.js';
 import { createBubble, openSegmentDetails } from '../../components/segment.js';
-import { fold, pairLabel, searchBox, emptyState, pagedList, createSpeaker, setStarred, onTab } from './common.js';
+import { fold, pairLabel, searchBox, emptyState, pagedList, createSpeaker, setStarred, onTab, factLine } from './common.js';
 
 /** @typedef {import('../library.js').TabContext} TabContext */
 /** @typedef {{id: string, kind: string, mode?: string, a: string, b: string, startedAt: number, endedAt: number|null, count: number, title?: string}} SessionRecord */
@@ -75,13 +75,14 @@ async function renderList(panel, ctx) {
   let pager = null;
   scope.add(() => pager?.dispose());
 
-  const banner = h('div');
+  const banner = h('div.library-slot');
   const status = h('p.small.muted.library-status', { role: 'status', 'aria-live': 'polite' });
   const list = h('div.library-sessions');
   const search = searchBox({ label: t('library.history.search'), value: query, onInput: debounce((value) => { query = value; draw(); }, 160) });
   const clearBtn = h('button.btn.btn-ghost.library-danger', { type: 'button', onclick: clearAll }, [icon('trash', { class: 'icon-sm' }), t('library.history.clear')]);
-  const toolbar = h('div.library-toolbar', [search, clearBtn]);
-  mount(panel, [banner, toolbar, status, list]);
+  const toolbar = h('div.library-toolbar', [search]);
+  const foot = h('div.library-foot', [clearBtn]);
+  mount(panel, [banner, toolbar, status, list, foot]);
 
   function drawBanner() {
     const keeping = store.get('privacy.history') !== false;
@@ -135,7 +136,7 @@ async function renderList(panel, ctx) {
           h('time.library-session-time.tnum', { datetime: new Date(session.startedAt).toISOString() }, fmt.time(session.startedAt)),
         ]),
         preview,
-        h('span.library-facts', facts.map((fact) => h('span', fact))),
+        factLine(facts),
       ]),
       icon('chevron-right', { class: 'icon-sm flip-rtl library-chevron' }),
     ]);
@@ -151,7 +152,7 @@ async function renderList(panel, ctx) {
     const run = ++searchRun;
     drawBanner();
     pager?.dispose();
-    clearBtn.hidden = !sessions.length;
+    foot.hidden = !sessions.length;
     toolbar.hidden = !sessions.length;
     if (!sessions.length) {
       status.textContent = '';
@@ -266,7 +267,6 @@ async function renderSession(panel, ctx, id) {
   for (const seg of lines) seg.starred = starred.has(seg.id);
   const kind = kindOf(session.kind);
   const title = sessionTitle(session);
-  ctx.setTitle(title);
 
   /** @type {Map<string, ReturnType<typeof createBubble>>} */
   const bubbles = new Map();
@@ -298,8 +298,7 @@ async function renderSession(panel, ctx, id) {
         h('div.library-detail-pair', [sessionPair(app, session)]),
       ]),
     ]),
-    h('div.library-facts', [h('span', [when]), ...facts.map((fact) => h('span', fact)),
-      session.mode === 'realtime' ? h('span', [h('span.chip.chip-grad', [icon('zap'), t('library.history.live')])]) : null]),
+    factLine([when, ...facts, session.mode === 'realtime' ? h('span.chip.chip-grad', [icon('zap'), t('library.history.live')]) : null]),
     h('div.cluster.library-detail-actions', [
       h('button.btn.btn-primary', { type: 'button', disabled: !lines.length, onclick: exportSession }, [icon('download', { class: 'icon-sm' }), t('common.export')]),
       h('button.btn.btn-ghost.library-danger', { type: 'button', onclick: remove }, [icon('trash', { class: 'icon-sm' }), t('common.delete')]),

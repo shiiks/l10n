@@ -1,22 +1,109 @@
 {
-  "route.title": { "message": "Where your words go", "description": "Title of the privacy panel that shows which services process the audio and text." },
-  "route.lead": { "message": "Each step of interpretation runs on one engine. You choose them; nothing else is involved — l10n has no servers.", "description": "Intro paragraph of the privacy panel." },
-  "route.device": { "message": "On this device", "description": "Chip/label: all processing happens locally." },
-  "route.cloud": { "message": "Cloud", "description": "Chip/label: some processing happens at a cloud provider." },
-  "route.mixed": { "message": "{providers}", "description": "Chip listing the providers involved, already formatted as a list, e.g. 'Google, Gemini'.", "notranslate": true },
-  "stage.stt": { "message": "Hearing", "description": "Pipeline stage: speech recognition. One or two words." },
-  "stage.mt": { "message": "Translating", "description": "Pipeline stage: machine translation. One or two words." },
-  "stage.tts": { "message": "Speaking", "description": "Pipeline stage: speech synthesis. One or two words." },
-  "stage.live": { "message": "Hearing, translating and speaking", "description": "Pipeline stage when one real-time model does everything." },
-  "where.device": { "message": "This device", "description": "Where a pipeline stage runs: locally." },
-  "where.google": { "message": "Google", "description": "Where a pipeline stage runs: Google's speech/translate services.", "notranslate": true },
-  "where.gemini": { "message": "Google Gemini", "description": "Where a pipeline stage runs: the Gemini API with the user's key.", "notranslate": true },
-  "where.anthropic": { "message": "Anthropic Claude", "description": "Where a pipeline stage runs: the Claude API with the user's key.", "notranslate": true },
-  "where.bhashini": { "message": "Bhashini", "description": "Where a pipeline stage runs: India's Bhashini platform.", "notranslate": true },
-  "where.box": { "message": "Your l10n box", "description": "Where a pipeline stage runs: the user's own offline engine box on the local network." },
-  "note.device": { "message": "Never leaves this device.", "description": "Explanation for a local stage." },
-  "note.cloud": { "message": "Sent to {provider} to be processed.", "description": "Explanation for a cloud stage. {provider} is a company/service name." },
-  "note.box": { "message": "Stays on your local network.", "description": "Explanation for a stage handled by the offline box." },
-  "history.note": { "message": "History, glossary and translation memory are stored only in this browser.", "description": "Footnote in the privacy panel." },
-  "change": { "message": "Change engines", "description": "Button in the privacy panel that opens the engine settings." }
+  "route.title": {
+    "message": "Where your words go",
+    "description": "Title of the privacy panel that shows which services process the audio and text."
+  },
+  "route.lead": {
+    "message": "Each step of interpretation runs on one engine. You choose them; nothing else is involved — l10n has no servers.",
+    "description": "Intro paragraph of the privacy panel."
+  },
+  "route.device": {
+    "message": "On this device",
+    "description": "Chip/label: all processing happens locally."
+  },
+  "route.cloud": {
+    "message": "Cloud",
+    "description": "Chip/label: some processing happens at a cloud provider."
+  },
+  "route.mixed": {
+    "message": "{providers}",
+    "description": "Chip listing the providers involved, already formatted as a list, e.g. 'Google, Gemini'.",
+    "notranslate": true
+  },
+  "stage.stt": {
+    "message": "Hearing",
+    "description": "Pipeline stage: speech recognition. One or two words."
+  },
+  "stage.mt": {
+    "message": "Translating",
+    "description": "Pipeline stage: machine translation. One or two words."
+  },
+  "stage.tts": {
+    "message": "Speaking",
+    "description": "Pipeline stage: speech synthesis. One or two words."
+  },
+  "stage.live": {
+    "message": "Hearing, translating and speaking",
+    "description": "Pipeline stage when one real-time model does everything."
+  },
+  "where.device": {
+    "message": "This device",
+    "description": "Where a pipeline stage runs: locally."
+  },
+  "where.google": {
+    "message": "Google",
+    "description": "Where a pipeline stage runs: Google's speech/translate services.",
+    "notranslate": true
+  },
+  "where.gemini": {
+    "message": "Google Gemini",
+    "description": "Where a pipeline stage runs: the Gemini API with the user's key.",
+    "notranslate": true
+  },
+  "where.anthropic": {
+    "message": "Anthropic Claude",
+    "description": "Where a pipeline stage runs: the Claude API with the user's key.",
+    "notranslate": true
+  },
+  "where.bhashini": {
+    "message": "Bhashini",
+    "description": "Where a pipeline stage runs: India's Bhashini platform.",
+    "notranslate": true
+  },
+  "where.box": {
+    "message": "Your l10n box",
+    "description": "Where a pipeline stage runs: the user's own offline engine box on the local network."
+  },
+  "where.vendor": {
+    "message": "Your browser's speech service",
+    "description": "Name of a destination in the list of where the user's words are sent: the online speech service run by the company that makes the user's web browser."
+  },
+  "short.vendor": {
+    "message": "Browser maker",
+    "description": "Very short name, shown in a small badge, for the company that makes the user's web browser (its online speech service is in use).",
+    "maxLength": 18
+  },
+  "where.mymemory": {
+    "message": "MyMemory",
+    "description": "Name of a free translation service used as a fallback. A product name.",
+    "notranslate": true
+  },
+  "note.device": {
+    "message": "Never leaves this device.",
+    "description": "Explanation for a local stage."
+  },
+  "note.cloud": {
+    "message": "Sent to {provider} to be processed.",
+    "description": "Explanation for a cloud stage. {provider} is a company/service name."
+  },
+  "note.vendor": {
+    "message": "Sent to the company that makes your browser, to be processed.",
+    "description": "Explains where the user's speech goes when the browser's own online speech service is used."
+  },
+  "note.also": {
+    "message": "If {provider} does not answer, the text is sent to {other} instead. You can switch this off in Settings.",
+    "description": "Second line in the privacy panel for the translation step. {provider} and {other} are names of online services."
+  },
+  "note.box": {
+    "message": "Stays on your local network.",
+    "description": "Explanation for a stage handled by the offline box."
+  },
+  "history.note": {
+    "message": "History, glossary and translation memory are stored only in this browser.",
+    "description": "Footnote in the privacy panel."
+  },
+  "change": {
+    "message": "Change engines",
+    "description": "Button in the privacy panel that opens the engine settings."
+  }
 }

@@ -9,7 +9,7 @@ import { store } from '../../../core/store.js';
 import { deviceTimeZone, regionOf } from '../../../core/util.js';
 import { icon } from '../../icons.js';
 import { adaptationChip } from '../../components/segment.js';
-import { group, choiceRow, pickerRow, radioCards, openPicker, statusChip } from './rows.js';
+import { group, choiceRow, pickerField, radioCards, openPicker, statusChip } from './rows.js';
 
 const PSEUDO = ['en-XA', 'ar-XB'];
 /** Region codes Intl can name that are not places a person lives in (unions, pseudo-regions, retired codes). */
@@ -92,8 +92,18 @@ function offsetLabel(minutes) {
   return `UTC${minutes < 0 ? '−' : '+'}${fmt.number(Math.floor(abs / 60), { useGrouping: false })}:${two}`;
 }
 
+/** Browsers still list some cities under the names the time-zone database first gave them; people search for today's. */
+const CITY_TODAY = {
+  Calcutta: 'Kolkata', Saigon: 'Ho Chi Minh City', Katmandu: 'Kathmandu', Rangoon: 'Yangon', Kiev: 'Kyiv', Godthab: 'Nuuk',
+  Faeroe: 'Faroe', Thimbu: 'Thimphu', Dacca: 'Dhaka', Macao: 'Macau', Ujung_Pandang: 'Makassar', Truk: 'Chuuk', Ponape: 'Pohnpei',
+  Asmera: 'Asmara', Ulan_Bator: 'Ulaanbaatar', Chungking: 'Chongqing', Ashkhabad: 'Ashgabat',
+};
+
 /** The place part of an IANA zone id, readable: "America/Argentina/Buenos_Aires" → "Buenos Aires". @param {string} zone */
-const zoneCity = (zone) => zone.split('/').pop().replace(/_/g, ' ');
+const zoneCity = (zone) => {
+  const place = zone.split('/').pop();
+  return (CITY_TODAY[place] || place).replace(/_/g, ' ');
+};
 
 /** Localised name of the zone's time ("India Standard Time"). @param {string} zone @param {Date} now */
 function zoneName(zone, now) {
@@ -136,6 +146,7 @@ export default {
   /** @param {HTMLElement} host @param {{app: typeof import('../../../app.js').app, scope: import('../../../core/dom.js').Scope, rerender: () => void}} sctx */
   async render(host, sctx) {
     const { app, scope, rerender } = sctx;
+    await numeralsReady;
     const auto = automaticPrefs(app);
     const regionName = namesOf('region');
     const currencyName = namesOf('currency');
@@ -225,9 +236,9 @@ export default {
     const zone = store.get('locale.timeZone');
     const automatic = (value) => t('settings.general.automaticValue', { value });
 
-    const controls = h('div.list.settings-controls', [
-      pickerRow({
-        title: t('settings.general.region.title'), hint: t('settings.general.region.hint'), sid: 'locale.region', icon: 'globe',
+    const controls = h('div.settings-controls', [
+      pickerField({
+        title: t('settings.general.region.title'), hint: t('settings.general.region.hint'), sid: 'locale.region',
         value: region ? regionName(region) || region : automatic(regionName(deviceRegion) || deviceRegion),
         onClick: async () => {
           const picked = await openPicker(app, {
@@ -249,8 +260,8 @@ export default {
         ],
         onChange: renderPreview,
       }),
-      pickerRow({
-        title: t('settings.general.currency.title'), hint: t('settings.general.currency.hint'), sid: 'locale.currency', icon: 'tag',
+      pickerField({
+        title: t('settings.general.currency.title'), hint: t('settings.general.currency.hint'), sid: 'locale.currency',
         value: currency === 'auto' ? automatic(currencyName(auto.currency) || auto.currency) : currencyName(currency) || currency,
         onClick: async () => {
           const picked = await openPicker(app, {
@@ -262,8 +273,8 @@ export default {
           rerender();
         },
       }),
-      pickerRow({
-        title: t('settings.general.timeZone.title'), hint: t('settings.general.timeZone.hint'), sid: 'locale.timeZone', icon: 'clock',
+      pickerField({
+        title: t('settings.general.timeZone.title'), hint: t('settings.general.timeZone.hint'), sid: 'locale.timeZone',
         value: zone === 'auto'
           ? automatic(`${zoneCity(auto.timeZone)} · ${offsetLabel(offsetMinutes(auto.timeZone, new Date()))}`)
           : `${zoneCity(zone)} · ${offsetLabel(offsetMinutes(zone, new Date()))}`,
@@ -331,11 +342,12 @@ function previewCard(app) {
   const tiles = [
     { key: 'date', icon: 'history', value: safe(() => fmt.date(now, { dateStyle: 'full', ...zoneOpt })) },
     { key: 'time', icon: 'clock', value: safe(() => fmt.date(now, { timeStyle: 'short', ...zoneOpt })), sub: zoneCity(prefs.timeZone) },
-    { key: 'number', icon: 'database', value: safe(() => fmt.number(big, { maximumFractionDigits: 0 })), sub: magnitudeText(app, big, prefs) },
     { key: 'price', icon: 'tag', value: safe(() => fmt.currency(1499.5, prefs.currency)) },
     { key: 'distance', icon: 'ruler', value: safe(() => (metric ? fmt.unit(42, 'kilometer') : fmt.unit(26, 'mile'))) },
     { key: 'temperature', icon: 'gauge', value: safe(() => (prefs.measurement === 'us' ? fmt.unit(98.6, 'fahrenheit') : fmt.unit(37, 'celsius'))) },
+    { key: 'number', icon: 'database', value: safe(() => fmt.number(big, { maximumFractionDigits: 0 })), sub: magnitudeText(app, big, prefs) },
   ];
+
 
   const chips = SAMPLES.map((sample) => {
     const found = sampleAdaptations(app, sample, prefs, now);
@@ -368,7 +380,7 @@ function previewCard(app) {
 
 /** @type {typeof import('../../../l10n/numerals.js')|null} */
 let numerals = null;
-import('../../../l10n/numerals.js').then((mod) => { numerals = mod; }).catch(() => {});
+const numeralsReady = import('../../../l10n/numerals.js').then((mod) => { numerals = mod; }).catch(() => {});
 
 /** "25 lakh" / "2.5 million" for the chosen large-number style. */
 function magnitudeText(app, value, prefs) {

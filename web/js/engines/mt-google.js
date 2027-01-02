@@ -406,6 +406,8 @@ export const mtGoogle = {
   kind: /** @type {'mt'} */ ('mt'),
   where: /** @type {'google'} */ ('google'),
   supports: (src, tgt) => (src === 'auto' || Boolean(googleCode(src))) && (tgt === undefined || Boolean(googleCode(tgt))),
+  /** The second service a text may go to when the first does not answer (shown in the privacy panel). */
+  alsoWhere: (/** @type {{get: (path: string) => any}} */ store) => (store.get('engines.mtFallback') === false ? null : /** @type {'mymemory'} */ ('mymemory')),
   /** @param {import('./registry.js').EngineContext} ctx */
   create: (ctx) => createGoogleTranslator({
     get fetchImpl() { return ctx.fetchImpl; },

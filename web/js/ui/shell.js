@@ -85,7 +85,7 @@ export function createShell(root, app) {
     routeChip.dataset.level = local ? 'device' : 'cloud';
     const label = local
       ? t(places.includes('box') ? 'privacy.where.box' : 'privacy.route.device')
-      : fmt.list(places.filter((where) => where !== 'device').map((where) => t(`privacy.where.${where}`)), 'unit');
+      : fmt.list(places.filter((where) => where !== 'device').map((where) => t(i18n.has(`privacy.short.${where}`) ? `privacy.short.${where}` : `privacy.where.${where}`)), 'unit');
     mount(routeChip, [icon(local ? 'shield' : 'cloud'), h('span.truncate', { style: { maxWidth: '11rem' } }, label)]);
     routeChip.setAttribute('aria-label', `${t('privacy.route.title')}: ${label}`);
     routeChip.onclick = () => openRouteSheet(app, route);
@@ -173,12 +173,16 @@ function openRouteSheet(app, route) {
   const live = route.stt && route.mt && route.tts && route.stt.id === route.mt.id && route.mt.id === route.tts.id;
   const stageRow = (stageKey, stage) => {
     const where = stage.where;
-    const note = where === 'device' ? t('privacy.note.device') : where === 'box' ? t('privacy.note.box') : t('privacy.note.cloud', { provider: t(`privacy.where.${where}`) });
+    const note = where === 'device' ? t('privacy.note.device')
+      : where === 'box' ? t('privacy.note.box')
+        : where === 'vendor' ? t('privacy.note.vendor')
+          : t('privacy.note.cloud', { provider: t(`privacy.where.${where}`) });
     return h('div.row', [
       h('div.avatar-mark', { style: where === 'device' || where === 'box' ? { color: 'var(--ok)', background: 'var(--ok-soft)' } : {} }, [icon(where === 'device' ? 'cpu' : where === 'box' ? 'box' : 'cloud')]),
       h('div.row-main', [
         h('div.row-title', t(`privacy.stage.${stageKey}`)),
         h('div.row-sub', `${t(`privacy.where.${where}`)} — ${note}`),
+        stage.also ? h('div.row-sub', t('privacy.note.also', { provider: t(`privacy.where.${where}`), other: t(`privacy.where.${stage.also}`) })) : null,
       ]),
     ]);
   };

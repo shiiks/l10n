@@ -41,6 +41,9 @@ const KEY_LINKS = {
 };
 const TEST_TIMEOUT_MS = 12_000;
 
+/** Which of the three engine lists is open; remembered while the app runs. @type {'stt'|'mt'|'tts'} */
+let activeKind = 'stt';
+
 /** @param {string} key @param {string} fallback */
 const label = (key, fallback) => (i18n.has(key) ? t(key) : fallback);
 const engineName = (kind, id) => label(`settings.engines.${kind}.${id}.name`, id);
@@ -56,9 +59,12 @@ function jumpTo(sid) {
 }
 
 export default {
-  /** @param {HTMLElement} host @param {{app: typeof import('../../../app.js').app, scope: import('../../../core/dom.js').Scope, rerender: () => void}} sctx */
+  /** @param {HTMLElement} host @param {{app: typeof import('../../../app.js').app, scope: import('../../../core/dom.js').Scope, route: import('../../../core/router.js').Route, rerender: () => void}} sctx */
   async render(host, sctx) {
     const { app, scope } = sctx;
+    // A deep link to one engine list (#/settings/engines?focus=engines.mt) opens that list.
+    const wanted = /^engines\.(stt|mt|tts)$/.exec(sctx.route?.query?.get('focus') || '');
+    if (wanted) activeKind = /** @type {'stt'|'mt'|'tts'} */ (wanted[1]);
     /** @type {typeof import('../../../engines/registry.js')|null} */
     let registry = null;
     try { registry = await app.engines(); } catch (err) { console.warn('[settings] engine registry unavailable', err); }
@@ -75,12 +81,21 @@ export default {
       const pair = b && b !== 'auto'
         ? t('settings.engines.summary.pair', { a: i18n.langName(a), b: i18n.langName(b) })
         : t('settings.engines.summary.single', { a: i18n.langName(a) });
-      const stage = (key, entry, kind) => h('div.settings-stage', { dataset: { stage: key } }, [
-        h('div.settings-stage-label', [icon(key === 'stt' ? 'ear' : key === 'mt' ? 'languages' : key === 'tts' ? 'volume' : 'zap', { class: 'icon-sm' }), h('span', t(`privacy.stage.${key}`))]),
+      const stage = (key, entry, kind) => h('button.settings-stage', {
+        type: 'button', dataset: { stage: key },
+        onclick: () => {
+          showKind(key === 'live' ? 'stt' : key);
+          const target = document.getElementById(key === 'live' ? 'settings-lock' : 'settings-engine-pick');
+          target?.scrollIntoView({ block: 'start', behavior: store.get('ui.motion') === 'reduced' ? 'auto' : 'smooth' });
+          /** @type {HTMLElement|null} */ (pickers.querySelector('[role="tab"][aria-selected="true"]'))?.focus({ preventScroll: true });
+        },
+      }, [
+        h('span.settings-stage-label', [icon(key === 'stt' ? 'ear' : key === 'mt' ? 'languages' : key === 'tts' ? 'volume' : 'zap', { class: 'icon-sm' }), h('span', t(`privacy.stage.${key}`))]),
         entry
-          ? h('div.settings-stage-engine', label(`settings.engines.${kind}.${entry.id}.name`, label(`settings.engines.live.${entry.id}.name`, entry.id)))
-          : h('div.settings-stage-engine.muted', t(key === 'tts' && !store.get('audio.speak') ? 'settings.engines.summary.silent' : 'settings.engines.summary.none')),
+          ? h('span.settings-stage-engine', label(`settings.engines.${kind}.${entry.id}.name`, label(`settings.engines.live.${entry.id}.name`, entry.id)))
+          : h('span.settings-stage-engine.muted', t(key === 'tts' && !store.get('audio.speak') ? 'settings.engines.summary.silent' : 'settings.engines.summary.none')),
         entry ? whereChip(entry.where) : null,
+        h('span.settings-stage-change', [h('span', t('settings.engines.summary.change')), icon('chevron-right', { class: 'icon-sm flip-rtl' })]),
       ]);
       let stages;
       if (!route) stages = [h('p.muted', t('settings.engines.summary.unknown'))];
@@ -186,14 +201,15 @@ export default {
           chosen: engineName(kind, chosen), engine: engineName(kind, explained.resolved),
         }))]) : null;
 
-      return group({ title: t(`settings.engines.${kind}.title`), hint: t(`settings.engines.${kind}.hint`), id: `settings-engine-${kind}` }, [
+      return [
+        h('p.settings-group-hint', t(`settings.engines.${kind}.hint`)),
         radioCards({
           label: t(`settings.engines.${kind}.title`), value: chosen, sid: SETTING[kind], class: 'settings-engines',
           options,
           onChange: (id) => store.set(SETTING[kind], id),
         }),
         fallbackNote,
-      ]);
+      ];
     }
 
     function engineCard(kind, id, badges) {
@@ -217,11 +233,36 @@ export default {
       ]);
     }
 
+    /** One step at a time: the three lists are long, and the summary above already shows all three choices. */
     function renderPickers() {
       const active = /** @type {HTMLElement|null} */ (document.activeElement);
       const sid = pickers.contains(active) ? /** @type {HTMLElement|null} */ (active.closest('[data-sid]'))?.dataset.sid : '';
-      mount(pickers, [picker('stt'), picker('mt'), picker('tts')]);
+      const kinds = /** @type {const} */ (['stt', 'mt', 'tts']);
+      const panelId = 'settings-engine-panel';
+      const tabs = h('div.tabs.settings-engine-tabs', { role: 'tablist', 'aria-label': t('settings.engines.pick.title') }, kinds.map((kind) => h('button.tab', {
+        type: 'button', role: 'tab', id: `settings-engine-tab-${kind}`, 'aria-selected': String(kind === activeKind), 'aria-controls': panelId,
+        tabindex: kind === activeKind ? '0' : '-1', dataset: { kind },
+        onclick: () => showKind(kind, true),
+      }, [icon(kind === 'stt' ? 'ear' : kind === 'mt' ? 'languages' : 'volume', { class: 'icon-sm' }), h('span', t(`settings.engines.${kind}.title`))])));
+      tabs.addEventListener('keydown', (event) => {
+        const rtl = getComputedStyle(tabs).direction === 'rtl';
+        const step = event.key === (rtl ? 'ArrowLeft' : 'ArrowRight') ? 1 : event.key === (rtl ? 'ArrowRight' : 'ArrowLeft') ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        showKind(kinds[(kinds.indexOf(activeKind) + step + kinds.length) % kinds.length], true);
+      });
+      mount(pickers, [group({ title: t('settings.engines.pick.title'), hint: t('settings.engines.pick.hint'), id: 'settings-engine-pick' }, [
+        tabs,
+        h('div.settings-engine-panel', { role: 'tabpanel', id: panelId, 'aria-labelledby': `settings-engine-tab-${activeKind}`, dataset: { kind: activeKind } }, picker(activeKind)),
+      ])]);
       if (sid) /** @type {HTMLElement|null} */ (pickers.querySelector(`[data-sid="${CSS.escape(sid)}"] [aria-checked="true"]`))?.focus({ preventScroll: true });
+    }
+
+    /** @param {'stt'|'mt'|'tts'} kind @param {boolean} [focus] */
+    function showKind(kind, focus) {
+      activeKind = kind;
+      renderPickers();
+      if (focus) /** @type {HTMLElement|null} */ (pickers.querySelector(`[role="tab"][data-kind="${kind}"]`))?.focus({ preventScroll: true });
     }
 
     // ---- lock + mode -------------------------------------------------------------------------

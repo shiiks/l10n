@@ -19,6 +19,7 @@ const ICONS = { ok: 'check-circle', bad: 'alert', warn: 'alert', info: 'info' };
  * @returns {() => void} dismiss
  */
 export function toast(message, opts = {}) {
+  if (!message) return () => {};   // nothing to say (a request the person cancelled has no message)
   const tone = opts.tone || 'info';
   const el = h(`div.toast.toast-${tone}`, [icon(ICONS[tone]), h('span.grow', message)]);
   let timer = null;

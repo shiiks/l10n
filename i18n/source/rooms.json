@@ -1,0 +1,622 @@
+{
+  "demoBadge": {
+    "message": "Sample room",
+    "description": "Small badge shown on the Rooms screens when the app runs in demonstration mode: everything on screen is a scripted sample and nothing is sent anywhere. Two words at most."
+  },
+  "demo.roomName": {
+    "message": "Old Town walking tour",
+    "description": "Name of the made-up room used in demonstration mode, as a tour guide might name it. Shown as the room title on the listener screen."
+  },
+  "demo.languages": {
+    "message": "The sample speaker has captions ready in {languages}. Pick one of them to see a translation.",
+    "description": "Note on the listener screen in demonstration mode when the chosen language has no scripted translation. {languages} is a ready-made list of language names in their own scripts, e.g. “हिन्दी, Español, العربية and தமிழ்”."
+  },
+  "lobby.title": {
+    "message": "One speaker. Every listener in their own language.",
+    "description": "Headline of the Rooms screen. Two short sentences; the promise of the feature. Keep it punchy."
+  },
+  "lobby.lead": {
+    "message": "You talk, and everyone follows along on their own phone, each in the language they choose. Free, with nothing to install and no account.",
+    "description": "Introduction under the headline of the Rooms screen. Says what a room is and that it costs nothing."
+  },
+  "how.title": {
+    "message": "How it works",
+    "description": "Small heading above three numbered steps on the Rooms screen."
+  },
+  "how.one": {
+    "message": "Share the code",
+    "description": "Title of step 1 of “How it works”. The host shows a QR code or a short room code to the audience."
+  },
+  "how.oneBody": {
+    "message": "Start a room and show its QR code. People scan it with their phone camera.",
+    "description": "Explanation of step 1 of “How it works”."
+  },
+  "how.two": {
+    "message": "Speak normally",
+    "description": "Title of step 2 of “How it works”. The host talks into their phone."
+  },
+  "how.twoBody": {
+    "message": "Your words are written down as you talk and sent straight to your listeners.",
+    "description": "Explanation of step 2 of “How it works”."
+  },
+  "how.three": {
+    "message": "Everyone understands",
+    "description": "Title of step 3 of “How it works”. Each listener reads a translation."
+  },
+  "how.threeBody": {
+    "message": "Each phone translates into its owner’s language, with local units, money and times.",
+    "description": "Explanation of step 3 of “How it works”. “Local units, money and times” means miles become kilometres, dollars become rupees, and so on."
+  },
+  "host.title": {
+    "message": "Host a room",
+    "description": "Title of the card for the person who will speak. Also the start of the flow that opens a room."
+  },
+  "host.lead": {
+    "message": "You speak. People scan a code and read along in the language they choose. It costs nothing, for you or for them.",
+    "description": "One or two sentences under “Host a room” saying what happens and that it is free."
+  },
+  "host.name": {
+    "message": "Room name",
+    "description": "Label of a text field where the host may name the room, e.g. “Sunday service” or “Harbour tour”."
+  },
+  "host.nameOptional": {
+    "message": "(optional)",
+    "description": "Shown right after the label “Room name” to say the field may stay empty. Keep the brackets or use your language’s convention."
+  },
+  "host.namePlaceholder": {
+    "message": "For example: Harbour tour",
+    "description": "Greyed-out example inside the empty “Room name” field."
+  },
+  "host.lang": {
+    "message": "I will speak",
+    "description": "Small label above the name of the language the host is going to speak, on a button that opens the language list. The language name follows on its own line, e.g. “I will speak / English”."
+  },
+  "host.langLabel": {
+    "message": "I will speak {language}. Change language",
+    "description": "Screen-reader label of the button that chooses the language the host will speak. {language} is a language name."
+  },
+  "host.langTitle": {
+    "message": "Which language will you speak?",
+    "description": "Title of the language list opened from the “Host a room” card."
+  },
+  "host.via": {
+    "message": "How listeners connect",
+    "description": "Label above a two-way choice: over the internet, or through the offline box."
+  },
+  "host.via.internet": {
+    "message": "Over the internet",
+    "description": "Option: listeners reach the room through the internet."
+  },
+  "host.via.box": {
+    "message": "Offline box",
+    "description": "Option: listeners reach the room through the l10n box, a small local device, without any internet."
+  },
+  "host.via.internetHint": {
+    "message": "Works anywhere with a connection. Your words go directly from this device to your listeners.",
+    "description": "Explanation under the choice “Over the internet”."
+  },
+  "host.via.boxHint": {
+    "message": "Everyone joins the box’s Wi-Fi network. Nothing leaves the room.",
+    "description": "Explanation under the choice “Offline box”. “The box” is the l10n offline device."
+  },
+  "host.offline": {
+    "message": "You’re offline. A room needs an internet connection to open. Connect, then start.",
+    "description": "Warning in the “Host a room” card when the device has no internet connection."
+  },
+  "host.offlineBox": {
+    "message": "You’re offline. Choose “Offline box” to run the room on your local network, or connect to the internet.",
+    "description": "Warning in the “Host a room” card when the device is offline and an offline box is set up. “Offline box” must match the option with that name."
+  },
+  "host.start": {
+    "message": "Start the room",
+    "description": "Main button of the “Host a room” card. Opens the room and shows the invitation."
+  },
+  "host.startAgain": {
+    "message": "Try again",
+    "description": "Label of the start button after opening the room failed."
+  },
+  "host.starting": {
+    "message": "Opening the room…",
+    "description": "Label of the start button while the room is being opened."
+  },
+  "host.privacy": {
+    "message": "Your words travel straight from this device to your listeners. No server keeps them.",
+    "description": "Reassurance under the start button, next to a shield icon."
+  },
+  "host.end": {
+    "message": "End room",
+    "description": "Button in the top bar of a live room. Ends the room for everybody. Short."
+  },
+  "host.transcript": {
+    "message": "What you have said",
+    "description": "Screen-reader name of the list of sentences the host has spoken so far."
+  },
+  "host.transcriptEmpty": {
+    "message": "Tap the microphone and speak {language}. What you say appears here and on every listener’s phone.",
+    "description": "Shown in the empty transcript area of a new room. {language} is the name of the language the host chose to speak."
+  },
+  "host.mic.start": {
+    "message": "Start speaking",
+    "description": "Screen-reader label of the big microphone button before the host has spoken."
+  },
+  "host.mic.pause": {
+    "message": "Pause the microphone",
+    "description": "Screen-reader label of the microphone button while it is listening."
+  },
+  "host.mic.resume": {
+    "message": "Continue speaking",
+    "description": "Screen-reader label of the microphone button while the microphone is paused."
+  },
+  "host.status.idle": {
+    "message": "Tap the microphone when you’re ready to speak",
+    "description": "Status line above the microphone button in a room that has just opened."
+  },
+  "host.status.live": {
+    "message": "You’re live. Speak {language}.",
+    "description": "Status line while the microphone is on and listeners receive the host’s words. {language} is a language name."
+  },
+  "host.status.paused": {
+    "message": "Paused. Listeners keep everything you’ve said so far.",
+    "description": "Status line while the host has paused the microphone."
+  },
+  "host.micFallback": {
+    "message": "You can still type announcements below.",
+    "description": "Added after an error message about the microphone or speech recognition, pointing to the text field under it."
+  },
+  "host.signalLost": {
+    "message": "The link that lets new people join dropped. Listeners already here still receive you. Reconnecting…",
+    "description": "Temporary warning for the host when the connection to the meeting-point server is lost."
+  },
+  "host.announce.label": {
+    "message": "Type an announcement",
+    "description": "Screen-reader label of the text field where the host types a message that is sent to all listeners like a spoken sentence."
+  },
+  "host.announce.placeholder": {
+    "message": "Or type an announcement…",
+    "description": "Greyed-out text in the empty announcement field under the microphone button."
+  },
+  "host.announce.send": {
+    "message": "Send to everyone",
+    "description": "Label of the button that sends the typed announcement to all listeners."
+  },
+  "host.announce.tag": {
+    "message": "Typed",
+    "description": "Tiny tag in front of a transcript line that was typed rather than spoken. One word."
+  },
+  "invite.label": {
+    "message": "Invitation",
+    "description": "Screen-reader name of the area with the QR code, the room code and the sharing buttons."
+  },
+  "invite.title": {
+    "message": "Your room is open",
+    "description": "Heading of the invitation when the host gave the room no name."
+  },
+  "invite.codeLabel": {
+    "message": "Room code",
+    "description": "Small label above the room code (8 letters and digits such as K7QF-3MXD)."
+  },
+  "invite.how": {
+    "message": "Scan the code with a phone camera, or open {site} and enter the room code. Nothing to install.",
+    "description": "Instruction next to the QR code on the host’s screen. {site} is a web address such as l10n.app; do not translate it."
+  },
+  "invite.qrLabel": {
+    "message": "QR code that opens this room",
+    "description": "Screen-reader description of the QR code image."
+  },
+  "invite.noQr": {
+    "message": "The QR code could not be drawn. Share the link or the room code instead.",
+    "description": "Shown in place of the QR code if it cannot be generated."
+  },
+  "invite.copy": {
+    "message": "Copy link",
+    "description": "Button that copies the invitation link to the clipboard."
+  },
+  "invite.copied": {
+    "message": "Invitation link copied",
+    "description": "Confirmation after the invitation link was copied."
+  },
+  "invite.copyFailed": {
+    "message": "The link could not be copied. Share the room code instead.",
+    "description": "Shown when copying the invitation link failed."
+  },
+  "invite.shareTitle": {
+    "message": "Join my live room",
+    "description": "Title handed to the phone’s share sheet together with the invitation link."
+  },
+  "invite.shareText": {
+    "message": "Follow along in your own language. Room code: {code}",
+    "description": "Text handed to the phone’s share sheet with the invitation link. {code} is the room code."
+  },
+  "invite.projector": {
+    "message": "Big screen",
+    "description": "Button that fills the screen with just the QR code and room code in huge type, to show on a projector or hold up to an audience. Short."
+  },
+  "invite.projectorHint": {
+    "message": "Show only the code, very large, for a projector or a crowd",
+    "description": "Tooltip of the “Big screen” button."
+  },
+  "invite.show": {
+    "message": "Show QR code",
+    "description": "Button that brings the large QR code back after the invitation was folded away."
+  },
+  "invite.hide": {
+    "message": "Hide invitation",
+    "description": "Button that folds the large invitation away once people have joined."
+  },
+  "projector.line": {
+    "message": "Scan with your phone camera to follow in your language — or open {site} and enter the code",
+    "description": "The single instruction line on the full-screen “Big screen” view, read by an audience from far away. {site} is a web address; do not translate it. Keep it as short as you can."
+  },
+  "code.spoken": {
+    "message": "Room code {code}",
+    "description": "Screen-reader text for a room code. {code} holds the characters separated by spaces so they are read one by one."
+  },
+  "audience.item": {
+    "message": "{count} {language}",
+    "description": "One entry of the spoken audience breakdown, e.g. “3 हिन्दी”: {count} listeners read in {language} (a language name in its own script). Reorder if your language needs it."
+  },
+  "audience.waiting": {
+    "message": "Waiting for the first person to join. Show them the code.",
+    "description": "Shown under “No listeners yet” in a room nobody has joined."
+  },
+  "audience.left": {
+    "message": "Everyone has left for now. The room stays open.",
+    "description": "Shown when all listeners have left a room that had listeners before."
+  },
+  "end.title": {
+    "message": "End this room?",
+    "description": "Title of the confirmation before the host closes the room."
+  },
+  "end.message": {
+    "message": "{count, plural, =0 {Nobody is listening right now. The room code will stop working.} one {# listener will see that the room has ended. The room code will stop working.} other {# listeners will see that the room has ended. The room code will stop working.}}",
+    "description": "Body of the confirmation before ending a room. {count} is the number of people currently listening."
+  },
+  "end.leaveMessage": {
+    "message": "{count, plural, =0 {Leaving this screen ends the room. The room code will stop working.} one {Leaving this screen ends the room for # listener.} other {Leaving this screen ends the room for # listeners.}}",
+    "description": "Body of the confirmation shown when the host tries to go to another part of the app while the room is live. {count} is the number of people currently listening."
+  },
+  "end.confirm": {
+    "message": "End room",
+    "description": "Confirm button: close the room for everybody."
+  },
+  "end.cancel": {
+    "message": "Keep it open",
+    "description": "Cancel button of the “End this room?” confirmation: the room continues."
+  },
+  "end.done": {
+    "message": "Room ended",
+    "description": "Short confirmation after the host closed the room."
+  },
+  "ended.hostTitle": {
+    "message": "Your room has ended",
+    "description": "Title of a summary card on the Rooms screen after the host closed their room."
+  },
+  "ended.peak": {
+    "message": "{count, plural, =0 {no listeners} one {# listener at most} other {up to # listeners}}",
+    "description": "Part of a summary list about a finished room: the largest number of people who listened at the same time. Appears in a list such as “12 lines, up to 6 listeners, 14 min”."
+  },
+  "ended.export": {
+    "message": "Save transcript",
+    "description": "Button that opens the export options (subtitles, text, spreadsheet) for a finished room."
+  },
+  "ended.closedTitle": {
+    "message": "The room has ended",
+    "description": "Title shown to a listener when the speaker closed the room."
+  },
+  "ended.closedBody": {
+    "message": "{count, plural, one {Thanks for listening. You can save the # line you received.} other {Thanks for listening. You can save the # lines you received.}}",
+    "description": "Shown to a listener after the speaker closed the room, when captions were received. {count} is the number of caption lines."
+  },
+  "ended.closedBodyEmpty": {
+    "message": "The speaker closed the room before saying anything.",
+    "description": "Shown to a listener after the speaker closed the room and no captions were received."
+  },
+  "ended.leftTitle": {
+    "message": "You left the room",
+    "description": "Title shown to a listener after they pressed “Leave”."
+  },
+  "ended.leftBody": {
+    "message": "{count, plural, one {You can save the # line you received, or go back in.} other {You can save the # lines you received, or go back in.}}",
+    "description": "Shown to a listener after leaving a room in which captions were received. {count} is the number of caption lines."
+  },
+  "ended.leftBodyEmpty": {
+    "message": "You can go back in while the room is still open.",
+    "description": "Shown to a listener after leaving a room before any captions arrived."
+  },
+  "ended.fullTitle": {
+    "message": "This room is full",
+    "description": "Title shown to a listener who could not get in because the room has reached its maximum number of listeners."
+  },
+  "ended.fullBody": {
+    "message": "The room has reached its limit of listeners. Try again in a moment.",
+    "description": "Explanation under “This room is full”."
+  },
+  "ended.fullBodyEmpty": {
+    "message": "The room has reached its limit of listeners. Try again in a moment.",
+    "description": "Explanation under “This room is full” when no captions were received."
+  },
+  "ended.rejoin": {
+    "message": "Rejoin",
+    "description": "Button for a listener who left: go back into the same room."
+  },
+  "ended.back": {
+    "message": "Back to Rooms",
+    "description": "Link from a finished room back to the Rooms start screen. “Rooms” is the name of this part of the app."
+  },
+  "export.title": {
+    "message": "Live room",
+    "description": "Fallback title of an exported transcript when the room has no name."
+  },
+  "join.title": {
+    "message": "Join a room",
+    "description": "Title of the card for someone who received a room code."
+  },
+  "join.lead": {
+    "message": "Got a code from the speaker? Enter it to read what they say, live, in your language. It’s free.",
+    "description": "One or two sentences under “Join a room” saying what happens and that it is free."
+  },
+  "join.code": {
+    "message": "Room code",
+    "description": "Label of the field where a listener types the room code."
+  },
+  "join.placeholder": {
+    "message": "ABCD-EFGH",
+    "description": "Greyed-out pattern inside the empty room-code field showing its shape: four characters, a dash, four characters. Keep Latin capital letters."
+  },
+  "join.hint": {
+    "message": "Eight letters and numbers. You can also paste the whole invitation link.",
+    "description": "Help text under the room-code field."
+  },
+  "join.empty": {
+    "message": "Enter the room code first.",
+    "description": "Error under the room-code field when “Join” was pressed with nothing typed."
+  },
+  "join.invalid": {
+    "message": "That doesn’t look like a room code. It has eight letters and numbers, like K7QF-3MXD.",
+    "description": "Error under the room-code field when what was typed cannot be a room code. Keep the example code as it is."
+  },
+  "join.go": {
+    "message": "Join",
+    "description": "Button that takes the listener to the room whose code they typed."
+  },
+  "join.scan": {
+    "message": "Scan a code",
+    "description": "Button that opens the camera to scan a room’s QR code."
+  },
+  "join.badTitle": {
+    "message": "That link doesn’t hold a room code",
+    "description": "Headline when an invitation link was opened but its room code is damaged or incomplete."
+  },
+  "join.badBody": {
+    "message": "Ask the speaker for the code again, or type it in yourself.",
+    "description": "Explanation under “That link doesn’t hold a room code”."
+  },
+  "join.enterCode": {
+    "message": "Enter a code",
+    "description": "Button that leads to the screen where a room code can be typed."
+  },
+  "join.invited": {
+    "message": "You’re invited to a live room",
+    "description": "Headline of the first screen a listener sees after scanning the QR code or opening the invitation link."
+  },
+  "join.invitedLead": {
+    "message": "Read what the speaker says, as they say it, in your own language.",
+    "description": "Sentence under “You’re invited to a live room”."
+  },
+  "join.lang": {
+    "message": "I want to read in",
+    "description": "Small label above the name of the language the listener wants, on a button that opens the language list. The language name follows on its own line, e.g. “I want to read in / हिन्दी”."
+  },
+  "join.langLabel": {
+    "message": "I want to read in {language}. Change language",
+    "description": "Screen-reader label of the button that chooses the listener’s language. {language} is a language name."
+  },
+  "join.langTitle": {
+    "message": "Which language do you want?",
+    "description": "Title of the language list a listener opens to choose the language of their captions."
+  },
+  "join.enter": {
+    "message": "Join the room",
+    "description": "Main button of the listener’s first screen."
+  },
+  "join.joining": {
+    "message": "Joining…",
+    "description": "Label of the join button while the connection is being set up."
+  },
+  "join.free": {
+    "message": "Free. Nothing to install, no account. The translation is made on your own phone.",
+    "description": "Reassurance under the “Join the room” button, next to a shield icon."
+  },
+  "join.other": {
+    "message": "Not your room? Enter another code",
+    "description": "Link under the join button for someone who opened the wrong invitation."
+  },
+  "listen.untitled": {
+    "message": "Live room",
+    "description": "Title of the listener screen when the speaker gave the room no name."
+  },
+  "listen.leave": {
+    "message": "Leave",
+    "description": "Button in the top bar of the listener screen: leave the room. Short."
+  },
+  "listen.lang": {
+    "message": "Captions in",
+    "description": "Small label above the listener’s language on the button that changes it while listening. The language name follows on its own line."
+  },
+  "listen.langLabel": {
+    "message": "Captions in {language}. Change language",
+    "description": "Screen-reader label of the button that changes the caption language while listening. {language} is a language name."
+  },
+  "listen.speak": {
+    "message": "Read aloud",
+    "description": "Toggle button on the listener screen: when on, each finished caption is spoken by this phone. Short."
+  },
+  "listen.speakHint": {
+    "message": "Hear each finished line on this device. Use headphones in a quiet room.",
+    "description": "Tooltip of the “Read aloud” toggle."
+  },
+  "listen.original": {
+    "message": "Original",
+    "description": "Toggle button on the listener screen: when on, the speaker’s original words are shown under each translation. One word."
+  },
+  "listen.originalHint": {
+    "message": "Also show what the speaker said in their own language",
+    "description": "Tooltip of the “Original” toggle."
+  },
+  "listen.size": {
+    "message": "Caption size",
+    "description": "Screen-reader name of the pair of buttons that make the captions smaller or larger."
+  },
+  "listen.smaller": {
+    "message": "Smaller captions",
+    "description": "Label of the button that makes the captions smaller."
+  },
+  "listen.larger": {
+    "message": "Larger captions",
+    "description": "Label of the button that makes the captions larger."
+  },
+  "listen.sizeGlyph": {
+    "message": "A",
+    "description": "A single letter drawn small on the “smaller captions” button and large on the “larger captions” button. Use the first letter of your alphabet, e.g. “अ”, “あ”, “ا”."
+  },
+  "listen.joining": {
+    "message": "Joining the room…",
+    "description": "Shown with a spinner while the listener’s phone connects to the room."
+  },
+  "listen.waitingTitle": {
+    "message": "Waiting for the speaker",
+    "description": "Headline on the listener screen when connected but the speaker has not said anything yet."
+  },
+  "listen.waitingBody": {
+    "message": "They will speak {language}. Captions will appear here in {mine} as soon as they start. Keep this page open.",
+    "description": "Shown under “Waiting for the speaker”. {language} is the speaker’s language and {mine} the listener’s language, each written in its own script."
+  },
+  "listen.waitingBodyPlain": {
+    "message": "Captions will appear here as soon as they start. Keep this page open.",
+    "description": "Shown under “Waiting for the speaker” when the speaker’s language is not known yet."
+  },
+  "listen.speakingNow": {
+    "message": "Being said right now:",
+    "description": "Screen-reader prefix of the small box showing the words the speaker is saying at this moment, before the sentence is finished and translated."
+  },
+  "listen.reconnecting": {
+    "message": "The connection dropped. Getting you back in…",
+    "description": "Warning on the listener screen while the phone tries to reconnect to the room."
+  },
+  "listen.reconnectingTry": {
+    "message": "The connection dropped. Getting you back in… (try {attempt} of {of})",
+    "description": "Warning on the listener screen while reconnecting. {attempt} and {of} are numbers, e.g. “try 2 of 5”."
+  },
+  "listen.untranslated": {
+    "message": "Not translated",
+    "description": "Small warning tag on a caption that is shown in the speaker’s language because translating it failed."
+  },
+  "listen.mtFailed": {
+    "message": "Some lines could not be translated.",
+    "description": "Start of an error message on the listener screen when translation failed for an unknown reason."
+  },
+  "listen.mtFallback": {
+    "message": "They are shown as the speaker said them.",
+    "description": "Added after an error message about translation: untranslated captions appear in the speaker’s language."
+  },
+  "listen.endedChip": {
+    "message": "Ended",
+    "description": "Small status tag on the listener screen after the speaker closed the room. One word."
+  },
+  "listen.leftChip": {
+    "message": "You left",
+    "description": "Small status tag on the listener screen after the listener left the room."
+  },
+  "listen.errorChip": {
+    "message": "Not connected",
+    "description": "Small status tag on the listener screen when the room cannot be reached."
+  },
+  "listen.errorTitle": {
+    "message": "Couldn’t get into the room",
+    "description": "Title of the error card on the listener screen when joining or reconnecting failed."
+  },
+  "error.notFound": {
+    "message": "No room is open with this code. Check the code, or ask the speaker whether the room has started.",
+    "description": "Error for a listener: nobody is hosting a room with the code they entered."
+  },
+  "error.badCode": {
+    "message": "That isn’t a valid room code.",
+    "description": "Error for a listener: the room code is malformed."
+  },
+  "error.taken": {
+    "message": "That room code is already in use. Please try again.",
+    "description": "Error for a host: the room could not be opened because its code collided with another room."
+  },
+  "error.network": {
+    "message": "Couldn’t connect. Check your internet connection and try again.",
+    "description": "Error for hosts and listeners: the network or the meeting-point server could not be reached."
+  },
+  "error.timeout": {
+    "message": "The room didn’t answer in time. Try again.",
+    "description": "Error for a listener: the host’s device did not respond."
+  },
+  "error.unsupported": {
+    "message": "This browser can’t connect to rooms. Try a current version of Chrome, Safari, Edge or Firefox.",
+    "description": "Error: the browser lacks the technology rooms need. Keep the browser names."
+  },
+  "error.version": {
+    "message": "This room was started with a different version of the app. Reload this page and try again.",
+    "description": "Error for a listener whose app version does not match the host’s."
+  },
+  "error.full": {
+    "message": "This room has reached its limit of listeners.",
+    "description": "Error for a listener: the room is full."
+  },
+  "error.load": {
+    "message": "A part of the app could not be loaded. Check your connection and try again.",
+    "description": "Error: a code file needed for rooms failed to download."
+  },
+  "error.box": {
+    "message": "Couldn’t reach the offline box. Make sure this device is on the box’s network, or choose “Over the internet”.",
+    "description": "Error for a host who chose the offline box. “Over the internet” must match the option with that name."
+  },
+  "error.generic": {
+    "message": "Something went wrong with the room. Please try again.",
+    "description": "Fallback error for anything unexpected in rooms."
+  },
+  "scan.title": {
+    "message": "Scan a room code",
+    "description": "Title of the panel that shows the camera picture for scanning a QR code."
+  },
+  "scan.view": {
+    "message": "Camera picture",
+    "description": "Screen-reader name of the live camera picture in the scan panel."
+  },
+  "scan.starting": {
+    "message": "Starting the camera…",
+    "description": "Shown in the scan panel while the camera is switching on."
+  },
+  "scan.hint": {
+    "message": "Point the camera at the room’s QR code.",
+    "description": "Instruction under the camera picture."
+  },
+  "scan.other": {
+    "message": "That QR code isn’t a room. Point at the code the speaker is showing.",
+    "description": "Shown when the camera sees a QR code that does not contain a room invitation."
+  },
+  "scan.type": {
+    "message": "Type the code instead",
+    "description": "Button that closes the camera panel so the room code can be typed."
+  },
+  "scan.denied": {
+    "message": "The camera is blocked",
+    "description": "Headline in the scan panel when the browser refused camera access."
+  },
+  "scan.deniedBody": {
+    "message": "Allow the camera for this site in your browser’s settings, or close this and type the room code.",
+    "description": "Explanation under “The camera is blocked”."
+  },
+  "scan.failed": {
+    "message": "The camera didn’t start",
+    "description": "Headline in the scan panel when the camera could not be opened for another reason."
+  },
+  "scan.failedBody": {
+    "message": "Another app may be using it. Close this and type the room code instead.",
+    "description": "Explanation under “The camera didn’t start”."
+  }
+}

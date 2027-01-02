@@ -219,6 +219,15 @@ export function swap(parent, children) {
   return parent;
 }
 
+/**
+ * A line of small facts ("5 lines · 3 min"), each its own element so nothing is glued into a sentence;
+ * the separators are drawn by the stylesheet and never start a wrapped line.
+ * @param {Array<string|Node|null|undefined|false>} items
+ */
+export function factLine(items) {
+  return h('span.library-facts', [h('span.library-facts-in', items.filter(Boolean).map((item) => h('span', [item])))]);
+}
+
 /** `en|hi` → ['en', 'hi'] @param {string} pair @returns {[string, string]} */
 export function splitPair(pair) {
   const [from = '', to = ''] = String(pair || '').split('|');

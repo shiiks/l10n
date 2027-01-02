@@ -1,0 +1,134 @@
+{
+  "title": {
+    "message": "Say it yourself",
+    "description": "Title of the pronunciation coach: a panel where the user hears a translated phrase, says it aloud in the other language and sees how much of it was understood. Keep it short (a dialog title)."
+  },
+  "voice.listen": {
+    "message": "Listen",
+    "description": "Button in the pronunciation coach: plays the phrase aloud at normal speed. One or two words."
+  },
+  "voice.slow": {
+    "message": "Slowly",
+    "description": "Button in the pronunciation coach, next to 'Listen': plays the phrase aloud at a slower speed so each word can be heard. One word if possible."
+  },
+  "voice.none": {
+    "message": "This device has no voice for {language}, so the phrase can't be played here.",
+    "description": "Note shown in place of the 'Listen' and 'Slowly' buttons when the device cannot speak the phrase's language. {language} is a language name, e.g. 'Tamil'."
+  },
+  "turn.title": {
+    "message": "Your turn",
+    "description": "Small heading above the microphone button in the pronunciation coach: now the user says the phrase."
+  },
+  "mic.start": {
+    "message": "Start saying the phrase",
+    "description": "Accessible label of the round microphone button in the pronunciation coach when it is not listening. Not visible; read by screen readers."
+  },
+  "mic.stop": {
+    "message": "Stop listening",
+    "description": "Accessible label of the round microphone button in the pronunciation coach while it is listening. Not visible; read by screen readers."
+  },
+  "status.idle": {
+    "message": "Tap the microphone and say it in {language}.",
+    "description": "Instruction next to the microphone button before the first attempt. {language} is the language of the phrase, e.g. 'Hindi'."
+  },
+  "status.again": {
+    "message": "Tap the microphone to try again.",
+    "description": "Instruction next to the microphone button after an attempt has been scored."
+  },
+  "status.listening": {
+    "message": "Listening — say it now.",
+    "description": "Status next to the microphone button while the app is listening to the user saying the phrase."
+  },
+  "status.checking": {
+    "message": "One moment…",
+    "description": "Short status shown while the pronunciation coach is getting ready or working out what it heard."
+  },
+  "status.silent": {
+    "message": "We didn't hear anything. Tap the microphone and try a little closer to it.",
+    "description": "Status next to the microphone button when listening ended and no speech was recognised."
+  },
+  "score": {
+    "message": "{score} understood",
+    "description": "Accessible description of the score ring in the pronunciation coach. {score} is an already formatted percentage such as '86%': the share of the phrase that speech recognition understood."
+  },
+  "legend.said": {
+    "message": "heard",
+    "description": "Legend under the phrase in the pronunciation coach, next to a solid underline sample: words marked this way were understood. Lower case, one word."
+  },
+  "legend.missed": {
+    "message": "not heard yet",
+    "description": "Legend under the phrase in the pronunciation coach, next to a dotted underline sample: words marked this way were not understood. Lower case, very short."
+  },
+  "summary": {
+    "message": "{total, plural, one {{said} of # word heard.} other {{said} of # words heard.}}",
+    "description": "Screen-reader summary of an attempt in the pronunciation coach. {said} is how many words of the phrase were understood, {total} how many words the phrase has."
+  },
+  "missedWords": {
+    "message": "Not heard yet:",
+    "description": "Screen-reader label followed by the list of words of the phrase that were not understood. The words follow in the phrase's own language."
+  },
+  "heard": {
+    "message": "We heard",
+    "description": "Small label above the text that speech recognition produced from the user's attempt, in the pronunciation coach. The recognised text follows on the next line, in the phrase's language."
+  },
+  "cheer.great": {
+    "message": "That came across clearly.",
+    "description": "One line of encouragement in the pronunciation coach when nearly the whole phrase was understood (90% or more). Warm and plain, never childish or patronising."
+  },
+  "cheer.good": {
+    "message": "Nearly there — most of it came across.",
+    "description": "One line of encouragement in the pronunciation coach when most of the phrase was understood (70–89%). Warm and plain, never patronising."
+  },
+  "cheer.close": {
+    "message": "A good start. Listen once more, then go for the dotted words.",
+    "description": "One line of encouragement in the pronunciation coach when about half of the phrase was understood (40–69%). 'The dotted words' are the words of the phrase shown with a dotted underline because they were not understood."
+  },
+  "cheer.again": {
+    "message": "That one got away. Play it slowly and say it along with the voice.",
+    "description": "One line of encouragement in the pronunciation coach when little of the phrase was understood (under 40%). Kind, practical, never blaming the speaker."
+  },
+  "best": {
+    "message": "Best so far: {score}",
+    "description": "Small badge in the pronunciation coach showing the highest score reached while this panel has been open. {score} is an already formatted percentage such as '92%'."
+  },
+  "retry": {
+    "message": "Try again",
+    "description": "Button in the pronunciation coach: listen to the user saying the phrase once more."
+  },
+  "only.title": {
+    "message": "Listen and repeat",
+    "description": "Small heading in the pronunciation coach shown instead of 'Your turn' when the app cannot listen to the user, so practice is by listening only."
+  },
+  "only.browser": {
+    "message": "This browser can't recognise speech, so we can't check how you say it — play the phrase and repeat it aloud.",
+    "description": "One-sentence explanation in the pronunciation coach when the browser has no speech recognition at all."
+  },
+  "only.language": {
+    "message": "Speech recognition isn't available for {language} here, so we can't check how you say it — play the phrase and repeat it aloud.",
+    "description": "One-sentence explanation in the pronunciation coach when speech recognition exists but not for the phrase's language. {language} is a language name, e.g. 'Maithili'."
+  },
+  "only.local": {
+    "message": "Checking how you say it would send audio off this device, which you have switched off — play the phrase and repeat it aloud.",
+    "description": "One-sentence explanation in the pronunciation coach when the user has chosen to keep all data on the device and no on-device speech recognition exists for this language."
+  },
+  "only.key": {
+    "message": "Checking how you say it in {language} needs a speech service that isn't set up yet. Until then, play the phrase and repeat it aloud.",
+    "description": "Explanation in the pronunciation coach when speech recognition for this language needs an API key that has not been entered. {language} is a language name. A button 'Set up in Settings' follows."
+  },
+  "only.settings": {
+    "message": "Set up in Settings",
+    "description": "Button under the explanation that a speech service needs setting up; opens the engines section of Settings."
+  },
+  "problem.denied": {
+    "message": "The microphone is blocked for this site. Tap the lock or settings icon next to the address, allow the microphone, then try again.",
+    "description": "Message in the pronunciation coach when the browser refused microphone access. Tells the user how to allow it."
+  },
+  "problem.nomic": {
+    "message": "No microphone was found. Connect one, or check that another app isn't using it, then try again.",
+    "description": "Message in the pronunciation coach when the device has no usable microphone."
+  },
+  "problem.offline": {
+    "message": "You're offline. Checking how you say it needs a connection here — listening still works.",
+    "description": "Message in the pronunciation coach when there is no internet connection and speech recognition needs one. 'Listening' means playing the phrase aloud."
+  }
+}

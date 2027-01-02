@@ -4,7 +4,7 @@ import { t, i18n, fmt } from '../../../core/i18n.js';
 import { tmStorage } from '../../../core/db.js';
 import { debounce, downloadFile, stamp } from '../../../core/util.js';
 import { icon } from '../../icons.js';
-import { fold, pairLabel, searchBox, emptyState, pagedList, featureSwitch, fileButton, splitPair, onTab } from './common.js';
+import { fold, factLine, pairLabel, searchBox, emptyState, pagedList, featureSwitch, fileButton, splitPair, onTab } from './common.js';
 
 /** @typedef {import('../library.js').TabContext} TabContext */
 /** @typedef {import('../../../l10n/tm.js').TmEntry} TmEntry */
@@ -116,14 +116,14 @@ export default async function renderMemory(panel, ctx) {
       h('div.row-main', [
         h('p.library-entry-source.text', { lang: from, dir: 'auto' }, entry.source),
         h('p.library-entry-target.text', { lang: to, dir: 'auto' }, entry.target),
-        h('div.library-facts', [
-          h('span', [pairLabel(app, from, to)]),
-          entry.updatedAt ? h('span', t('library.memory.lastUsed', { when: fmt.relative(entry.updatedAt) })) : null,
-          entry.uses > 1 ? h('span', t('library.memory.uses', { count: entry.uses })) : null,
-          entry.engine === 'tmx' ? h('span', t('library.memory.imported')) : null,
+        factLine([
+          pairLabel(app, from, to),
+          entry.updatedAt ? t('library.memory.lastUsed', { when: fmt.relative(entry.updatedAt) }) : null,
+          entry.uses > 1 ? t('library.memory.uses', { count: entry.uses }) : null,
+          entry.engine === 'tmx' ? t('library.memory.imported') : null,
         ]),
       ]),
-      h('button.btn.btn-icon.library-danger', { type: 'button', 'aria-label': t('library.memory.delete.named', { text: entry.source }), title: t('common.delete'), onclick: () => remove(entry) }, [icon('trash')]),
+      h('button.btn.btn-ghost.btn-icon.library-quiet', { type: 'button', 'aria-label': t('library.memory.delete.named', { text: entry.source }), title: t('common.delete'), onclick: () => remove(entry) }, [icon('trash')]),
     ]);
   }
 

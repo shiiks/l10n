@@ -158,3 +158,17 @@ export function loadScript(url) {
 export function vendorUrl(file) {
   return new URL(`../../vendor/${file}`, import.meta.url).href;
 }
+
+/**
+ * Whose servers the browser's own speech services use when they do not run on the device. Chrome sends speech
+ * to Google; other browsers use their maker's service, which this app cannot name with certainty.
+ * @returns {'google'|'vendor'}
+ */
+export function browserCloud() {
+  const nav = typeof navigator === 'undefined' ? null : /** @type {any} */ (navigator);
+  if (!nav) return 'vendor';
+  const brands = nav.userAgentData?.brands;
+  if (Array.isArray(brands) && brands.length) return brands.some((entry) => entry.brand === 'Google Chrome') ? 'google' : 'vendor';
+  const agent = String(nav.userAgent || '');
+  return /Chrome\//.test(agent) && !/Edg\/|OPR\/|SamsungBrowser|YaBrowser|Brave/.test(agent) ? 'google' : 'vendor';
+}

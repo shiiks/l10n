@@ -355,6 +355,7 @@ export class RoomHost extends Emitter {
     /** @type {string|null} */
     this._code = null;
     this._open = false;
+    this._opening = false;
     this._pingTimer = null;
     /** @type {Array<() => void>} */
     this._offs = [];
@@ -395,23 +396,28 @@ export class RoomHost extends Emitter {
     if (this._open || this._opening) throw roomError('already-open');
     if (!isLang(info?.lang)) throw roomError('bad-lang');
     this._opening = true;
-    try {
-      this._offs.push(
-        listen(this._transport, 'connection', (peer) => this._onConnection(peer)),
-        listen(this._transport, 'error', (err) => this.emit('error', { code: err?.code || 'network', message: String(err?.message || '') })),
-      );
-      this._code = await this._claimCode(info.code);
-    } catch (err) {
-      this._unlisten();
-      throw err;
-    } finally {
-      this._opening = false;
-    }
+    // The room exists from here on: a hub replays guests that were already waiting while listen() is still pending.
     this._room = {
       name: capCodePoints(String(info.name ?? '').trim(), LIMITS.nameCodePoints),
       lang: info.lang,
       startedAt: this._clock.now(),
     };
+    try {
+      this._offs.push(
+        listen(this._transport, 'connection', (peer) => this._onConnection(peer)),
+        listen(this._transport, 'error', (err) => this.emit('error', {
+          code: err?.code || 'network', message: String(err?.message || ''), recoverable: err?.recoverable === true,
+        })),
+      );
+      this._code = await this._claimCode(info.code);
+    } catch (err) {
+      this._unlisten();
+      for (const link of [...this._links.values()]) this._drop(link, false);
+      this._room = null;
+      throw err;
+    } finally {
+      this._opening = false;
+    }
     this._open = true;
     this._schedulePing();
     return this._code;
@@ -553,7 +559,7 @@ export class RoomHost extends Emitter {
 
   /** @param {RoomPeer} peer */
   _onConnection(peer) {
-    if (!this._open) { peer.close(); return; }
+    if (!this._open && !this._opening) { peer.close(); return; }
     const earlier = this._links.get(peer.id);
     if (earlier) this._drop(earlier, true);
     const now = this._clock.now();

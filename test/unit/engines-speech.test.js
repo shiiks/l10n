@@ -53,6 +53,11 @@ const flush = async (rounds = 3) => {
 const fakeStore = (values = {}) => ({ get: (path) => values[path] });
 
 /** Replace a global for one test. */
+// The engines are exercised as Chrome runs them unless a test installs another browser: there the speech
+// services of the browser are Google's.
+const CHROME = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36';
+Object.defineProperty(globalThis, 'navigator', { value: { userAgent: CHROME, language: 'en-US', languages: ['en-US'], onLine: true }, configurable: true, writable: true });
+
 function setGlobal(t, name, value) {
   const had = Object.getOwnPropertyDescriptor(globalThis, name);
   Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
@@ -1639,4 +1644,25 @@ test('engines work with the real language registry', { skip: existsSync(REAL_REG
   assert.equal(browser.supports('hi'), true);
   assert.equal(browser.supports('ja'), true);
   assert.equal(browser.where(fakeStore(), { lang: 'hi' }), 'device');
+});
+
+
+test('browser speech services are named truthfully: Google in Chrome, the browser maker elsewhere', async (t) => {
+  const { browserCloud } = await import('../../web/js/core/util.js');
+  assert.equal(browserCloud(), 'google');
+  const agents = {
+    edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0',
+    safari: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.2 Safari/605.1.15',
+    firefox: 'Mozilla/5.0 (X11; Linux x86_64; rv:160.0) Gecko/20100101 Firefox/160.0',
+    samsung: 'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/30.0 Chrome/150.0.0.0 Mobile Safari/537.36',
+  };
+  for (const [name, userAgent] of Object.entries(agents)) {
+    setGlobal(t, 'navigator', { userAgent });
+    assert.equal(browserCloud(), 'vendor', name);
+  }
+  // Where the browser lists its brands, they decide: a Chromium browser that is not Chrome is not Google's cloud.
+  setGlobal(t, 'navigator', { userAgent: CHROME, userAgentData: { brands: [{ brand: 'Chromium', version: '159' }, { brand: 'Microsoft Edge', version: '159' }] } });
+  assert.equal(browserCloud(), 'vendor');
+  setGlobal(t, 'navigator', { userAgent: CHROME, userAgentData: { brands: [{ brand: 'Chromium', version: '159' }, { brand: 'Google Chrome', version: '159' }] } });
+  assert.equal(browserCloud(), 'google');
 });

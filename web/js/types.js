@@ -51,8 +51,11 @@
 
 /**
  * Where each stage of the pipeline sends data; drives the privacy route shown in the UI.
- * @typedef {'device'|'google'|'gemini'|'anthropic'|'bhashini'|'box'} Where
- * @typedef {{stt: {id:string, where:Where}|null, mt: {id:string, where:Where}|null, tts: {id:string, where:Where}|null}} PrivacyRoute
+ * @typedef {'device'|'google'|'gemini'|'anthropic'|'bhashini'|'box'|'vendor'|'mymemory'} Where
+ *   'vendor': the speech service of the browser's maker (in Chrome that is 'google'); 'mymemory': the second free
+ *   translation service, used only when the first one fails and the fallback is switched on
+ * @typedef {{id: string, where: Where, also?: Where}} RouteStage   also: a second place the data may go (a fallback service)
+ * @typedef {{stt: RouteStage|null, mt: RouteStage|null, tts: RouteStage|null}} PrivacyRoute
  */
 
 /**

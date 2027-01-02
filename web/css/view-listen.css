@@ -1,5 +1,8 @@
 /* listen view styles. Tokens and components come from ../tokens.css and ../components.css. */
 
+/* the view's buttons in the top bar stay on one line */
+.listen-actions { display: flex; flex-wrap: nowrap; gap: var(--s-1); }
+
 /* ---- frame: head, captions (their own scroller), dock — the page itself does not scroll ---------- */
 .listen {
   --cap-scale: 1;
@@ -41,7 +44,8 @@
 .listen-empty.listen-drop { margin: var(--s-3); border: 2px dashed var(--line-strong); border-radius: var(--r-lg); }
 .listen-wait-eq { block-size: 1.75rem; color: var(--b); }
 
-.listen-caps { min-block-size: 0; gap: var(--s-2); padding: var(--s-4) var(--s-5) var(--s-5); }
+/* sits at the bottom while there is room, and grows downwards (scrollable) once there is not */
+.listen-caps { flex: none; min-block-size: 0; margin-block-start: auto; justify-content: flex-start; gap: var(--s-2); padding: var(--s-4) var(--s-5) var(--s-5); }
 .listen .cap { opacity: 1; }
 .listen .cap-src { display: block; font-size: calc(var(--fs-4) * var(--cap-scale)); color: var(--text-3); }
 .listen .cap-tgt { display: block; min-block-size: calc(1em * var(--lh-say, 1.28)); font-size: calc(var(--fs-caption) * var(--cap-scale)); color: var(--text-2); overflow-wrap: anywhere; transition: color var(--dur-3); }
@@ -58,8 +62,7 @@
 .listen-pending i:nth-child(2) { animation-delay: .18s; }
 .listen-pending i:nth-child(3) { animation-delay: .36s; }
 
-.listen-jump { position: absolute; inset-block-end: var(--s-3); inset-inline-start: 50%; transform: translateX(-50%); min-block-size: 2.75rem; padding-inline: var(--s-4); box-shadow: var(--shadow-2); animation: pop var(--dur-2) var(--ease) both; }
-.listen-jump:dir(rtl) { transform: translateX(50%); }
+.listen-jump { position: absolute; inset-block-end: var(--s-3); inset-inline: 0; margin-inline: auto; inline-size: fit-content; max-inline-size: calc(100% - 2 * var(--s-4)); min-block-size: 2.75rem; padding-inline: var(--s-4); box-shadow: var(--shadow-2); animation: pop var(--dur-2) var(--ease) both; }
 
 .listen-veil { position: absolute; inset: var(--s-2); z-index: 3; display: none; place-content: center; justify-items: center; gap: var(--s-3); border: 2px dashed var(--a); border-radius: var(--r-lg); background: var(--a-soft); color: var(--a-ink); font-size: var(--fs-5); font-weight: 700; text-align: center; pointer-events: none; }
 .listen-veil .icon { inline-size: 2.2rem; block-size: 2.2rem; }
@@ -71,9 +74,9 @@
 .listen-player { display: grid; gap: var(--s-3); min-inline-size: 0; }
 .listen-frame { display: grid; margin-inline: 0; color: var(--on-fill); container-type: inline-size; }
 .listen-frame .listen-video { display: block; inline-size: 100%; max-block-size: 34dvh; object-fit: contain; grid-area: 1 / 1; }
-.listen-art { grid-area: 1 / 1; display: none; place-content: center; justify-items: center; gap: var(--s-3); padding: var(--s-5) var(--s-4) 4.25rem; }
-.listen-art-mark { inline-size: 4.5rem; block-size: 4.5rem; display: grid; place-items: center; border-radius: var(--r-xl); background: var(--grad); box-shadow: var(--glow); }
-.listen-art-mark .icon { inline-size: 2.1rem; block-size: 2.1rem; }
+.listen-art { grid-area: 1 / 1; display: none; grid-auto-flow: column; place-content: start center; align-items: center; gap: var(--s-4); padding: var(--s-4) var(--s-4) 8rem; }
+.listen-art-mark { inline-size: 3.25rem; block-size: 3.25rem; display: grid; place-items: center; border-radius: var(--r-lg); background: var(--grad); box-shadow: var(--glow); }
+.listen-art-mark .icon { inline-size: 1.6rem; block-size: 1.6rem; }
 .listen-art-eq { block-size: 1.4rem; opacity: .85; }
 .listen-art-eq i { animation-play-state: paused; }
 .listen-frame.is-playing .listen-art-eq i { animation-play-state: running; }
@@ -86,8 +89,12 @@
 .listen-file { display: flex; align-items: center; gap: var(--s-2); min-inline-size: 0; color: var(--text-2); font-size: var(--fs-3); font-weight: 600; }
 .listen-file-icon { display: inline-flex; color: var(--text-3); }
 .listen-file-name { flex: 1; min-inline-size: 0; }
-.listen-file-change { min-block-size: 2.75rem; flex: none; }
-.listen-mixer-grid { display: grid; gap: 0 var(--s-5); padding: var(--s-1) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.listen-file-change, .listen-mixer-open { min-block-size: 2.75rem; min-inline-size: 2.75rem; flex: none; }
+.listen-mixer-grid { display: grid; padding: var(--s-1) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+/* one column: the mixer lives in a sheet (button in the file row) so the captions keep their room */
+.listen-player .listen-mixer-grid { display: none; }
+.listen-file-change > span { display: none; }
+.listen-body.has-media .cap-tgt { font-size: calc(var(--fs-caption) * .72 * var(--cap-scale)); }
 .listen-mixer-row { display: flex; align-items: center; gap: var(--s-3); min-block-size: 3rem; min-inline-size: 0; }
 .listen-mixer-row + .listen-mixer-row { border-block-start: 1px solid var(--line); }
 .listen-mixer-row .label { display: inline-flex; align-items: center; gap: .4rem; flex: none; }
@@ -115,14 +122,14 @@
 @media (min-width: 64rem) {
   .listen-body.has-media { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--s-4); }
   .listen-body.has-media .listen-player { align-content: start; overflow-y: auto; }
-  .listen-body.has-media .cap-tgt { font-size: calc(var(--fs-caption) * .72 * var(--cap-scale)); }
   .listen-frame .listen-video { max-block-size: 52dvh; }
-  .listen-mixer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .listen-mixer-row + .listen-mixer-row { border-block-start: 0; }
+  .listen-player .listen-mixer-grid { display: grid; }
+  .listen-mixer-open { display: none; }
+  .listen-file-change > span { display: inline; }
+  .listen-file-change > .icon { display: none; }
 }
 @media (max-height: 44rem) {
   .listen-frame .listen-video { max-block-size: 26dvh; }
-  .listen-mixer-speak .hint { display: none; }
 }
 
 /* ---- stage mode: full-screen captions for an audience (colours come from .stage) ---------------- */

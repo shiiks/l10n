@@ -24,7 +24,7 @@
  * `where`: 'device', unless the voice that would speak is a remote one (`voice.localService === false`, e.g. the
  * "Google …" voices of desktop Chrome, which send the text to the vendor's servers): then 'google'.
  */
-import { AppError, clamp } from '../core/util.js';
+import { AppError, clamp, browserCloud } from '../core/util.js';
 import { getLang, resolveLang } from '../core/languages.js';
 
 /** Longest single utterance, in characters, for scripts written with spaces (about 12 s of speech). */
@@ -580,9 +580,10 @@ export function speaking() {
 // ---------------------------------------------------------------------------------------------
 
 /**
- * Where speech for `lang` is synthesised: 'google' when the voice that would speak is a remote one.
+ * Where speech for `lang` is synthesised: the browser maker's cloud when the voice that would speak is a remote one
+ * ('google' for Chrome and for voices named "Google …", 'vendor' otherwise).
  * @param {import('./registry.js').StoreLike|undefined} store @param {string|undefined} lang
- * @returns {'device'|'google'}
+ * @returns {'device'|'google'|'vendor'}
  */
 function whereFor(store, lang) {
   if (!lang) return 'device';
@@ -593,7 +594,7 @@ function whereFor(store, lang) {
     preferred = store?.get('audio.voices')?.[lang] || '';
   } catch { /* a store without these paths */ }
   const voice = chooseVoice(currentVoices(), speechLocale(lang), { preferred, localOnly });
-  return voice && voice.localService === false ? 'google' : 'device';
+  return voice && voice.localService === false ? (/^Google\b/.test(voice.name || '') ? 'google' : browserCloud()) : 'device';
 }
 
 /**

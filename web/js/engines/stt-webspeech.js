@@ -26,9 +26,9 @@
  *     is on-device recognition only.
  *
  * `where` is truthful: 'device' only while on-device recognition is known to be available for the language (then
- * listen() uses it), 'google' otherwise — the browser vendor's cloud recogniser, which is Google's in Chrome.
+ * listen() uses it); otherwise the browser maker's cloud recogniser: 'google' in Chrome, 'vendor' elsewhere.
  */
-import { AppError } from '../core/util.js';
+import { AppError, browserCloud } from '../core/util.js';
 import * as languages from '../core/languages.js';
 
 /** Pause between two healthy recognition sessions (v1 value: long enough for the browser to release the mic). */
@@ -234,16 +234,16 @@ export function resetOnDevice() {
 /**
  * Where the audio of `lang` is recognised. Truthful by construction: 'device' is only claimed for an answer the
  * browser has actually given, and listen() then uses on-device recognition. The first question about a language
- * starts the probe and answers 'google'; watchOnDevice() reports when that changes.
+ * starts the probe and answers with the cloud; watchOnDevice() reports when that changes.
  * @param {string|undefined} lang
- * @returns {'device'|'google'}
+ * @returns {'device'|'google'|'vendor'}
  */
 function whereFor(lang) {
   const tag = lang ? speechTag(lang) : null;
-  if (!tag) return 'google';
+  if (!tag) return browserCloud();
   const status = onDeviceKnown.get(tag);
-  if (status === undefined) { void onDevice(/** @type {string} */ (lang)); return 'google'; }
-  return status === 'available' ? 'device' : 'google';
+  if (status === undefined) { void onDevice(/** @type {string} */ (lang)); return browserCloud(); }
+  return status === 'available' ? 'device' : browserCloud();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -253,7 +253,7 @@ function whereFor(lang) {
 /**
  * @typedef {Object} FinalMeta
  * @property {string} lang                 the Web Speech tag that was recognised, e.g. 'hi-IN'
- * @property {'device'|'google'} where     where this utterance was recognised
+ * @property {'device'|'google'|'vendor'} where     where this utterance was recognised
  * @property {number} [confidence]         0..1 when the recogniser reports one (0 = not reported)
  * @property {number} [t0]                 wall-clock ms (Date.now() scale) of the start of the speech, where the
  * @property {number} [t1]                 browser reports timestamps (Chrome desktop 159+); t1 = its end
@@ -285,7 +285,7 @@ function whereFor(lang) {
  * @property {() => void} pause    release the recogniser (while the app speaks); nothing in flight is delivered
  * @property {() => void} resume   listen again after pause()
  * @property {ListenState} state
- * @property {'device'|'google'} where   where audio is being recognised right now
+ * @property {'device'|'google'|'vendor'} where   where audio is being recognised right now
  */
 
 /** @param {unknown} phrases @returns {string[]} trimmed, de-duplicated, capped */
@@ -441,7 +441,7 @@ function listen(store, opts) {
     /** @param {string} text @param {any} [result] @param {any} [alternative] */
     const deliver = (text, result, alternative) => {
       /** @type {FinalMeta} */
-      const meta = { lang: /** @type {string} */ (tag), where: local ? 'device' : 'google' };
+      const meta = { lang: /** @type {string} */ (tag), where: local ? 'device' : browserCloud() };
       if (typeof alternative?.confidence === 'number') meta.confidence = alternative.confidence;
       if (typeof result?.speechStartTime === 'number' && typeof result?.speechEndTime === 'number') {
         meta.t0 = Math.round(audioAt + result.speechStartTime * 1000);
@@ -609,7 +609,7 @@ function listen(store, opts) {
       schedule(RESUME_MS);
     },
     get state() { return state || 'starting'; },
-    get where() { return local ? 'device' : 'google'; },
+    get where() { return local ? 'device' : browserCloud(); },
   };
 
   // Start-up. Nothing is reported before the caller holds the handle.

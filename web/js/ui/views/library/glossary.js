@@ -4,7 +4,7 @@ import { t, i18n, fmt } from '../../../core/i18n.js';
 import { store } from '../../../core/store.js';
 import { debounce, uid, downloadFile, stamp, escapeRegExp } from '../../../core/util.js';
 import { icon } from '../../icons.js';
-import { fold, pairLabel, searchBox, emptyState, pagedList, featureSwitch, fileButton, glossaryChanged, onTab } from './common.js';
+import { fold, factLine, pairLabel, searchBox, emptyState, pagedList, featureSwitch, fileButton, glossaryChanged, onTab } from './common.js';
 import { DEMO_TRY_SENTENCE } from './seed.js';
 
 /** @typedef {import('../library.js').TabContext} TabContext */
@@ -144,13 +144,13 @@ export default async function renderGlossary(panel, ctx) {
             ? h('span.chip.chip-a', [icon('lock'), t('library.glossary.keep')])
             : h('span.library-term-target', { dir: 'auto', lang: term.tgtLang || null }, term.target),
         ]),
-        h('span.library-facts', [
-          h('span', [scopeLabel(term)]),
-          term.caseSensitive ? h('span', t('library.glossary.case.on')) : null,
+        factLine([
+          scopeLabel(term),
+          term.caseSensitive ? t('library.glossary.case.on') : null,
           term.note ? h('span.library-term-note', { dir: 'auto' }, term.note) : null,
         ]),
       ]),
-      h('button.btn.btn-icon.library-danger', { type: 'button', 'aria-label': t('library.glossary.delete.named', { term: term.source }), title: t('common.delete'), onclick: () => remove(term) }, [icon('trash')]),
+      h('button.btn.btn-ghost.btn-icon.library-quiet', { type: 'button', 'aria-label': t('library.glossary.delete.named', { term: term.source }), title: t('common.delete'), onclick: () => remove(term) }, [icon('trash')]),
     ]);
   }
 

@@ -80,7 +80,6 @@ export default {
       return undefined;
     }
 
-    ctx.setTitle(t(`settings.${current}.title`));
     const nav = h('nav.settings-nav', { 'aria-label': t('settings.nav.label') }, SECTIONS.map((section) => h('a', {
       href: `#/settings/${section.id}`,
       'aria-current': section.id === current ? 'true' : null,
@@ -90,7 +89,6 @@ export default {
     const host = h('div.settings-body');
     const pane = h('div.settings-pane', { dataset: { section: current } }, [
       h('header.settings-head', [
-        h('a.btn.btn-ghost.btn-sm.settings-back', { href: '#/settings' }, [icon('chevron-left', { class: 'icon-sm flip-rtl' }), t('settings.nav.all')]),
         h('h2.h-page', t(`settings.${current}.title`)),
         h('p.lead.settings-lead', t(`settings.${current}.lead`)),
       ]),
@@ -166,7 +164,7 @@ export default {
 /** Phones: every section with one line about what lives there. */
 function renderIndex() {
   return h('div.page', [
-    h('header.page-head', [h('h2.h-page', t('settings.index.title')), h('p.lead', t('settings.index.lead'))]),
+    h('header.page-head', [h('h2.sr-only', t('settings.index.title')), h('p.lead.settings-lead', t('settings.index.lead'))]),
     h('nav.card.settings-index', { 'aria-label': t('settings.nav.label') }, [
       h('div.list', SECTIONS.map((section) => h('a.row', { href: `#/settings/${section.id}`, dataset: { section: section.id } }, [
         h('div.avatar-mark', [icon(section.icon)]),

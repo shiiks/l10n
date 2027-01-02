@@ -181,7 +181,14 @@ export default {
       actions,
     ]);
     const live = h('div.sr-only', { role: 'status', 'aria-live': 'polite' });
-    const strip = h('div.textview-locale');
+    const stripMark = h('span.textview-locale-mark', { 'aria-hidden': 'true' });
+    const stripText = h('p.textview-locale-text');
+    const stripCopy = h('span.textview-convslot');
+    const adaptSwitch = /** @type {HTMLInputElement} */ (h('input.switch', {
+      type: 'checkbox', role: 'switch',
+      onchange: (event) => { store.set('features.adapt', event.target.checked); sync(); },
+    }));
+    const strip = h('div.textview-locale', [stripMark, stripText, stripCopy, h('label.textview-switch', [h('span.sr-only', t('text.locale.switch')), adaptSwitch])]);
     const examples = h('section.section.textview-examples', { hidden: true });
     const recent = h('section.section.textview-recent', { hidden: true });
 
@@ -252,6 +259,7 @@ export default {
       if (picked === to()) setTo(before !== 'auto' ? before : another(picked));     // choosing the other side's language exchanges them
       store.set('text.from', picked);
       sync();
+      fromSlot.querySelector('button')?.focus();
     }
 
     async function pickTo() {
@@ -261,6 +269,7 @@ export default {
       if (picked === from()) store.set('text.from', before);
       setTo(picked);
       sync();
+      toSlot.querySelector('button')?.focus();
     }
 
     /** Translate the other way: the translation becomes the text, the languages change places. */
@@ -323,23 +332,18 @@ export default {
       const on = adaptOn();
       const prefs = on ? readerPrefs() : null;
       const shown = !error && !pending && !stale ? conversions(result) : [];
-      strip.classList.toggle('is-off', !on);
-      mount(strip, [
-        h('span.textview-locale-mark', { 'aria-hidden': 'true' }, [icon(on ? 'globe' : 'ruler')]),
-        h('p.textview-locale-text', [
-          prefs ? t('text.locale.summary', conventions(prefs)) : t('text.locale.off'),
-          ' ',
-          prefs ? h('a.textview-link', { href: '#/settings/general' }, t('text.locale.change')) : null,
-        ]),
-        shown.length ? h('button.btn.btn-outline.textview-convcopy', { type: 'button', onclick: copyWithConversions }, [icon('copy', { class: 'icon-sm' }), t('text.locale.copy')]) : null,
-        h('label.textview-switch', [
-          h('span.sr-only', t('text.locale.switch')),
-          h('input.switch', {
-            type: 'checkbox', role: 'switch', checked: on,
-            onchange: (event) => { store.set('features.adapt', event.target.checked); sync(); },
-          }),
-        ]),
-      ]);
+      // Only what changed is redrawn, so the switch and the copy button keep the keyboard focus.
+      const summary = prefs ? t('text.locale.summary', conventions(prefs)) : t('text.locale.off');
+      const state = `${on}|${summary}`;
+      if (strip.dataset.state !== state) {
+        strip.dataset.state = state;
+        strip.classList.toggle('is-off', !on);
+        mount(stripMark, [icon(on ? 'globe' : 'ruler')]);
+        mount(stripText, [summary, ' ', prefs ? h('a.textview-link', { href: '#/settings/general' }, t('text.locale.change')) : null]);
+      }
+      adaptSwitch.checked = on;
+      if (!shown.length) clear(stripCopy);
+      else if (!stripCopy.firstChild) mount(stripCopy, [h('button.btn.btn-outline.textview-convcopy', { type: 'button', onclick: copyWithConversions }, [icon('copy', { class: 'icon-sm' }), t('text.locale.copy')])]);
     }
 
     /**
@@ -414,16 +418,23 @@ export default {
     function renderTone() {
       if (!toneOk) { clear(toneSlot); return; }
       const current = store.get('features.formality') || 'auto';
-      mount(toneSlot, [h('div.seg', { role: 'group', 'aria-label': t('text.tone.label') }, ['auto', 'formal', 'casual'].map((value) => h('button', {
-        type: 'button', 'aria-pressed': String(current === value), title: t(`text.tone.${value}Hint`),
-        onclick: () => { store.set('features.formality', value); renderTone(); sync(); },
-      }, t(`text.tone.${value}`))))]);
+      if (!toneSlot.firstChild) {
+        mount(toneSlot, [h('div.seg', { role: 'group', 'aria-label': t('text.tone.label') }, ['auto', 'formal', 'casual'].map((value) => h('button', {
+          type: 'button', 'data-tone': value, title: t(`text.tone.${value}Hint`),
+          onclick: () => { store.set('features.formality', value); sync(); },
+        }, t(`text.tone.${value}`))))]);
+      }
+      for (const button of toneSlot.querySelectorAll('[data-tone]')) button.setAttribute('aria-pressed', String(button.getAttribute('data-tone') === current));
     }
 
     // ---- input ----------------------------------------------------------------------------------
+    /** Grow the box with its text. Measured without the flex stretch, which would otherwise count as content. */
     function autosize() {
-      input.style.height = 'auto';
-      input.style.height = `${input.scrollHeight}px`;
+      input.style.flex = 'none';
+      input.style.height = '0px';
+      const needed = input.scrollHeight;
+      input.style.flex = '';
+      input.style.height = `${needed}px`;
     }
 
     function renderInput() {
@@ -569,7 +580,8 @@ export default {
       } catch (err) {
         if (!alive || request !== req) return;
         console.warn('[text] translation failed', err);
-        fail({ code: err?.code || 'generic', data: err?.data });
+        // Offline, even the session's own modules may be out of reach: that is a connection problem, not a bug.
+        fail({ code: err?.code || (navigator.onLine === false ? 'network' : 'generic'), data: err?.data });
       }
     }
 
@@ -706,17 +718,19 @@ export default {
     function renderActions() {
       const seg = result;
       const ready = Boolean(seg) && !error;
+      const focused = actions.contains(document.activeElement) ? document.activeElement.getAttribute('data-action') : null;
       actions.hidden = !ready;
       if (!ready) { clear(actions); return; }
       const quiet = (label, name, onclick, extra = {}) => h('button.btn.btn-ghost.btn-icon', { type: 'button', 'aria-label': label, title: label, onclick, ...extra }, [icon(name, extra['aria-pressed'] === 'true' && name === 'star' ? { class: 'icon-fill' } : {})]);
       mount(actions, [
-        h('button.btn.btn-primary.textview-copy', { type: 'button', 'aria-label': t('insight.action.copy'), title: t('insight.action.copy'), onclick: copy }, [icon('copy', { class: 'icon-sm' }), h('span.textview-copy-label', t('common.copy'))]),
+        h('button.btn.btn-primary.textview-copy', { type: 'button', 'data-action': 'copy', 'aria-label': t('insight.action.copy'), title: t('insight.action.copy'), onclick: copy }, [icon('copy', { class: 'icon-sm' }), h('span.textview-copy-label', t('common.copy'))]),
         quiet(t(speaking ? 'common.stop' : 'text.action.speak'), speaking ? 'stop' : 'volume', speak, { 'aria-pressed': String(speaking), 'data-action': 'speak' }),
         typeof navigator.share === 'function' ? quiet(t('common.share'), 'share', shareIt, { 'data-action': 'share' }) : null,
         quiet(t(seg.starred ? 'insight.action.unstar' : 'insight.action.star'), 'star', toggleStar, { 'aria-pressed': String(Boolean(seg.starred)), 'data-action': 'star' }),
         practiceOk ? quiet(t('insight.action.practice'), 'speech', practice, { 'data-action': 'practice' }) : null,
         quiet(t('insight.action.details'), 'info', () => openSegmentDetails(app, detailed(seg)), { 'data-action': 'details' }),
       ]);
+      if (focused) /** @type {HTMLElement|null} */ (actions.querySelector(`[data-action="${focused}"]`))?.focus();
     }
 
     /** The segment as the details sheet wants it: the language the text was found to be in, not 'auto'. @param {Segment} seg */

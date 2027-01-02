@@ -249,6 +249,29 @@ export function pickerRow(opts) {
   return h('button.row.settings-row', { type: 'button', dataset: data, onclick: opts.onClick }, inside);
 }
 
+/**
+ * An option whose value comes from a long list: title and hint like every other option, then a field-like button
+ * that shows the current value and opens the list.
+ * @param {{title: string, hint?: string, value: string, sid?: string, onClick: () => void}} opts
+ */
+export function pickerField(opts) {
+  const id = nextId('pf');
+  return h('div.settings-item.settings-choice', [
+    h('div.settings-choice-head', [
+      h('div.row-title', { id: `${id}-title` }, opts.title),
+      opts.hint ? h('div.row-sub', { id: `${id}-hint` }, opts.hint) : null,
+    ]),
+    h('button.input.settings-pickbtn', {
+      type: 'button', 'aria-haspopup': 'dialog', 'aria-labelledby': `${id}-title ${id}-value`,
+      'aria-describedby': opts.hint ? `${id}-hint` : null,
+      dataset: opts.sid ? { sid: opts.sid } : {}, onclick: opts.onClick,
+    }, [
+      h('span.settings-pickbtn-value', { id: `${id}-value` }, opts.value),
+      icon('chevron-down', { class: 'icon-sm settings-chevron' }),
+    ]),
+  ]);
+}
+
 /** Accent- and case-insensitive key for searching names in any script. @param {string} text */
 export function fold(text) {
   return String(text || '').normalize('NFKD').replace(/\p{M}+/gu, '').toLocaleLowerCase().replace(/[_/,.()\-–—]+/g, ' ').replace(/\s+/g, ' ').trim();

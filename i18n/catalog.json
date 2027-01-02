@@ -1429,6 +1429,1169 @@
     ],
     "plural": false
   },
+  "library.day.today": {
+    "message": "Today",
+    "description": "Heading above the sessions saved today in the History list.",
+    "args": [],
+    "plural": false
+  },
+  "library.day.yesterday": {
+    "message": "Yesterday",
+    "description": "Heading above the sessions saved yesterday in the History list.",
+    "args": [],
+    "plural": false
+  },
+  "library.error.storage": {
+    "message": "This browser is not letting l10n read its saved data — private windows and full storage can cause this. Try again, or open l10n in a normal window.",
+    "description": "Explanation under the headline 'The Library could not be opened', followed by a 'Try again' button.",
+    "args": [],
+    "plural": false
+  },
+  "library.error.title": {
+    "message": "The Library could not be opened",
+    "description": "Headline shown when saved data cannot be read from the device's storage.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.add": {
+    "message": "Add a term",
+    "description": "Button that opens the form for a new glossary term. Also the title of that form.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.case.on": {
+    "message": "Exact capitals",
+    "description": "On a glossary row: the term is matched only when capital and small letters are exactly as written. Keep short.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.delete.message": {
+    "message": "“{term}” will no longer be handled specially in translations.",
+    "description": "Text of the confirmation before deleting a glossary term. {term} is the term's text.",
+    "args": [
+      "term"
+    ],
+    "plural": false
+  },
+  "library.glossary.delete.named": {
+    "message": "Delete “{term}”",
+    "description": "Accessible name of the delete button on a glossary row. {term} is the term's text.",
+    "args": [
+      "term"
+    ],
+    "plural": false
+  },
+  "library.glossary.delete.title": {
+    "message": "Delete this term?",
+    "description": "Title of the confirmation before deleting a glossary term.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.deleted": {
+    "message": "Term deleted",
+    "description": "Short confirmation after a glossary term was deleted. An 'Undo' button follows it.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.edit": {
+    "message": "Edit term",
+    "description": "Title of the form for changing an existing glossary term.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.edit.named": {
+    "message": "Edit “{term}”",
+    "description": "Accessible name of a glossary row; pressing it opens the term for editing. {term} is the term's text.",
+    "args": [
+      "term"
+    ],
+    "plural": false
+  },
+  "library.glossary.empty.body": {
+    "message": "Add the names that must never be translated and the terms that must always be translated one way. Every translation will follow them.",
+    "description": "Sentence under the headline of the empty Glossary tab.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.empty.title": {
+    "message": "Teach l10n your words",
+    "description": "Headline of the Glossary tab when it has no terms.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.error.duplicate": {
+    "message": "This term is already in your glossary for these languages. Edit that one instead.",
+    "description": "Validation message in the glossary form when the same term already exists.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.error.sameLang": {
+    "message": "Choose two different languages.",
+    "description": "Validation message in the glossary form when the same language was chosen as source and target.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.error.source": {
+    "message": "Enter the term first.",
+    "description": "Validation message in the glossary form when the 'Term' field is empty.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.error.target": {
+    "message": "Enter its translation, or choose “Keep as is”.",
+    "description": "Validation message in the glossary form when the 'Translation' field is empty. “Keep as is” is the other choice in the form.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.export": {
+    "message": "Export CSV",
+    "description": "Button that saves the whole glossary as a spreadsheet file (CSV). CSV is a file format; keep the abbreviation.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.exported": {
+    "message": "{count, plural, one {Glossary saved as a CSV file (# term)} other {Glossary saved as a CSV file (# terms)}}",
+    "description": "Confirmation after the glossary was saved as a file. {count} is the number of terms.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.field.case": {
+    "message": "Match capitals exactly",
+    "description": "Label of a switch in the glossary form.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.field.case.hint": {
+    "message": "“Apple” the company, but not “apple” the fruit.",
+    "description": "Example under the switch 'Match capitals exactly'. Adapt the example to a word pair that works in your language, or explain the idea if your script has no capital letters.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.field.from": {
+    "message": "When translating from",
+    "description": "Label of a language drop-down in the glossary form: restrict the term to one source language. Default option: 'Any language'.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.field.into": {
+    "message": "Into",
+    "description": "Label of a language drop-down in the glossary form: restrict the term to one target language. Follows 'When translating from'. Default option: 'Any language'.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.field.mode": {
+    "message": "In translations",
+    "description": "Label of a two-way choice in the glossary form: 'Translate as…' or 'Keep as is'.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.field.note": {
+    "message": "Note (optional)",
+    "description": "Label of a free-text field in the glossary form where the user can write a reminder about the term.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.field.source": {
+    "message": "Term",
+    "description": "Label of the field for the word or name as it is said in the original language.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.field.source.hint": {
+    "message": "The word or name as it is said before translation.",
+    "description": "Hint under the 'Term' field of the glossary form.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.field.target": {
+    "message": "Translation",
+    "description": "Label of the field for the required translation of a glossary term.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.import": {
+    "message": "Import CSV",
+    "description": "Button that lets the user choose a spreadsheet file (CSV) with many glossary terms to add at once. CSV is a file format; keep the abbreviation.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.import.done": {
+    "message": "{count, plural, one {# term imported} other {# terms imported}}",
+    "description": "Confirmation after glossary terms were imported. An 'Undo' button follows it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.import.go": {
+    "message": "{count, plural, one {Import # term} other {Import # terms}}",
+    "description": "Button that confirms the glossary import. {count} is the number of terms.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.import.lead": {
+    "message": "Here is what was found in {file}. Nothing is changed until you import.",
+    "description": "Sentence at the top of the glossary import preview. {file} is a file name.",
+    "args": [
+      "file"
+    ],
+    "plural": false
+  },
+  "library.glossary.import.more": {
+    "message": "{count, plural, one {…and # more term} other {…and # more terms}}",
+    "description": "Line under the first few terms of the glossary import preview. {count} is how many further terms are not shown.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.import.new": {
+    "message": "{count, plural, one {new term} other {new terms}}",
+    "description": "Caption under a large number in the glossary import preview: how many terms in the file are not in the glossary yet. The number itself is shown above; do not repeat it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.import.none.body": {
+    "message": "Use a spreadsheet saved as CSV with one term per row: the term, then its translation. Leave the translation empty to keep a term as it is. The column names are:",
+    "description": "Explanation under 'No terms were found in this file'. It is followed by the list of column names in English (source,target,srcLang,tgtLang,note), which must not be translated.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.import.none.title": {
+    "message": "No terms were found in this file",
+    "description": "Error headline in the glossary import preview.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.import.replace": {
+    "message": "{count, plural, one {replaces a term you have} other {replace terms you have}}",
+    "description": "Caption under a large number in the glossary import preview: how many terms in the file will overwrite existing ones. The number itself is shown above; do not repeat it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.import.skipped": {
+    "message": "{count, plural, one {row left out} other {rows left out}}",
+    "description": "Caption under a large number in the glossary import preview: how many rows of the file are not imported because they are empty or repeated. The number itself is shown above; do not repeat it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.import.title": {
+    "message": "Import terms",
+    "description": "Title of the preview shown after choosing a glossary file, before anything is imported.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.import.unknownLang": {
+    "message": "{count, plural, one {# language code in the file is not known to l10n; that term will apply to any language.} other {# language codes in the file are not known to l10n; those terms will apply to any language.}}",
+    "description": "Warning in the glossary import preview. {count} is how many language codes could not be recognised.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.keep": {
+    "message": "Keep as is",
+    "description": "Badge on a glossary term that must never be translated (for example a brand name): it stays exactly as written. Keep very short.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.lead": {
+    "message": "Names, products and the terms of your trade come out exactly as you decide — in every conversation, with every engine.",
+    "description": "Sentence under the Glossary headline explaining what the glossary does. 'Engine' is the translation service in use.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.matches": {
+    "message": "{count, plural, =0 {No terms match} one {# term matches} other {# terms match}}",
+    "description": "Small heading above the glossary list while a search is active.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.mode.keep": {
+    "message": "Keep as is",
+    "description": "Choice in the glossary form: the term is never translated and stays exactly as written (for names and brands).",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.mode.keepHint": {
+    "message": "It will appear in every translation exactly as written — right for brand, product and personal names.",
+    "description": "Hint shown when 'Keep as is' is chosen in the glossary form.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.mode.translate": {
+    "message": "Translate as…",
+    "description": "Choice in the glossary form: the term must always be translated with the text given in the next field.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.saved": {
+    "message": "Term saved",
+    "description": "Short confirmation after a glossary term was added or changed.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.scope.any": {
+    "message": "Any language",
+    "description": "On a glossary row: this term applies whatever the languages of the conversation are.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.scope.from": {
+    "message": "From {lang}",
+    "description": "On a glossary row: this term applies only when translating from the language {lang}.",
+    "args": [
+      "lang"
+    ],
+    "plural": false
+  },
+  "library.glossary.scope.into": {
+    "message": "Into {lang}",
+    "description": "On a glossary row: this term applies only when translating into the language {lang}.",
+    "args": [
+      "lang"
+    ],
+    "plural": false
+  },
+  "library.glossary.search": {
+    "message": "Search terms",
+    "description": "Placeholder and accessible name of the search box above the glossary list.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.starter.brand": {
+    "message": "Acme Cloud",
+    "description": "Example of a company or brand name that should never be translated. Use an invented company name that looks natural in your language; it is added to the glossary when tapped.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.starter.lead": {
+    "message": "Or start with an example — one tap adds it as “keep as is”:",
+    "description": "Line above three example buttons in the empty Glossary tab. Each button adds an example name that will never be translated.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.starter.place": {
+    "message": "Hotel Lakeview",
+    "description": "Example of the name of a place or business that should never be translated. Use an invented name that looks natural in your language.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.starter.product": {
+    "message": "SkyPass Gold",
+    "description": "Example of a product name that should never be translated. Use an invented product name that looks natural in your language.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.switch": {
+    "message": "Use the glossary",
+    "description": "Label of the on/off switch of the glossary feature.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.switch.off": {
+    "message": "Off — translations ignore these terms",
+    "description": "State line under the glossary switch when it is off.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.switch.on": {
+    "message": "On — every translation follows these terms",
+    "description": "State line under the glossary switch when it is on.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.title": {
+    "message": "Your words, translated your way",
+    "description": "Headline of the Glossary tab. The glossary is the user's own list of names and terms with the translation they must always get.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.try.count": {
+    "message": "{count, plural, one {# term recognised} other {# terms recognised}}",
+    "description": "Shown under the 'Try it' box: how many glossary terms were found in the typed sentence (they are highlighted above this line).",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.glossary.try.hint": {
+    "message": "Type a sentence to see which of your terms l10n would recognise in it.",
+    "description": "Hint under the empty 'Try it' box in the Glossary tab.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.try.label": {
+    "message": "Try it",
+    "description": "Label of a text box where the user types a sentence to see which glossary terms would apply to it. Two short words.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.try.none": {
+    "message": "None of your terms appear in this sentence.",
+    "description": "Shown under the 'Try it' box when the typed sentence contains no glossary term.",
+    "args": [],
+    "plural": false
+  },
+  "library.glossary.try.placeholder": {
+    "message": "Type a sentence that uses your terms",
+    "description": "Placeholder of the 'Try it' box in the Glossary tab.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.back": {
+    "message": "All history",
+    "description": "Link at the top of one saved session that goes back to the list of all sessions.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.clear": {
+    "message": "Clear history",
+    "description": "Button that deletes every saved session (asks for confirmation first).",
+    "args": [],
+    "plural": false
+  },
+  "library.history.clear.confirm": {
+    "message": "Clear history",
+    "description": "Button that confirms deleting every saved session.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.clear.message": {
+    "message": "{count, plural, one {# saved session and its transcript will be deleted from this device.} other {# saved sessions and their transcripts will be deleted from this device.}} Your phrasebook, glossary and memory are kept.",
+    "description": "Text of the confirmation before deleting every saved session. {count} is the number of sessions.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.history.clear.title": {
+    "message": "Clear all history?",
+    "description": "Title of the confirmation before deleting every saved session.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.cleared": {
+    "message": "History cleared",
+    "description": "Short confirmation after all saved sessions were deleted. An 'Undo' button follows it.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.delete.message": {
+    "message": "{count, plural, =0 {It will be deleted from this device.} one {Its # line will be deleted from this device.} other {Its # lines will be deleted from this device.}} Phrases you starred stay in your phrasebook.",
+    "description": "Text of the confirmation before deleting one saved session. {count} is the number of lines in it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.history.delete.title": {
+    "message": "Delete this session?",
+    "description": "Title of the confirmation before deleting one saved session.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.deleted": {
+    "message": "Session deleted",
+    "description": "Short confirmation after one saved session was deleted. An 'Undo' button follows it.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.empty.action": {
+    "message": "Start a conversation",
+    "description": "Button in empty Library tabs that opens the Converse screen.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.empty.body": {
+    "message": "Every session is saved on this device, so you can read it again, search it and export it.",
+    "description": "Sentence under the headline of the empty History tab.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.empty.bodyOff": {
+    "message": "History is off, so nothing is being kept. You can turn it on in the privacy settings.",
+    "description": "Sentence under the headline of the empty History tab when saving of sessions is turned off.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.empty.title": {
+    "message": "Your conversations will appear here",
+    "description": "Headline of the History tab when nothing has been saved yet.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.gone.body": {
+    "message": "It may have been deleted, or history was cleared.",
+    "description": "Sentence under 'This session is no longer here'.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.gone.title": {
+    "message": "This session is no longer here",
+    "description": "Headline when the user opens a link to a saved session that has been deleted.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.kind.converse": {
+    "message": "Conversation",
+    "description": "Kind of saved session: a two-way interpreted conversation between two people. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.kind.listen": {
+    "message": "Listening",
+    "description": "Kind of saved session: one-way interpretation of a speaker, a video or an audio file. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.kind.room": {
+    "message": "Room",
+    "description": "Kind of saved session: a live broadcast with many listeners, each in their own language. One word.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.kind.text": {
+    "message": "Text",
+    "description": "Kind of saved session: typed or pasted text that was translated. One word.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.live": {
+    "message": "Live mode",
+    "description": "Small badge on a saved session that was interpreted in live (real-time, speech-to-speech) mode.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.matches": {
+    "message": "{count, plural, =0 {No sessions match} one {# session matches} other {# sessions match}}",
+    "description": "Status line under the History search box. {count} is how many saved sessions contain the searched text.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.history.noLines": {
+    "message": "No lines were saved",
+    "description": "Shown in place of a preview or a transcript when a saved session contains no text.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.noLines.body": {
+    "message": "This session ended before anything was said.",
+    "description": "Explanation under 'No lines were saved' on the page of one saved session.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.off.body": {
+    "message": "Nothing you say is being kept on this device.",
+    "description": "Sentence in the 'History is off' notice when there are no saved sessions.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.off.bodyKept": {
+    "message": "New sessions are not being kept. The ones below were saved earlier.",
+    "description": "Sentence in the 'History is off' notice when older sessions are still listed below it.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.off.link": {
+    "message": "Privacy settings",
+    "description": "Link in the 'History is off' notice that opens the privacy section of Settings. Keep short.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.off.title": {
+    "message": "History is off",
+    "description": "Headline of a calm notice at the top of the History tab when the user has turned off saving of sessions.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.search": {
+    "message": "Search what was said",
+    "description": "Placeholder and accessible name of the search box above the History list. Searches the original and translated text of every saved line.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.transcript": {
+    "message": "Transcript",
+    "description": "Accessible name of the list of lines of one saved session. Not visible.",
+    "args": [],
+    "plural": false
+  },
+  "library.history.who.speaker": {
+    "message": "Speaker",
+    "description": "Label above a line in a saved listening session or room, naming who said it (the person being listened to). One word.",
+    "args": [],
+    "plural": false
+  },
+  "library.import.tooBig": {
+    "message": "That file is too large to import.",
+    "description": "Error message when the user chooses a file that is too big (glossary CSV or TMX file).",
+    "args": [],
+    "plural": false
+  },
+  "library.import.unreadable": {
+    "message": "That file could not be read. Check that it is the right kind of file and try again.",
+    "description": "Error message when an imported file (glossary CSV or TMX) cannot be read or understood.",
+    "args": [],
+    "plural": false
+  },
+  "library.lang.any": {
+    "message": "Any language",
+    "description": "Shown instead of a language name when something applies to every language, e.g. a glossary term with no language restriction. Also the first option of a language drop-down.",
+    "args": [],
+    "plural": false
+  },
+  "library.list.more": {
+    "message": "Show more",
+    "description": "Button at the end of a long list that adds the next batch of rows.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.clear": {
+    "message": "Clear",
+    "description": "Button that deletes the whole translation memory (asks for confirmation first). One short word.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.clear.confirm": {
+    "message": "Clear memory",
+    "description": "Button that confirms deleting the entire translation memory.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.clear.message": {
+    "message": "{count, plural, one {# remembered sentence will be deleted from this device.} other {# remembered sentences will be deleted from this device.}} Export a TMX file first if you may want them back.",
+    "description": "Text of the confirmation before deleting the entire translation memory. {count} is the number of stored sentences. TMX is a file format.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.memory.clear.title": {
+    "message": "Clear the whole memory?",
+    "description": "Title of the confirmation before deleting the entire translation memory.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.cleared": {
+    "message": "Memory cleared",
+    "description": "Short confirmation after the translation memory was deleted. An 'Undo' button follows it.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.count": {
+    "message": "{count, plural, one {# sentence, most recent first} other {# sentences, most recent first}}",
+    "description": "Small heading above the translation memory list.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.memory.delete.message": {
+    "message": "Next time it is said, it will be translated afresh.",
+    "description": "Text of the confirmation before deleting one sentence from the translation memory.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.delete.named": {
+    "message": "Delete “{text}” from memory",
+    "description": "Accessible name of the delete button on a translation memory row. {text} is the remembered sentence.",
+    "args": [
+      "text"
+    ],
+    "plural": false
+  },
+  "library.memory.delete.title": {
+    "message": "Forget this sentence?",
+    "description": "Title of the confirmation before deleting one sentence from the translation memory.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.deleted": {
+    "message": "Sentence forgotten",
+    "description": "Short confirmation after one sentence was deleted from the translation memory. An 'Undo' button follows it.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.drop.body": {
+    "message": "Drop a TMX file here. Its translations are added to yours.",
+    "description": "Sentence in the area where a translation memory file can be dropped. TMX is a file format; keep the abbreviation.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.drop.title": {
+    "message": "Bring a memory from another tool",
+    "description": "Headline of the area where a translation memory file can be dropped or chosen.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.empty.body": {
+    "message": "As you use l10n, each translated sentence is remembered here. Say it again and the answer is instant — and identical.",
+    "description": "Sentence under the headline of the empty Memory tab.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.empty.title": {
+    "message": "Nothing remembered yet",
+    "description": "Headline of the Memory tab when the translation memory is empty.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.export": {
+    "message": "Export TMX",
+    "description": "Button that saves the translation memory as a TMX file, the standard format of professional translation tools. Keep the abbreviation TMX.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.exported": {
+    "message": "{count, plural, one {Memory saved as a TMX file (# sentence)} other {Memory saved as a TMX file (# sentences)}}",
+    "description": "Confirmation after the translation memory was saved as a file. {count} is the number of sentences.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.memory.import": {
+    "message": "Choose a TMX file",
+    "description": "Button that opens the file chooser to import a translation memory file. Keep the abbreviation TMX.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.import.done": {
+    "message": "{count, plural, one {# translation imported} other {# translations imported}} ({added, plural, one {# new} other {# new}})",
+    "description": "Result of importing a translation memory file. {count} is how many translations were read into memory; {added} is how many of them were not in memory before.",
+    "args": [
+      "added",
+      "count"
+    ],
+    "plural": true
+  },
+  "library.memory.import.none": {
+    "message": "No translations were found in that file.",
+    "description": "Error after choosing a translation memory file that contains nothing usable.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.import.some": {
+    "message": "{count, plural, one {# translation imported} other {# translations imported}} ({added, plural, one {# new} other {# new}}), {skipped, plural, one {# left out} other {# left out}}",
+    "description": "Result of importing a translation memory file when some of its units could not be used. {count} = translations read into memory, {added} = how many were new, {skipped} = units of the file that were left out (empty, or in a language l10n does not know).",
+    "args": [
+      "added",
+      "count",
+      "skipped"
+    ],
+    "plural": true
+  },
+  "library.memory.imported": {
+    "message": "Imported",
+    "description": "On a row of the translation memory list: this sentence came from an imported file rather than from the user's own sessions. One word.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.importing": {
+    "message": "Reading {file}…",
+    "description": "Status while a translation memory file is being imported. {file} is a file name.",
+    "args": [
+      "file"
+    ],
+    "plural": false
+  },
+  "library.memory.lastUsed": {
+    "message": "Last used {when}",
+    "description": "On a row of the translation memory list. {when} is a relative time already in your language, such as '3 days ago' or 'yesterday'.",
+    "args": [
+      "when"
+    ],
+    "plural": false
+  },
+  "library.memory.lead": {
+    "message": "Sentences you have already translated are reused instantly — and always come out the same way.",
+    "description": "Sentence under the Memory headline explaining what translation memory does.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.matches": {
+    "message": "{count, plural, =0 {No sentences match} one {# sentence matches} other {# sentences match}}",
+    "description": "Small heading above the translation memory list while a search is active.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.memory.search": {
+    "message": "Search remembered sentences",
+    "description": "Placeholder and accessible name of the search box above the translation memory list.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.stat.entries": {
+    "message": "{count, plural, one {sentence remembered} other {sentences remembered}}",
+    "description": "Caption under a large number in the Memory tab: how many translated sentences are stored. The number itself is shown above; do not repeat it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.memory.stat.pairs": {
+    "message": "{count, plural, one {language pair} other {language pairs}}",
+    "description": "Caption under a large number in the Memory tab: how many combinations of source and target language are stored. The number itself is shown above; do not repeat it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.memory.stat.uses": {
+    "message": "{count, plural, one {time used} other {times used}}",
+    "description": "Caption under a large number in the Memory tab: how many times in total the stored sentences were translated or reused. The number itself is shown above; do not repeat it.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.memory.stats": {
+    "message": "Memory in numbers",
+    "description": "Accessible name of the group of three statistics in the Memory tab. Not visible.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.switch": {
+    "message": "Use translation memory",
+    "description": "Label of the on/off switch of the translation memory feature.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.switch.off": {
+    "message": "Off — every sentence is translated afresh",
+    "description": "State line under the translation memory switch when it is off.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.switch.on": {
+    "message": "On — repeated sentences are answered from memory",
+    "description": "State line under the translation memory switch when it is on.",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.title": {
+    "message": "Said once, translated the same way every time",
+    "description": "Headline of the Memory tab (translation memory).",
+    "args": [],
+    "plural": false
+  },
+  "library.memory.uses": {
+    "message": "{count, plural, one {Used # time} other {Used # times}}",
+    "description": "On a row of the translation memory list: how often this sentence was translated or reused.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.pair.oneWay": {
+    "message": "From {from} to {to}",
+    "description": "Read by screen readers for a translation direction shown visually as 'English → Hindi'. {from} and {to} are language names.",
+    "args": [
+      "from",
+      "to"
+    ],
+    "plural": false
+  },
+  "library.pair.twoWay": {
+    "message": "Between {from} and {to}",
+    "description": "Read by screen readers for a two-way conversation shown visually as 'English ⇄ Hindi'. {from} and {to} are language names.",
+    "args": [
+      "from",
+      "to"
+    ],
+    "plural": false
+  },
+  "library.phrases.add": {
+    "message": "Add a phrase",
+    "description": "Button that opens a small form to type a phrase, have it translated and keep it in the Phrasebook. Also the title of that form.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.add.demo": {
+    "message": "Demo mode translates this sample sentence only.",
+    "description": "Hint under the text box of the 'Add a phrase' form when the app runs as a demonstration without real translation engines.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.add.failed": {
+    "message": "The phrase could not be translated. Try again.",
+    "description": "Error message in the 'Add a phrase' form when no more specific reason is known.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.add.from": {
+    "message": "Translate from {lang} — change",
+    "description": "Accessible name of the button showing the source language in the 'Add a phrase' form; pressing it opens the language chooser. {lang} is a language name.",
+    "args": [
+      "lang"
+    ],
+    "plural": false
+  },
+  "library.phrases.add.hint": {
+    "message": "It is translated the same way as on the Text screen, with your glossary and memory.",
+    "description": "Hint under the text box of the 'Add a phrase' form. 'Text' is the name of another screen of the app.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.add.label": {
+    "message": "Phrase",
+    "description": "Label of the text box where the user types the phrase to translate and keep.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.add.offline": {
+    "message": "You are offline — translation engines that need the internet cannot answer right now.",
+    "description": "Extra line under an error in the 'Add a phrase' form when the device has no internet connection.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.add.placeholder": {
+    "message": "Type what you want to be able to say",
+    "description": "Placeholder inside the text box of the 'Add a phrase' form.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.add.save": {
+    "message": "Translate and save",
+    "description": "Main button of the 'Add a phrase' form: translates the typed phrase and keeps it in the Phrasebook.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.add.to": {
+    "message": "Translate into {lang} — change",
+    "description": "Accessible name of the button showing the target language in the 'Add a phrase' form; pressing it opens the language chooser. {lang} is a language name.",
+    "args": [
+      "lang"
+    ],
+    "plural": false
+  },
+  "library.phrases.add.working": {
+    "message": "Translating…",
+    "description": "Label of the main button of the 'Add a phrase' form while the translation is in progress.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.added": {
+    "message": "Saved to your phrasebook",
+    "description": "Short confirmation after a typed phrase was translated and saved.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.count": {
+    "message": "{count, plural, one {# phrase} other {# phrases}}",
+    "description": "Small line above the Phrasebook: how many phrases are saved.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.phrases.empty.body": {
+    "message": "Tap the star on any translated line and it is saved here — ready to show, play or practise, even offline.",
+    "description": "Sentence under the headline of the empty Phrasebook. The star is a button on each translated line in a conversation.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.empty.title": {
+    "message": "Keep the lines you will need again",
+    "description": "Headline of the Phrasebook when it is empty.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.filter": {
+    "message": "Show phrases for",
+    "description": "Accessible name of the row of language filter buttons above the Phrasebook. Not visible.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.filter.all": {
+    "message": "All",
+    "description": "First filter button above the Phrasebook: show phrases in every language. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.matches": {
+    "message": "{count, plural, =0 {No phrases match} one {# phrase matches} other {# phrases match}}",
+    "description": "Small line above the Phrasebook while a search or a language filter is active.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "library.phrases.none.pair": {
+    "message": "There are no phrases for these languages.",
+    "description": "Sentence shown when the chosen language filter has no phrases.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.practice": {
+    "message": "Say it yourself",
+    "description": "Button on a saved phrase: opens a practice screen where the user tries to pronounce the translation. Shown as a tooltip and read by screen readers.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.practice.unavailable": {
+    "message": "Pronunciation practice is not available in this version.",
+    "description": "Message shown when the practice screen cannot be opened.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.remove.message": {
+    "message": "It will be taken out of your phrasebook. The conversation it came from is not changed.",
+    "description": "Text of the confirmation before removing a phrase from the Phrasebook.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.remove.title": {
+    "message": "Remove this phrase?",
+    "description": "Title of the confirmation before removing a phrase from the Phrasebook.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.removed": {
+    "message": "Phrase removed",
+    "description": "Short confirmation after a phrase was removed. An 'Undo' button follows it.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.search": {
+    "message": "Search your phrases",
+    "description": "Placeholder and accessible name of the search box above the Phrasebook.",
+    "args": [],
+    "plural": false
+  },
+  "library.phrases.speak": {
+    "message": "Hear it",
+    "description": "Button on a saved phrase: the device says the translation aloud. Shown as a tooltip and read by screen readers.",
+    "args": [],
+    "plural": false
+  },
+  "library.sample.note.brand": {
+    "message": "Our brand name — never translated",
+    "description": "Demo content: a note a user might write on a glossary term that is a company name. Only shown in demo mode.",
+    "args": [],
+    "plural": false
+  },
+  "library.sample.note.carryOn": {
+    "message": "Cabin baggage, not “llevar”",
+    "description": "Demo content: a note a user might write on the glossary term 'carry-on' (hand luggage) explaining that it must not be translated with the Spanish verb 'llevar' (to carry). Only shown in demo mode.",
+    "args": [],
+    "plural": false
+  },
+  "library.sample.note.idiom": {
+    "message": "“Raining cats and dogs” means very heavy rain — translated by meaning, not word for word.",
+    "description": "Demo content: an interpreter's note explaining an English idiom. Keep the English idiom in quotes. Only shown in demo mode.",
+    "args": [],
+    "plural": false
+  },
+  "library.sample.note.polite": {
+    "message": "They are using the polite form (आप) — a respectful, friendly tone.",
+    "description": "Demo content: an interpreter's note on a Hindi sentence. Keep the Hindi word आप as it is. Only shown in demo mode.",
+    "args": [],
+    "plural": false
+  },
+  "library.sample.title.briefing": {
+    "message": "Team briefing",
+    "description": "Demo content: title of a sample saved room session (a short team meeting). Only shown in demo mode.",
+    "args": [],
+    "plural": false
+  },
+  "library.sample.title.platform": {
+    "message": "Platform announcement",
+    "description": "Demo content: title of a sample saved session (an announcement at a railway station). Only shown in demo mode.",
+    "args": [],
+    "plural": false
+  },
+  "library.sample.title.talk": {
+    "message": "Welcome talk",
+    "description": "Demo content: title of a sample saved session (the opening talk of a conference). Only shown in demo mode.",
+    "args": [],
+    "plural": false
+  },
+  "library.search.clear": {
+    "message": "Clear search",
+    "description": "Button that empties the search box and shows the whole list again.",
+    "args": [],
+    "plural": false
+  },
+  "library.search.none.body": {
+    "message": "Nothing here matches “{query}”.",
+    "description": "Sentence under the headline 'Nothing found'. {query} is what the user typed into the search box.",
+    "args": [
+      "query"
+    ],
+    "plural": false
+  },
+  "library.search.none.title": {
+    "message": "Nothing found",
+    "description": "Headline shown when a search in a Library list has no results.",
+    "args": [],
+    "plural": false
+  },
+  "library.search.working": {
+    "message": "Searching…",
+    "description": "Status text shown briefly while saved lines are being searched.",
+    "args": [],
+    "plural": false
+  },
+  "library.speak.unavailable": {
+    "message": "No voice is available for this language on this device.",
+    "description": "Short message shown when the user asks to hear a saved line but the device cannot speak that language.",
+    "args": [],
+    "plural": false
+  },
+  "library.tab.glossary": {
+    "message": "Glossary",
+    "description": "Library tab: the user's own list of terms and how they must be translated. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "library.tab.history": {
+    "message": "History",
+    "description": "Library tab: saved conversations and listening sessions. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "library.tab.memory": {
+    "message": "Memory",
+    "description": "Library tab: translation memory — sentences that were already translated and are reused. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "library.tab.phrases": {
+    "message": "Phrasebook",
+    "description": "Library tab: translated lines the user starred to keep. One short word.",
+    "args": [],
+    "plural": false
+  },
+  "library.tabs.label": {
+    "message": "Library sections",
+    "description": "Accessible name of the row of four tabs at the top of the Library screen. Not visible.",
+    "args": [],
+    "plural": false
+  },
+  "library.undo": {
+    "message": "Undo",
+    "description": "Button inside a confirmation message that appears right after something was deleted; pressing it brings the deleted thing back. One short word.",
+    "args": [],
+    "plural": false
+  },
   "listen.action.export": {
     "message": "Export captions",
     "description": "Accessible name and tooltip of the download button in the top bar of the Listen screen. Opens a panel to save the captions as subtitles or a transcript.",
@@ -1961,6 +3124,219 @@
     "args": [],
     "plural": false
   },
+  "practice.best": {
+    "message": "Best so far: {score}",
+    "description": "Small badge in the pronunciation coach showing the highest score reached while this panel has been open. {score} is an already formatted percentage such as '92%'.",
+    "args": [
+      "score"
+    ],
+    "plural": false
+  },
+  "practice.cheer.again": {
+    "message": "That one got away. Play it slowly and say it along with the voice.",
+    "description": "One line of encouragement in the pronunciation coach when little of the phrase was understood (under 40%). Kind, practical, never blaming the speaker.",
+    "args": [],
+    "plural": false
+  },
+  "practice.cheer.close": {
+    "message": "A good start. Listen once more, then go for the dotted words.",
+    "description": "One line of encouragement in the pronunciation coach when about half of the phrase was understood (40–69%). 'The dotted words' are the words of the phrase shown with a dotted underline because they were not understood.",
+    "args": [],
+    "plural": false
+  },
+  "practice.cheer.good": {
+    "message": "Nearly there — most of it came across.",
+    "description": "One line of encouragement in the pronunciation coach when most of the phrase was understood (70–89%). Warm and plain, never patronising.",
+    "args": [],
+    "plural": false
+  },
+  "practice.cheer.great": {
+    "message": "That came across clearly.",
+    "description": "One line of encouragement in the pronunciation coach when nearly the whole phrase was understood (90% or more). Warm and plain, never childish or patronising.",
+    "args": [],
+    "plural": false
+  },
+  "practice.heard": {
+    "message": "We heard",
+    "description": "Small label above the text that speech recognition produced from the user's attempt, in the pronunciation coach. The recognised text follows on the next line, in the phrase's language.",
+    "args": [],
+    "plural": false
+  },
+  "practice.legend.missed": {
+    "message": "not heard yet",
+    "description": "Legend under the phrase in the pronunciation coach, next to a dotted underline sample: words marked this way were not understood. Lower case, very short.",
+    "args": [],
+    "plural": false
+  },
+  "practice.legend.said": {
+    "message": "heard",
+    "description": "Legend under the phrase in the pronunciation coach, next to a solid underline sample: words marked this way were understood. Lower case, one word.",
+    "args": [],
+    "plural": false
+  },
+  "practice.mic.start": {
+    "message": "Start saying the phrase",
+    "description": "Accessible label of the round microphone button in the pronunciation coach when it is not listening. Not visible; read by screen readers.",
+    "args": [],
+    "plural": false
+  },
+  "practice.mic.stop": {
+    "message": "Stop listening",
+    "description": "Accessible label of the round microphone button in the pronunciation coach while it is listening. Not visible; read by screen readers.",
+    "args": [],
+    "plural": false
+  },
+  "practice.missedWords": {
+    "message": "Not heard yet:",
+    "description": "Screen-reader label followed by the list of words of the phrase that were not understood. The words follow in the phrase's own language.",
+    "args": [],
+    "plural": false
+  },
+  "practice.only.browser": {
+    "message": "This browser can't recognise speech, so we can't check how you say it — play the phrase and repeat it aloud.",
+    "description": "One-sentence explanation in the pronunciation coach when the browser has no speech recognition at all.",
+    "args": [],
+    "plural": false
+  },
+  "practice.only.key": {
+    "message": "Checking how you say it in {language} needs a speech service that isn't set up yet. Until then, play the phrase and repeat it aloud.",
+    "description": "Explanation in the pronunciation coach when speech recognition for this language needs an API key that has not been entered. {language} is a language name. A button 'Set up in Settings' follows.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "practice.only.language": {
+    "message": "Speech recognition isn't available for {language} here, so we can't check how you say it — play the phrase and repeat it aloud.",
+    "description": "One-sentence explanation in the pronunciation coach when speech recognition exists but not for the phrase's language. {language} is a language name, e.g. 'Maithili'.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "practice.only.local": {
+    "message": "Checking how you say it would send audio off this device, which you have switched off — play the phrase and repeat it aloud.",
+    "description": "One-sentence explanation in the pronunciation coach when the user has chosen to keep all data on the device and no on-device speech recognition exists for this language.",
+    "args": [],
+    "plural": false
+  },
+  "practice.only.settings": {
+    "message": "Set up in Settings",
+    "description": "Button under the explanation that a speech service needs setting up; opens the engines section of Settings.",
+    "args": [],
+    "plural": false
+  },
+  "practice.only.title": {
+    "message": "Listen and repeat",
+    "description": "Small heading in the pronunciation coach shown instead of 'Your turn' when the app cannot listen to the user, so practice is by listening only.",
+    "args": [],
+    "plural": false
+  },
+  "practice.problem.denied": {
+    "message": "The microphone is blocked for this site. Tap the lock or settings icon next to the address, allow the microphone, then try again.",
+    "description": "Message in the pronunciation coach when the browser refused microphone access. Tells the user how to allow it.",
+    "args": [],
+    "plural": false
+  },
+  "practice.problem.nomic": {
+    "message": "No microphone was found. Connect one, or check that another app isn't using it, then try again.",
+    "description": "Message in the pronunciation coach when the device has no usable microphone.",
+    "args": [],
+    "plural": false
+  },
+  "practice.problem.offline": {
+    "message": "You're offline. Checking how you say it needs a connection here — listening still works.",
+    "description": "Message in the pronunciation coach when there is no internet connection and speech recognition needs one. 'Listening' means playing the phrase aloud.",
+    "args": [],
+    "plural": false
+  },
+  "practice.retry": {
+    "message": "Try again",
+    "description": "Button in the pronunciation coach: listen to the user saying the phrase once more.",
+    "args": [],
+    "plural": false
+  },
+  "practice.score": {
+    "message": "{score} understood",
+    "description": "Accessible description of the score ring in the pronunciation coach. {score} is an already formatted percentage such as '86%': the share of the phrase that speech recognition understood.",
+    "args": [
+      "score"
+    ],
+    "plural": false
+  },
+  "practice.status.again": {
+    "message": "Tap the microphone to try again.",
+    "description": "Instruction next to the microphone button after an attempt has been scored.",
+    "args": [],
+    "plural": false
+  },
+  "practice.status.checking": {
+    "message": "One moment…",
+    "description": "Short status shown while the pronunciation coach is getting ready or working out what it heard.",
+    "args": [],
+    "plural": false
+  },
+  "practice.status.idle": {
+    "message": "Tap the microphone and say it in {language}.",
+    "description": "Instruction next to the microphone button before the first attempt. {language} is the language of the phrase, e.g. 'Hindi'.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "practice.status.listening": {
+    "message": "Listening — say it now.",
+    "description": "Status next to the microphone button while the app is listening to the user saying the phrase.",
+    "args": [],
+    "plural": false
+  },
+  "practice.status.silent": {
+    "message": "We didn't hear anything. Tap the microphone and try a little closer to it.",
+    "description": "Status next to the microphone button when listening ended and no speech was recognised.",
+    "args": [],
+    "plural": false
+  },
+  "practice.summary": {
+    "message": "{total, plural, one {{said} of # word heard.} other {{said} of # words heard.}}",
+    "description": "Screen-reader summary of an attempt in the pronunciation coach. {said} is how many words of the phrase were understood, {total} how many words the phrase has.",
+    "args": [
+      "said",
+      "total"
+    ],
+    "plural": true
+  },
+  "practice.title": {
+    "message": "Say it yourself",
+    "description": "Title of the pronunciation coach: a panel where the user hears a translated phrase, says it aloud in the other language and sees how much of it was understood. Keep it short (a dialog title).",
+    "args": [],
+    "plural": false
+  },
+  "practice.turn.title": {
+    "message": "Your turn",
+    "description": "Small heading above the microphone button in the pronunciation coach: now the user says the phrase.",
+    "args": [],
+    "plural": false
+  },
+  "practice.voice.listen": {
+    "message": "Listen",
+    "description": "Button in the pronunciation coach: plays the phrase aloud at normal speed. One or two words.",
+    "args": [],
+    "plural": false
+  },
+  "practice.voice.none": {
+    "message": "This device has no voice for {language}, so the phrase can't be played here.",
+    "description": "Note shown in place of the 'Listen' and 'Slowly' buttons when the device cannot speak the phrase's language. {language} is a language name, e.g. 'Tamil'.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "practice.voice.slow": {
+    "message": "Slowly",
+    "description": "Button in the pronunciation coach, next to 'Listen': plays the phrase aloud at a slower speed so each word can be heard. One word if possible.",
+    "args": [],
+    "plural": false
+  },
   "privacy.change": {
     "message": "Change engines",
     "description": "Button in the privacy panel that opens the engine settings.",
@@ -1971,6 +3347,15 @@
     "message": "History, glossary and translation memory are stored only in this browser.",
     "description": "Footnote in the privacy panel.",
     "args": [],
+    "plural": false
+  },
+  "privacy.note.also": {
+    "message": "If {provider} does not answer, the text is sent to {other} instead. You can switch this off in Settings.",
+    "description": "Second line in the privacy panel for the translation step. {provider} and {other} are names of online services.",
+    "args": [
+      "other",
+      "provider"
+    ],
     "plural": false
   },
   "privacy.note.box": {
@@ -1990,6 +3375,12 @@
   "privacy.note.device": {
     "message": "Never leaves this device.",
     "description": "Explanation for a local stage.",
+    "args": [],
+    "plural": false
+  },
+  "privacy.note.vendor": {
+    "message": "Sent to the company that makes your browser, to be processed.",
+    "description": "Explains where the user's speech goes when the browser's own online speech service is used.",
     "args": [],
     "plural": false
   },
@@ -2025,6 +3416,13 @@
     "description": "Title of the privacy panel that shows which services process the audio and text.",
     "args": [],
     "plural": false
+  },
+  "privacy.short.vendor": {
+    "message": "Browser maker",
+    "description": "Very short name, shown in a small badge, for the company that makes the user's web browser (its online speech service is in use).",
+    "args": [],
+    "plural": false,
+    "maxLength": 18
   },
   "privacy.stage.live": {
     "message": "Hearing, translating and speaking",
@@ -2090,6 +3488,19 @@
     "plural": false,
     "notranslate": true
   },
+  "privacy.where.mymemory": {
+    "message": "MyMemory",
+    "description": "Name of a free translation service used as a fallback. A product name.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "privacy.where.vendor": {
+    "message": "Your browser's speech service",
+    "description": "Name of a destination in the list of where the user's words are sent: the online speech service run by the company that makes the user's web browser.",
+    "args": [],
+    "plural": false
+  },
   "pwa.description": {
     "message": "Talk with anyone, follow any speech and share live captions — translated and localized for the listener.",
     "description": "One-sentence description shown in the browser's install dialog.",
@@ -2149,6 +3560,975 @@
   "pwa.update.reload": {
     "message": "Update now",
     "description": "Button on the update toast: reload to use the new version.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.audience.item": {
+    "message": "{count} {language}",
+    "description": "One entry of the spoken audience breakdown, e.g. “3 हिन्दी”: {count} listeners read in {language} (a language name in its own script). Reorder if your language needs it.",
+    "args": [
+      "count",
+      "language"
+    ],
+    "plural": false
+  },
+  "rooms.audience.left": {
+    "message": "Everyone has left for now. The room stays open.",
+    "description": "Shown when all listeners have left a room that had listeners before.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.audience.waiting": {
+    "message": "Waiting for the first person to join. Show them the code.",
+    "description": "Shown under “No listeners yet” in a room nobody has joined.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.code.spoken": {
+    "message": "Room code {code}",
+    "description": "Screen-reader text for a room code. {code} holds the characters separated by spaces so they are read one by one.",
+    "args": [
+      "code"
+    ],
+    "plural": false
+  },
+  "rooms.demo.languages": {
+    "message": "The sample speaker has captions ready in {languages}. Pick one of them to see a translation.",
+    "description": "Note on the listener screen in demonstration mode when the chosen language has no scripted translation. {languages} is a ready-made list of language names in their own scripts, e.g. “हिन्दी, Español, العربية and தமிழ்”.",
+    "args": [
+      "languages"
+    ],
+    "plural": false
+  },
+  "rooms.demo.roomName": {
+    "message": "Old Town walking tour",
+    "description": "Name of the made-up room used in demonstration mode, as a tour guide might name it. Shown as the room title on the listener screen.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.demoBadge": {
+    "message": "Sample room",
+    "description": "Small badge shown on the Rooms screens when the app runs in demonstration mode: everything on screen is a scripted sample and nothing is sent anywhere. Two words at most.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.end.cancel": {
+    "message": "Keep it open",
+    "description": "Cancel button of the “End this room?” confirmation: the room continues.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.end.confirm": {
+    "message": "End room",
+    "description": "Confirm button: close the room for everybody.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.end.done": {
+    "message": "Room ended",
+    "description": "Short confirmation after the host closed the room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.end.leaveMessage": {
+    "message": "{count, plural, =0 {Leaving this screen ends the room. The room code will stop working.} one {Leaving this screen ends the room for # listener.} other {Leaving this screen ends the room for # listeners.}}",
+    "description": "Body of the confirmation shown when the host tries to go to another part of the app while the room is live. {count} is the number of people currently listening.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "rooms.end.message": {
+    "message": "{count, plural, =0 {Nobody is listening right now. The room code will stop working.} one {# listener will see that the room has ended. The room code will stop working.} other {# listeners will see that the room has ended. The room code will stop working.}}",
+    "description": "Body of the confirmation before ending a room. {count} is the number of people currently listening.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "rooms.end.title": {
+    "message": "End this room?",
+    "description": "Title of the confirmation before the host closes the room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.back": {
+    "message": "Back to Rooms",
+    "description": "Link from a finished room back to the Rooms start screen. “Rooms” is the name of this part of the app.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.closedBody": {
+    "message": "{count, plural, one {Thanks for listening. You can save the # line you received.} other {Thanks for listening. You can save the # lines you received.}}",
+    "description": "Shown to a listener after the speaker closed the room, when captions were received. {count} is the number of caption lines.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "rooms.ended.closedBodyEmpty": {
+    "message": "The speaker closed the room before saying anything.",
+    "description": "Shown to a listener after the speaker closed the room and no captions were received.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.closedTitle": {
+    "message": "The room has ended",
+    "description": "Title shown to a listener when the speaker closed the room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.export": {
+    "message": "Save transcript",
+    "description": "Button that opens the export options (subtitles, text, spreadsheet) for a finished room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.fullBody": {
+    "message": "The room has reached its limit of listeners. Try again in a moment.",
+    "description": "Explanation under “This room is full”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.fullBodyEmpty": {
+    "message": "The room has reached its limit of listeners. Try again in a moment.",
+    "description": "Explanation under “This room is full” when no captions were received.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.fullTitle": {
+    "message": "This room is full",
+    "description": "Title shown to a listener who could not get in because the room has reached its maximum number of listeners.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.hostTitle": {
+    "message": "Your room has ended",
+    "description": "Title of a summary card on the Rooms screen after the host closed their room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.leftBody": {
+    "message": "{count, plural, one {You can save the # line you received, or go back in.} other {You can save the # lines you received, or go back in.}}",
+    "description": "Shown to a listener after leaving a room in which captions were received. {count} is the number of caption lines.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "rooms.ended.leftBodyEmpty": {
+    "message": "You can go back in while the room is still open.",
+    "description": "Shown to a listener after leaving a room before any captions arrived.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.leftTitle": {
+    "message": "You left the room",
+    "description": "Title shown to a listener after they pressed “Leave”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.ended.peak": {
+    "message": "{count, plural, =0 {no listeners} one {# listener at most} other {up to # listeners}}",
+    "description": "Part of a summary list about a finished room: the largest number of people who listened at the same time. Appears in a list such as “12 lines, up to 6 listeners, 14 min”.",
+    "args": [
+      "count"
+    ],
+    "plural": true
+  },
+  "rooms.ended.rejoin": {
+    "message": "Rejoin",
+    "description": "Button for a listener who left: go back into the same room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.badCode": {
+    "message": "That isn’t a valid room code.",
+    "description": "Error for a listener: the room code is malformed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.box": {
+    "message": "Couldn’t reach the offline box. Make sure this device is on the box’s network, or choose “Over the internet”.",
+    "description": "Error for a host who chose the offline box. “Over the internet” must match the option with that name.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.full": {
+    "message": "This room has reached its limit of listeners.",
+    "description": "Error for a listener: the room is full.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.generic": {
+    "message": "Something went wrong with the room. Please try again.",
+    "description": "Fallback error for anything unexpected in rooms.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.load": {
+    "message": "A part of the app could not be loaded. Check your connection and try again.",
+    "description": "Error: a code file needed for rooms failed to download.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.network": {
+    "message": "Couldn’t connect. Check your internet connection and try again.",
+    "description": "Error for hosts and listeners: the network or the meeting-point server could not be reached.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.notFound": {
+    "message": "No room is open with this code. Check the code, or ask the speaker whether the room has started.",
+    "description": "Error for a listener: nobody is hosting a room with the code they entered.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.taken": {
+    "message": "That room code is already in use. Please try again.",
+    "description": "Error for a host: the room could not be opened because its code collided with another room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.timeout": {
+    "message": "The room didn’t answer in time. Try again.",
+    "description": "Error for a listener: the host’s device did not respond.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.unsupported": {
+    "message": "This browser can’t connect to rooms. Try a current version of Chrome, Safari, Edge or Firefox.",
+    "description": "Error: the browser lacks the technology rooms need. Keep the browser names.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.error.version": {
+    "message": "This room was started with a different version of the app. Reload this page and try again.",
+    "description": "Error for a listener whose app version does not match the host’s.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.export.title": {
+    "message": "Live room",
+    "description": "Fallback title of an exported transcript when the room has no name.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.announce.label": {
+    "message": "Type an announcement",
+    "description": "Screen-reader label of the text field where the host types a message that is sent to all listeners like a spoken sentence.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.announce.placeholder": {
+    "message": "Or type an announcement…",
+    "description": "Greyed-out text in the empty announcement field under the microphone button.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.announce.send": {
+    "message": "Send to everyone",
+    "description": "Label of the button that sends the typed announcement to all listeners.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.announce.tag": {
+    "message": "Typed",
+    "description": "Tiny tag in front of a transcript line that was typed rather than spoken. One word.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.end": {
+    "message": "End room",
+    "description": "Button in the top bar of a live room. Ends the room for everybody. Short.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.lang": {
+    "message": "I will speak",
+    "description": "Small label above the name of the language the host is going to speak, on a button that opens the language list. The language name follows on its own line, e.g. “I will speak / English”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.langLabel": {
+    "message": "I will speak {language}. Change language",
+    "description": "Screen-reader label of the button that chooses the language the host will speak. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "rooms.host.langTitle": {
+    "message": "Which language will you speak?",
+    "description": "Title of the language list opened from the “Host a room” card.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.lead": {
+    "message": "You speak. People scan a code and read along in the language they choose. It costs nothing, for you or for them.",
+    "description": "One or two sentences under “Host a room” saying what happens and that it is free.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.mic.pause": {
+    "message": "Pause the microphone",
+    "description": "Screen-reader label of the microphone button while it is listening.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.mic.resume": {
+    "message": "Continue speaking",
+    "description": "Screen-reader label of the microphone button while the microphone is paused.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.mic.start": {
+    "message": "Start speaking",
+    "description": "Screen-reader label of the big microphone button before the host has spoken.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.micFallback": {
+    "message": "You can still type announcements below.",
+    "description": "Added after an error message about the microphone or speech recognition, pointing to the text field under it.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.name": {
+    "message": "Room name",
+    "description": "Label of a text field where the host may name the room, e.g. “Sunday service” or “Harbour tour”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.nameOptional": {
+    "message": "(optional)",
+    "description": "Shown right after the label “Room name” to say the field may stay empty. Keep the brackets or use your language’s convention.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.namePlaceholder": {
+    "message": "For example: Harbour tour",
+    "description": "Greyed-out example inside the empty “Room name” field.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.offline": {
+    "message": "You’re offline. A room needs an internet connection to open. Connect, then start.",
+    "description": "Warning in the “Host a room” card when the device has no internet connection.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.offlineBox": {
+    "message": "You’re offline. Choose “Offline box” to run the room on your local network, or connect to the internet.",
+    "description": "Warning in the “Host a room” card when the device is offline and an offline box is set up. “Offline box” must match the option with that name.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.privacy": {
+    "message": "Your words travel straight from this device to your listeners. No server keeps them.",
+    "description": "Reassurance under the start button, next to a shield icon.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.signalLost": {
+    "message": "The link that lets new people join dropped. Listeners already here still receive you. Reconnecting…",
+    "description": "Temporary warning for the host when the connection to the meeting-point server is lost.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.start": {
+    "message": "Start the room",
+    "description": "Main button of the “Host a room” card. Opens the room and shows the invitation.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.startAgain": {
+    "message": "Try again",
+    "description": "Label of the start button after opening the room failed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.starting": {
+    "message": "Opening the room…",
+    "description": "Label of the start button while the room is being opened.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.status.idle": {
+    "message": "Tap the microphone when you’re ready to speak",
+    "description": "Status line above the microphone button in a room that has just opened.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.status.live": {
+    "message": "You’re live. Speak {language}.",
+    "description": "Status line while the microphone is on and listeners receive the host’s words. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "rooms.host.status.paused": {
+    "message": "Paused. Listeners keep everything you’ve said so far.",
+    "description": "Status line while the host has paused the microphone.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.title": {
+    "message": "Host a room",
+    "description": "Title of the card for the person who will speak. Also the start of the flow that opens a room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.transcript": {
+    "message": "What you have said",
+    "description": "Screen-reader name of the list of sentences the host has spoken so far.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.transcriptEmpty": {
+    "message": "Tap the microphone and speak {language}. What you say appears here and on every listener’s phone.",
+    "description": "Shown in the empty transcript area of a new room. {language} is the name of the language the host chose to speak.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "rooms.host.via": {
+    "message": "How listeners connect",
+    "description": "Label above a two-way choice: over the internet, or through the offline box.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.via.box": {
+    "message": "Offline box",
+    "description": "Option: listeners reach the room through the l10n box, a small local device, without any internet.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.via.boxHint": {
+    "message": "Everyone joins the box’s Wi-Fi network. Nothing leaves the room.",
+    "description": "Explanation under the choice “Offline box”. “The box” is the l10n offline device.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.via.internet": {
+    "message": "Over the internet",
+    "description": "Option: listeners reach the room through the internet.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.host.via.internetHint": {
+    "message": "Works anywhere with a connection. Your words go directly from this device to your listeners.",
+    "description": "Explanation under the choice “Over the internet”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.how.one": {
+    "message": "Share the code",
+    "description": "Title of step 1 of “How it works”. The host shows a QR code or a short room code to the audience.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.how.oneBody": {
+    "message": "Start a room and show its QR code. People scan it with their phone camera.",
+    "description": "Explanation of step 1 of “How it works”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.how.three": {
+    "message": "Everyone understands",
+    "description": "Title of step 3 of “How it works”. Each listener reads a translation.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.how.threeBody": {
+    "message": "Each phone translates into its owner’s language, with local units, money and times.",
+    "description": "Explanation of step 3 of “How it works”. “Local units, money and times” means miles become kilometres, dollars become rupees, and so on.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.how.title": {
+    "message": "How it works",
+    "description": "Small heading above three numbered steps on the Rooms screen.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.how.two": {
+    "message": "Speak normally",
+    "description": "Title of step 2 of “How it works”. The host talks into their phone.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.how.twoBody": {
+    "message": "Your words are written down as you talk and sent straight to your listeners.",
+    "description": "Explanation of step 2 of “How it works”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.codeLabel": {
+    "message": "Room code",
+    "description": "Small label above the room code (8 letters and digits such as K7QF-3MXD).",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.copied": {
+    "message": "Invitation link copied",
+    "description": "Confirmation after the invitation link was copied.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.copy": {
+    "message": "Copy link",
+    "description": "Button that copies the invitation link to the clipboard.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.copyFailed": {
+    "message": "The link could not be copied. Share the room code instead.",
+    "description": "Shown when copying the invitation link failed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.hide": {
+    "message": "Hide invitation",
+    "description": "Button that folds the large invitation away once people have joined.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.how": {
+    "message": "Scan the code with a phone camera, or open {site} and enter the room code. Nothing to install.",
+    "description": "Instruction next to the QR code on the host’s screen. {site} is a web address such as l10n.app; do not translate it.",
+    "args": [
+      "site"
+    ],
+    "plural": false
+  },
+  "rooms.invite.label": {
+    "message": "Invitation",
+    "description": "Screen-reader name of the area with the QR code, the room code and the sharing buttons.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.noQr": {
+    "message": "The QR code could not be drawn. Share the link or the room code instead.",
+    "description": "Shown in place of the QR code if it cannot be generated.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.projector": {
+    "message": "Big screen",
+    "description": "Button that fills the screen with just the QR code and room code in huge type, to show on a projector or hold up to an audience. Short.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.projectorHint": {
+    "message": "Show only the code, very large, for a projector or a crowd",
+    "description": "Tooltip of the “Big screen” button.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.qrLabel": {
+    "message": "QR code that opens this room",
+    "description": "Screen-reader description of the QR code image.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.shareText": {
+    "message": "Follow along in your own language. Room code: {code}",
+    "description": "Text handed to the phone’s share sheet with the invitation link. {code} is the room code.",
+    "args": [
+      "code"
+    ],
+    "plural": false
+  },
+  "rooms.invite.shareTitle": {
+    "message": "Join my live room",
+    "description": "Title handed to the phone’s share sheet together with the invitation link.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.show": {
+    "message": "Show QR code",
+    "description": "Button that brings the large QR code back after the invitation was folded away.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.invite.title": {
+    "message": "Your room is open",
+    "description": "Heading of the invitation when the host gave the room no name.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.badBody": {
+    "message": "Ask the speaker for the code again, or type it in yourself.",
+    "description": "Explanation under “That link doesn’t hold a room code”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.badTitle": {
+    "message": "That link doesn’t hold a room code",
+    "description": "Headline when an invitation link was opened but its room code is damaged or incomplete.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.code": {
+    "message": "Room code",
+    "description": "Label of the field where a listener types the room code.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.empty": {
+    "message": "Enter the room code first.",
+    "description": "Error under the room-code field when “Join” was pressed with nothing typed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.enter": {
+    "message": "Join the room",
+    "description": "Main button of the listener’s first screen.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.enterCode": {
+    "message": "Enter a code",
+    "description": "Button that leads to the screen where a room code can be typed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.free": {
+    "message": "Free. Nothing to install, no account. The translation is made on your own phone.",
+    "description": "Reassurance under the “Join the room” button, next to a shield icon.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.go": {
+    "message": "Join",
+    "description": "Button that takes the listener to the room whose code they typed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.hint": {
+    "message": "Eight letters and numbers. You can also paste the whole invitation link.",
+    "description": "Help text under the room-code field.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.invalid": {
+    "message": "That doesn’t look like a room code. It has eight letters and numbers, like K7QF-3MXD.",
+    "description": "Error under the room-code field when what was typed cannot be a room code. Keep the example code as it is.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.invited": {
+    "message": "You’re invited to a live room",
+    "description": "Headline of the first screen a listener sees after scanning the QR code or opening the invitation link.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.invitedLead": {
+    "message": "Read what the speaker says, as they say it, in your own language.",
+    "description": "Sentence under “You’re invited to a live room”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.joining": {
+    "message": "Joining…",
+    "description": "Label of the join button while the connection is being set up.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.lang": {
+    "message": "I want to read in",
+    "description": "Small label above the name of the language the listener wants, on a button that opens the language list. The language name follows on its own line, e.g. “I want to read in / हिन्दी”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.langLabel": {
+    "message": "I want to read in {language}. Change language",
+    "description": "Screen-reader label of the button that chooses the listener’s language. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "rooms.join.langTitle": {
+    "message": "Which language do you want?",
+    "description": "Title of the language list a listener opens to choose the language of their captions.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.lead": {
+    "message": "Got a code from the speaker? Enter it to read what they say, live, in your language. It’s free.",
+    "description": "One or two sentences under “Join a room” saying what happens and that it is free.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.other": {
+    "message": "Not your room? Enter another code",
+    "description": "Link under the join button for someone who opened the wrong invitation.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.placeholder": {
+    "message": "ABCD-EFGH",
+    "description": "Greyed-out pattern inside the empty room-code field showing its shape: four characters, a dash, four characters. Keep Latin capital letters.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.scan": {
+    "message": "Scan a code",
+    "description": "Button that opens the camera to scan a room’s QR code.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.join.title": {
+    "message": "Join a room",
+    "description": "Title of the card for someone who received a room code.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.endedChip": {
+    "message": "Ended",
+    "description": "Small status tag on the listener screen after the speaker closed the room. One word.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.errorChip": {
+    "message": "Not connected",
+    "description": "Small status tag on the listener screen when the room cannot be reached.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.errorTitle": {
+    "message": "Couldn’t get into the room",
+    "description": "Title of the error card on the listener screen when joining or reconnecting failed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.joining": {
+    "message": "Joining the room…",
+    "description": "Shown with a spinner while the listener’s phone connects to the room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.lang": {
+    "message": "Captions in",
+    "description": "Small label above the listener’s language on the button that changes it while listening. The language name follows on its own line.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.langLabel": {
+    "message": "Captions in {language}. Change language",
+    "description": "Screen-reader label of the button that changes the caption language while listening. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "rooms.listen.larger": {
+    "message": "Larger captions",
+    "description": "Label of the button that makes the captions larger.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.leave": {
+    "message": "Leave",
+    "description": "Button in the top bar of the listener screen: leave the room. Short.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.leftChip": {
+    "message": "You left",
+    "description": "Small status tag on the listener screen after the listener left the room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.mtFailed": {
+    "message": "Some lines could not be translated.",
+    "description": "Start of an error message on the listener screen when translation failed for an unknown reason.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.mtFallback": {
+    "message": "They are shown as the speaker said them.",
+    "description": "Added after an error message about translation: untranslated captions appear in the speaker’s language.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.original": {
+    "message": "Original",
+    "description": "Toggle button on the listener screen: when on, the speaker’s original words are shown under each translation. One word.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.originalHint": {
+    "message": "Also show what the speaker said in their own language",
+    "description": "Tooltip of the “Original” toggle.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.reconnecting": {
+    "message": "The connection dropped. Getting you back in…",
+    "description": "Warning on the listener screen while the phone tries to reconnect to the room.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.reconnectingTry": {
+    "message": "The connection dropped. Getting you back in… (try {attempt} of {of})",
+    "description": "Warning on the listener screen while reconnecting. {attempt} and {of} are numbers, e.g. “try 2 of 5”.",
+    "args": [
+      "attempt",
+      "of"
+    ],
+    "plural": false
+  },
+  "rooms.listen.size": {
+    "message": "Caption size",
+    "description": "Screen-reader name of the pair of buttons that make the captions smaller or larger.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.sizeGlyph": {
+    "message": "A",
+    "description": "A single letter drawn small on the “smaller captions” button and large on the “larger captions” button. Use the first letter of your alphabet, e.g. “अ”, “あ”, “ا”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.smaller": {
+    "message": "Smaller captions",
+    "description": "Label of the button that makes the captions smaller.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.speak": {
+    "message": "Read aloud",
+    "description": "Toggle button on the listener screen: when on, each finished caption is spoken by this phone. Short.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.speakHint": {
+    "message": "Hear each finished line on this device. Use headphones in a quiet room.",
+    "description": "Tooltip of the “Read aloud” toggle.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.speakingNow": {
+    "message": "Being said right now:",
+    "description": "Screen-reader prefix of the small box showing the words the speaker is saying at this moment, before the sentence is finished and translated.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.untitled": {
+    "message": "Live room",
+    "description": "Title of the listener screen when the speaker gave the room no name.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.untranslated": {
+    "message": "Not translated",
+    "description": "Small warning tag on a caption that is shown in the speaker’s language because translating it failed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.waitingBody": {
+    "message": "They will speak {language}. Captions will appear here in {mine} as soon as they start. Keep this page open.",
+    "description": "Shown under “Waiting for the speaker”. {language} is the speaker’s language and {mine} the listener’s language, each written in its own script.",
+    "args": [
+      "language",
+      "mine"
+    ],
+    "plural": false
+  },
+  "rooms.listen.waitingBodyPlain": {
+    "message": "Captions will appear here as soon as they start. Keep this page open.",
+    "description": "Shown under “Waiting for the speaker” when the speaker’s language is not known yet.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.listen.waitingTitle": {
+    "message": "Waiting for the speaker",
+    "description": "Headline on the listener screen when connected but the speaker has not said anything yet.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.lobby.lead": {
+    "message": "You talk, and everyone follows along on their own phone, each in the language they choose. Free, with nothing to install and no account.",
+    "description": "Introduction under the headline of the Rooms screen. Says what a room is and that it costs nothing.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.lobby.title": {
+    "message": "One speaker. Every listener in their own language.",
+    "description": "Headline of the Rooms screen. Two short sentences; the promise of the feature. Keep it punchy.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.projector.line": {
+    "message": "Scan with your phone camera to follow in your language — or open {site} and enter the code",
+    "description": "The single instruction line on the full-screen “Big screen” view, read by an audience from far away. {site} is a web address; do not translate it. Keep it as short as you can.",
+    "args": [
+      "site"
+    ],
+    "plural": false
+  },
+  "rooms.scan.denied": {
+    "message": "The camera is blocked",
+    "description": "Headline in the scan panel when the browser refused camera access.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.deniedBody": {
+    "message": "Allow the camera for this site in your browser’s settings, or close this and type the room code.",
+    "description": "Explanation under “The camera is blocked”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.failed": {
+    "message": "The camera didn’t start",
+    "description": "Headline in the scan panel when the camera could not be opened for another reason.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.failedBody": {
+    "message": "Another app may be using it. Close this and type the room code instead.",
+    "description": "Explanation under “The camera didn’t start”.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.hint": {
+    "message": "Point the camera at the room’s QR code.",
+    "description": "Instruction under the camera picture.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.other": {
+    "message": "That QR code isn’t a room. Point at the code the speaker is showing.",
+    "description": "Shown when the camera sees a QR code that does not contain a room invitation.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.starting": {
+    "message": "Starting the camera…",
+    "description": "Shown in the scan panel while the camera is switching on.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.title": {
+    "message": "Scan a room code",
+    "description": "Title of the panel that shows the camera picture for scanning a QR code.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.type": {
+    "message": "Type the code instead",
+    "description": "Button that closes the camera panel so the room code can be typed.",
+    "args": [],
+    "plural": false
+  },
+  "rooms.scan.view": {
+    "message": "Camera picture",
+    "description": "Screen-reader name of the live camera picture in the scan panel.",
     "args": [],
     "plural": false
   },
@@ -3642,7 +6022,19 @@
   },
   "settings.engines.mt.title": {
     "message": "Translating",
-    "description": "Heading of the list of translation engines.",
+    "description": "Tab label and name of the list of translation engines. Short.",
+    "args": [],
+    "plural": false
+  },
+  "settings.engines.pick.hint": {
+    "message": "One engine for each step. Nothing here needs changing to get started.",
+    "description": "One line under the Engines heading.",
+    "args": [],
+    "plural": false
+  },
+  "settings.engines.pick.title": {
+    "message": "Engines",
+    "description": "Heading of the group with three tabs (Hearing, Translating, Speaking), each listing the engines that can do that step.",
     "args": [],
     "plural": false
   },
@@ -3770,7 +6162,7 @@
   },
   "settings.engines.stt.title": {
     "message": "Hearing",
-    "description": "Heading of the list of speech recognition engines (they turn speech into text).",
+    "description": "Tab label and name of the list of speech recognition engines (they turn speech into text). Short.",
     "args": [],
     "plural": false
   },
@@ -3795,6 +6187,12 @@
   "settings.engines.stt.whisper.name": {
     "message": "Whisper on this device",
     "description": "Name of a speech recognition engine that runs on the user's device. Whisper is the model's name; do not translate it.",
+    "args": [],
+    "plural": false
+  },
+  "settings.engines.summary.change": {
+    "message": "Change",
+    "description": "Small label at the bottom of each step (Hearing, Translating, Speaking) in the summary card; pressing the step opens the list of engines for it. One word.",
     "args": [],
     "plural": false
   },
@@ -3901,7 +6299,7 @@
   },
   "settings.engines.tts.title": {
     "message": "Speaking",
-    "description": "Heading of the list of text-to-speech engines (they read the translation aloud).",
+    "description": "Tab label and name of the list of text-to-speech engines (they read the translation aloud). Short.",
     "args": [],
     "plural": false
   },
@@ -4777,12 +7175,6 @@
   "settings.link.newTab": {
     "message": "(opens in a new tab)",
     "description": "Read by screen readers after a link that opens another website in a new browser tab. Not visible.",
-    "args": [],
-    "plural": false
-  },
-  "settings.nav.all": {
-    "message": "All settings",
-    "description": "Link at the top of a Settings section on phones; goes back to the list of all sections. Short.",
     "args": [],
     "plural": false
   },

@@ -1077,6 +1077,45 @@ describe('HubTransport', () => {
     }
   });
 
+  test('works with the reference box hub: waiting guests are adopted, finals arrive translated', async (t) => {
+    // The protocol-faithful mock of the offline box belongs to the box unit; skip rather than fail if it is absent.
+    const mock = await import('../e2e/mocks/mock-box.mjs').catch(() => null);
+    if (!mock?.start) { t.skip('test/e2e/mocks/mock-box.mjs is not available'); return; }
+    const box = await mock.start({ port: 0 });
+    const opened = tracker({ url: box.url, close: () => box.close() });
+    try {
+      const code = 'K7QF-3MXD';
+      const early = opened.guest({ lang: 'hi' });
+      const earlySegs = record(early, 'seg');
+      const hellos = record(early, 'hello');
+      const waiting = await early.join(code, { lang: 'hi' });
+      assert.equal(waiting.hub, true, 'with no host yet, the hub itself says hello');
+
+      const host = opened.host({ lang: 'en' });
+      await host.open({ name: 'Box room', lang: 'en', code });
+      await until(() => host.totals.total === 1 && hellos.length === 2);
+      assert.deepEqual(host.totals.byLang, { hi: 1 }, 'the guest that was waiting is in the audience');
+      assert.equal(hellos[1].name, 'Box room');
+      assert.equal(hellos[1].hub, undefined);
+
+      const late = opened.guest({ lang: 'ta' });
+      const lateSegs = record(late, 'seg');
+      await late.join(code, { lang: 'ta' });
+      await until(() => host.totals.total === 2);
+      host.publish({ id: 'b1', text: 'Welcome, everyone.', final: true });
+      await until(() => earlySegs.length === 1 && lateSegs.length === 1);
+      assert.equal(earlySegs[0].text, 'Welcome, everyone.');
+      assert.equal(earlySegs[0].tr.lang, 'hi', 'the hub translated for the Hindi listener');
+      assert.equal(lateSegs[0].tr.lang, 'ta');
+      assert.ok(lateSegs[0].tr.text.length > 0);
+
+      await host.close();
+      await until(() => early.state === 'ended' && late.state === 'ended');
+    } finally {
+      await opened.release();
+    }
+  });
+
   test('an unreachable box is a network error; no WebSocket is browser-incompatible', async () => {
     const hub = await startHub();
     const url = hub.url;

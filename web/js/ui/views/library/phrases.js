@@ -65,9 +65,9 @@ export default async function renderPhrases(panel, ctx) {
   function card(phrase) {
     const showRoman = phrase.target.roman && !LATIN_ONLY.test(phrase.target.text) && store.get('features.romanize') !== 'off';
     const speakBtn = speaker.can(phrase.target.lang)
-      ? h('button.btn.btn-icon', { type: 'button', 'aria-label': t('library.phrases.speak'), title: t('library.phrases.speak'), onclick: () => speaker.speak(phrase.target.text, phrase.target.lang, speakBtn) }, [icon('volume')])
+      ? h('button.btn.btn-ghost.btn-icon', { type: 'button', 'aria-label': t('library.phrases.speak'), title: t('library.phrases.speak'), onclick: () => speaker.speak(phrase.target.text, phrase.target.lang, speakBtn) }, [icon('volume')])
       : null;
-    const practiceBtn = practice === null ? null : h('button.btn.btn-icon.library-practice', {
+    const practiceBtn = practice === null ? null : h('button.btn.btn-ghost.btn-icon.library-practice', {
       type: 'button', 'aria-label': t('library.phrases.practice'), title: t('library.phrases.practice'), onclick: () => openPractice(phrase),
     }, [icon('speech')]);
     return h('article.card.library-phrase', { dataset: { id: phrase.id } }, [
@@ -78,12 +78,12 @@ export default async function renderPhrases(panel, ctx) {
       h('div.library-phrase-actions', [
         speakBtn,
         practiceBtn,
-        h('button.btn.btn-icon', {
+        h('button.btn.btn-ghost.btn-icon', {
           type: 'button', 'aria-label': t('common.copy'), title: t('common.copy'),
           onclick: async () => { if (await copyText(phrase.target.text)) app.toast.ok(t('common.copied')); },
         }, [icon('copy')]),
         h('span.grow'),
-        h('button.btn.btn-icon.library-danger', { type: 'button', 'aria-label': t('common.remove'), title: t('common.remove'), onclick: () => remove(phrase) }, [icon('trash')]),
+        h('button.btn.btn-ghost.btn-icon.library-quiet', { type: 'button', 'aria-label': t('common.remove'), title: t('common.remove'), onclick: () => remove(phrase) }, [icon('trash')]),
       ]),
     ]);
   }

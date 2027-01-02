@@ -1,0 +1,162 @@
+{
+  "skip": {
+    "message": "Skip",
+    "description": "Button at the top corner of the first-run welcome tour: closes the tour straight away. One short word."
+  },
+  "back": {
+    "message": "Back",
+    "description": "Accessible label and tooltip of the arrow button at the top of the welcome tour: go to the previous step."
+  },
+  "next": {
+    "message": "Continue",
+    "description": "Large button at the bottom of each step of the welcome tour: go to the next step. One word if possible."
+  },
+  "progress": {
+    "message": "Step {step} of {total}",
+    "description": "Screen-reader text for the progress dots of the welcome tour. {step} is the current step number, {total} the number of steps (4)."
+  },
+  "welcome.body": {
+    "message": "Talk with anyone. Each of you hears the other in your own language — with distances, prices and times that make sense where you live.",
+    "description": "Two short sentences under the product name on the first step of the welcome tour. They explain what the app does to someone who has never seen it. Keep it brief and plain."
+  },
+  "lang.label": {
+    "message": "App language",
+    "description": "Small label on a button on the first step of the welcome tour. The current language of the app's interface is shown under it, in that language's own name."
+  },
+  "lang.change": {
+    "message": "App language: {language}. Change",
+    "description": "Screen-reader label of the button that opens the list of interface languages. {language} is the current interface language in its own name, e.g. 'English' or 'हिन्दी'."
+  },
+  "lang.title": {
+    "message": "Choose your language",
+    "description": "Title of the list where the user picks the language of the app's interface (not the languages being translated)."
+  },
+  "lang.device": {
+    "message": "Same as this device",
+    "description": "First choice in the list of interface languages: follow the language of the phone or computer. The language that would be used is shown under it."
+  },
+  "lang.more": {
+    "message": "My language isn't here",
+    "description": "Last row in the list of interface languages. Opens a tool that translates the app's interface into another language."
+  },
+  "lang.moreHint": {
+    "message": "l10n can translate itself into it",
+    "description": "Small explanation under 'My language isn't here'. 'l10n' is the product name (do not translate it); 'it' is the user's language."
+  },
+  "pair.title": {
+    "message": "Who is talking?",
+    "description": "Heading of the second step of the welcome tour, where the user chooses the two languages of a conversation."
+  },
+  "pair.lead": {
+    "message": "Pick your language and theirs. You can change them whenever you like.",
+    "description": "One line under the heading 'Who is talking?'. 'Theirs' is the language of the person the user wants to talk with."
+  },
+  "pair.me": {
+    "message": "I speak",
+    "description": "Label on the button showing the user's own language; the language name is shown below it. Very short."
+  },
+  "pair.them": {
+    "message": "They speak",
+    "description": "Label on the button showing the other person's language; the language name is shown below it. Very short."
+  },
+  "pair.change": {
+    "message": "{role}: {language}. Change",
+    "description": "Screen-reader label of a language button on the welcome tour. {role} is 'I speak' or 'They speak' (already translated), {language} the name of the language currently chosen."
+  },
+  "pair.suggest": {
+    "message": "Often needed near you",
+    "description": "Small heading above three one-tap suggestions for the other person's language, chosen for the user's country."
+  },
+  "localize.title": {
+    "message": "It localizes, not just translates",
+    "description": "Heading of the third step of the welcome tour. 'Localizes' means: also converts units, money and times to what the listener uses at home. Echoes the product tagline."
+  },
+  "localize.lead": {
+    "message": "Numbers arrive the way you use them at home.",
+    "description": "One line under the heading 'It localizes, not just translates': distances, prices and temperatures are converted for the listener."
+  },
+  "localize.said": {
+    "message": "They say",
+    "description": "Small label above a sample sentence that another person says, on the welcome tour. The sentence follows."
+  },
+  "localize.get": {
+    "message": "You also get",
+    "description": "Small label between the sample sentence and the list of converted quantities (for example '5 miles → 8 km') on the welcome tour."
+  },
+  "localize.sample.imperial": {
+    "message": "The hotel is 5 miles away and a room costs $20 a night. It is 98°F outside.",
+    "description": "Sample sentence on the welcome tour, shown to people who use kilometres and Celsius. The app converts the three quantities live. Translate the sentence but keep the quantities American: write the distance as the number 5 with your word for miles, the price exactly as '$20' and the temperature exactly as '98°F'."
+  },
+  "localize.sample.metric": {
+    "message": "The hotel is 8 kilometres away and a room costs €20 a night. It is 37°C outside.",
+    "description": "Sample sentence on the welcome tour, shown to people who use miles and Fahrenheit. The app converts the three quantities live. Translate the sentence but keep the quantities: the number 8 with your word for kilometres, the price exactly as '€20' and the temperature exactly as '37°C'."
+  },
+  "localize.units.title": {
+    "message": "Units, money and time zones",
+    "description": "Short title of a feature line on the welcome tour (shown only when the live sample cannot be computed)."
+  },
+  "localize.units.body": {
+    "message": "Miles become kilometres, dollars become your currency, and 3 PM their time becomes your time.",
+    "description": "One line explaining that quantities are converted for the listener. Shown only when the live sample cannot be computed."
+  },
+  "localize.hands.title": {
+    "message": "Hands-free, both ways",
+    "description": "Short title of a feature line on the welcome tour: a two-way spoken conversation without touching the phone."
+  },
+  "localize.hands.body": {
+    "message": "Put the phone down and talk. It hears who is speaking and answers in the other language.",
+    "description": "One line under 'Hands-free, both ways'."
+  },
+  "localize.rooms.title": {
+    "message": "Rooms for many languages",
+    "description": "Short title of a feature line on the welcome tour: one speaker, many listeners, each reading in their own language."
+  },
+  "localize.rooms.body": {
+    "message": "One person speaks; everyone follows on their own phone, each in their own language.",
+    "description": "One line under 'Rooms for many languages'."
+  },
+  "demo.title": {
+    "message": "See it work",
+    "description": "Heading of the last step of the welcome tour, above a short sample conversation that plays by itself."
+  },
+  "demo.lead": {
+    "message": "A short sample. Nothing is being recorded.",
+    "description": "One line under 'See it work': what plays below is a scripted example, the microphone is off."
+  },
+  "demo.sample": {
+    "message": "Sample conversation",
+    "description": "Label of the panel on the welcome tour in which a scripted two-language conversation plays."
+  },
+  "demo.play": {
+    "message": "Play",
+    "description": "Small button: start the sample conversation on the welcome tour."
+  },
+  "demo.again": {
+    "message": "Play again",
+    "description": "Small button: replay the sample conversation on the welcome tour after it has finished or was stopped."
+  },
+  "demo.stop": {
+    "message": "Stop",
+    "description": "Small button: stop the sample conversation on the welcome tour while it is playing."
+  },
+  "demo.idle": {
+    "message": "Press Play to watch two people talk, each in their own language.",
+    "description": "Shown in the empty sample-conversation panel on the welcome tour before it has been played. 'Play' is the button next to it (see demo.play)."
+  },
+  "demo.unavailable": {
+    "message": "The sample can't be shown right now. You can still start talking.",
+    "description": "Shown in the sample-conversation panel on the welcome tour if the sample fails to load. 'Start talking' is the main button below."
+  },
+  "demo.privacy": {
+    "message": "We'll ask for your microphone the first time you talk. Audio is never stored.",
+    "description": "One reassuring line at the end of the welcome tour: the microphone permission is requested later, on first use, and recordings are not kept."
+  },
+  "start": {
+    "message": "Start talking",
+    "description": "Main button at the end of the welcome tour: close the tour and open the conversation screen."
+  },
+  "explore": {
+    "message": "Explore on my own",
+    "description": "Secondary button at the end of the welcome tour: close the tour and look around the app without starting a conversation."
+  }
+}

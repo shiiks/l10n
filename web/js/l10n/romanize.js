@@ -8,6 +8,7 @@
  *
  * Styles
  *   'simple' (default)  what people actually type: no diacritics, long vowels doubled (aa / ee / oo), sh, ch, chh …
+ *                       (Serbian is the one exception: its own Latin alphabet has č ć š ž đ, and readers expect them.)
  *   'iso'               the scholarly scheme of each script: ISO 15919 (Indic), ISO 9 (Cyrillic), ISO 843-like
  *                       (Greek), Hepburn with macrons (kana). Hangul is Revised Romanization in both styles.
  *
@@ -103,7 +104,11 @@ const BRAHMIC_SCRIPTS = {
   Deva: {
     base: 0x0900, lang: 'hi',
     nukta: { k: 'q', kh: ISO_KHA_NUKTA, g: 'ġ', j: 'z', 'ḍ': 'ṛ', 'ḍh': 'ṛh', ph: 'f', y: 'ẏ' },
-    glyphs: { 'ॲ': ['vowel', 'ê'], 'ऄ': ['vowel', 'a'] },
+    glyphs: {
+      'ॲ': ['vowel', 'ê'], 'ऄ': ['vowel', 'a'],
+      // Sindhi implosives, read as their plain partners.
+      'ॻ': ['consonant', 'g'], 'ॼ': ['consonant', 'j'], 'ॾ': ['consonant', 'ḍ'], 'ॿ': ['consonant', 'b'],
+    },
     // ड़ ढ़ are flaps; everyday Hindi spells them d / dh (ladka, padhna).
     simple: { 'ṛ': 'd', 'ṛh': 'dh' },
   },
@@ -518,7 +523,7 @@ function spellBrahmic(phones, scriptCode, language, style) {
   return out;
 }
 
-/** Bengali spells the vowel of "app" as a + ya-phala + aa (অ্যাপ). */
+/** Bengali spells the vowel of "app" as a + ya-phala + aa (অ্যাপ); read aloud it is closest to e. */
 const BENGALI_AE = /[অএ]\u09cd\u09af\u09be/gu;
 
 /** @param {string} scriptCode @returns {Transliterator} */
@@ -526,7 +531,7 @@ function brahmicTransliterator(scriptCode) {
   return (run, ctx) => {
     const language = brahmicLanguage(scriptCode, ctx.lang);
     let word = run.normalize('NFC');
-    if (scriptCode === 'Beng') word = word.replace(BENGALI_AE, 'এ');
+    if (scriptCode === 'Beng' && ctx.style === 'simple') word = word.replace(BENGALI_AE, 'এ');
     const phones = readBrahmic(word, scriptCode);
     if (language.schwa) silenceSchwas(phones, language.schwa);
     return spellBrahmic(phones, scriptCode, language, ctx.style);
