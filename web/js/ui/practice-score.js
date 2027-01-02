@@ -263,8 +263,10 @@ export function scoreAttempt(expected, heard, lang = '', deps = {}) {
   const recall = alignment.matched / alignment.total;
   const precision = alignment.matched / alignment.heard;
   const words = precision + recall > 0 ? (5 * precision * recall) / (4 * precision + recall) : 0;
-  const x = normalise(expected, lang);
-  const y = normalise(said, lang);
+  // Characters are compared on the words alone, so punctuation in the phrase never reads as a difference.
+  const joined = (/** @type {string} */ text) => tokenise(text, lang).map((token) => token.norm).join(UNSPACED.test(text) ? '' : ' ');
+  const x = joined(expected);
+  const y = joined(said);
   let chars = NaN;
   if (deps.chrF) { try { chars = deps.chrF(x, y); } catch { chars = NaN; } }
   if (!Number.isFinite(chars)) chars = similarity(x, y, lang);

@@ -484,7 +484,8 @@ export class HubTransport extends Emitter {
 
   /**
    * @param {string} code @param {'host'|'guest'} role
-   * @returns {Promise<any>} an open WebSocket; rejects with 'unavailable-id' (room has a host), 'network' or 'browser-incompatible'
+   * @returns {Promise<{socket: any, early: any[]}>} an open WebSocket and the frames it has already received;
+   *          rejects with 'unavailable-id' (room has a host), 'network' or 'browser-incompatible'
    */
   _open(code, role) {
     const Socket = this._opts.WebSocket || /** @type {any} */ (globalThis).WebSocket;
@@ -494,16 +495,19 @@ export class HubTransport extends Emitter {
       try { socket = new Socket(this.urlFor(code, role)); } catch (err) { reject(roomError('network', String(err?.message || err))); return; }
       const fail = (error) => {
         clearTimeout(timer);
-        socket.onopen = socket.onclose = socket.onerror = null;
+        socket.onopen = socket.onclose = socket.onerror = socket.onmessage = null;
         try { socket.close(); } catch { /* never opened */ }
         reject(error);
       };
       let timer = setTimeout(() => fail(roomError('network', 'the box did not answer')), this._timeoutMs);
+      /** @type {any[]} frames that arrive before the socket is handed over (the hub replays waiting guests at once) */
+      const early = [];
       const accept = () => {
         clearTimeout(timer);
-        socket.onopen = socket.onclose = socket.onerror = null;
-        resolve(socket);
+        socket.onopen = socket.onclose = socket.onerror = socket.onmessage = null;
+        resolve({ socket, early });
       };
+      socket.onmessage = (event) => early.push(event.data);
       // The hub completes the handshake before it refuses a second host (close 4409), so a host socket only
       // counts as ours once it has stayed open for a moment.
       socket.onopen = () => {
@@ -523,12 +527,13 @@ export class HubTransport extends Emitter {
     this._adopt(await this._open(code, 'host'));
   }
 
-  /** Start serving guests over a freshly opened host socket. @param {any} socket */
-  _adopt(socket) {
+  /** Start serving guests over a freshly opened host socket. @param {{socket: any, early: any[]}} opened */
+  _adopt({ socket, early }) {
     if (this._closed) { socket.close(); return; }
     this._socket = socket;
     this._retry.delayMs = HUB_RETRY_MIN_MS;
     socket.onmessage = (event) => this._fromGuest(decodeFrame(event.data));
+    for (const data of early) this._fromGuest(decodeFrame(data));
     socket.onclose = () => {
       if (socket !== this._socket) return;
       this._socket = null;
@@ -584,7 +589,7 @@ export class HubTransport extends Emitter {
 
   /** @param {string} code @returns {Promise<RoomPeer>} */
   async connect(code) {
-    const socket = await this._open(code, 'guest');
+    const { socket, early } = await this._open(code, 'guest');
     this._guestSockets.add(socket);
     const link = new Link(
       'hub',
@@ -596,6 +601,7 @@ export class HubTransport extends Emitter {
     );
     socket.onmessage = (event) => link.deliver(decodeFrame(event.data));
     socket.onclose = () => { this._guestSockets.delete(socket); link.remoteClosed(); };
+    for (const data of early) link.deliver(decodeFrame(data));
     return link;
   }
 
