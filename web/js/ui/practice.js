@@ -85,6 +85,8 @@ export function openPractice(app, { text, lang, roman }) {
   /** @type {'checking'|'ready'|'none'} */ let voiceState = 'checking';
   /** @type {'normal'|'slow'|null} */ let playing = null;
   let playRun = 0;
+  /** Why the last attempt to play the phrase failed (shown under the buttons; a toast would sit behind the sheet). */
+  let voiceProblem = '';
 
   /** @type {any} */ let stt = null;
   /** @type {'checking'|'ready'|'browser'|'language'|'local'|'key'} */ let sttState = 'checking';
@@ -125,12 +127,19 @@ export function openPractice(app, { text, lang, roman }) {
     onClose: cleanup,
   });
 
+  /** Nothing can listen to the user (see sttState); practice is by ear — or by eye when there is no voice either. */
+  const listenOnly = () => sttState === 'browser' || sttState === 'language' || sttState === 'local' || sttState === 'key';
+  /** Whether the "no voice" note is what the voice area shows right now (null before the first render). @type {boolean|null} */
+  let shownSilent = null;
+
   // ---- voice ---------------------------------------------------------------------------------
   function renderVoice() {
     if (voiceState === 'none') {
       mount(voiceEl, [h('p.practice-note', [icon('volume-x'), h('span', t('practice.voice.none', { language }))])]);
+      if (shownSilent !== true) { shownSilent = true; if (listenOnly()) renderTurn(); }
       return;
     }
+    if (shownSilent !== false) { shownSilent = false; if (listenOnly()) renderTurn(); }
     const button = (/** @type {'normal'|'slow'} */ kind, /** @type {string} */ label, /** @type {string} */ iconName, /** @type {string} */ cls) => h(`button.btn.${cls}`, {
       type: 'button', 'data-voice': kind, 'aria-pressed': String(playing === kind), disabled: voiceState === 'checking',
       onclick: () => play(kind),
@@ -138,6 +147,7 @@ export function openPractice(app, { text, lang, roman }) {
     mount(voiceEl, [
       button('normal', t('practice.voice.listen'), 'volume', 'btn-primary'),
       button('slow', t('practice.voice.slow'), 'gauge', 'btn-outline'),
+      voiceProblem ? h('p.practice-note.practice-voice-problem', { role: 'alert' }, [icon('alert'), h('span', voiceProblem)]) : null,
     ]);
   }
 
@@ -148,6 +158,7 @@ export function openPractice(app, { text, lang, roman }) {
     try { voice?.cancel?.(); } catch { /* nothing was playing */ }
     if (wasPlaying === kind) { playing = null; renderVoice(); focusVoice(kind); return; }
     playing = kind;
+    voiceProblem = '';
     renderVoice();
     focusVoice(kind);
     const rate = (Number(app.store.get('audio.rate')) || 1) * (kind === 'slow' ? SLOW_RATE : 1);
@@ -157,11 +168,13 @@ export function openPractice(app, { text, lang, roman }) {
     } catch (err) {
       if (closed || run !== playRun) return;
       if (/** @type {any} */ (err)?.code === 'no-voice') voiceState = 'none';
-      else if (/** @type {any} */ (err)?.name !== 'AbortError') app.toast(app.errorText(err), { tone: 'bad' });
+      else if (/** @type {any} */ (err)?.name !== 'AbortError') voiceProblem = t('practice.voice.failed');
     }
     if (closed || run !== playRun) return;
+    const hadFocus = voiceEl.contains(document.activeElement);
     playing = null;
     renderVoice();
+    if (hadFocus && voiceState !== 'none') focusVoice(kind);
   }
 
   /** Re-rendering replaces the buttons; keep the keyboard where it was. @param {string} kind */
@@ -196,13 +209,14 @@ export function openPractice(app, { text, lang, roman }) {
 
   // ---- your turn -----------------------------------------------------------------------------
   function renderTurn() {
-    if (sttState === 'browser' || sttState === 'language' || sttState === 'local' || sttState === 'key') {
+    if (listenOnly()) {
+      const silent = voiceState === 'none';
       mount(turnEl, [
-        h('h3.h-label', { id: 'practice-turn-title' }, t('practice.only.title')),
+        h('h3.h-label', { id: 'practice-turn-title' }, t(silent ? 'practice.only.readTitle' : 'practice.only.title')),
         h('div.practice-only', [
-          h('span.practice-only-art', { 'aria-hidden': 'true' }, [icon('ear')]),
+          h('span.practice-only-art', { 'aria-hidden': 'true' }, [icon(silent ? 'speech' : 'ear')]),
           h('div.practice-only-text', [
-            h('p', t(`practice.only.${sttState}`, { language })),
+            h('p', t(silent && sttState !== 'key' ? 'practice.only.nothing' : `practice.only.${sttState}`, { language })),
             sttState === 'key' ? h('button.btn.btn-outline.btn-sm', {
               type: 'button', onclick: () => { sheet.close(); app.router.go('settings/engines'); },
             }, [icon('settings', { class: 'icon-sm' }), t('practice.only.settings')]) : null,

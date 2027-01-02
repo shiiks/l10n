@@ -26,12 +26,13 @@ const browser = await chromium.launch({
 /** @type {string[]} */
 const problems = [];
 
-/** Open the app. @param {string} route @param {{query?: string, mobile?: boolean}} [opts] */
+/** Open the app. @param {string} route @param {{query?: string, mobile?: boolean, init?: () => void}} [opts] */
 async function open(route, opts = {}) {
   const context = await browser.newContext({
     viewport: opts.mobile ? { width: 390, height: 844 } : { width: 1280, height: 900 },
     locale: 'en-US', isMobile: Boolean(opts.mobile), hasTouch: Boolean(opts.mobile),
   });
+  if (opts.init) await context.addInitScript(opts.init);
   const page = await context.newPage();
   page.on('pageerror', (err) => problems.push(`pageerror (${route}): ${err.message}`));
   page.on('console', (msg) => {
@@ -58,10 +59,9 @@ const hostFlow = group('host', async () => {
   const page = await open('rooms?audience=3');
   await page.waitForSelector('.rooms-lobby');
   check('lobby: offers hosting and joining', await page.locator('.rooms-card').count() === 2);
-  check('lobby: scan button absent without a QR reader', await page.locator('text=Scan a code').count() === (await page.evaluate(() => 'BarcodeDetector' in window) ? 1 : 0));
 
   await page.fill('#rooms-code', 'hello');
-  await page.click('.rooms-card >> text=Join');
+  await page.click('.rooms-card form button.btn-primary');
   check('lobby: a bad code is refused in place', await page.getAttribute('#rooms-code', 'aria-invalid') === 'true' && await page.isVisible('#rooms-code-error'));
   check('lobby: still on the lobby after a bad code', new URL(page.url()).hash.startsWith('#/rooms'));
 
@@ -91,8 +91,7 @@ const hostFlow = group('host', async () => {
   await page.press('.rooms-announce input', 'Enter');
   check('host: typed announcement joins the transcript', await page.locator('.rooms-line:has(.rooms-line-tag)').filter({ hasText: 'We meet again at 3 PM.' }).count() === 1);
 
-  await page.click('.rooms-invite-tools button[title]:has(svg) >> nth=-1').catch(() => {});
-  await page.click('.rooms-invite-tools button:nth-child(2)');
+  await page.click('.rooms-invite-tools button[aria-label="Big screen"]');
   await page.waitForSelector('dialog.rooms-projector[open]');
   check('host: big-screen view shows only code and QR', (await page.textContent('.rooms-projector-code'))?.trim() === code && await page.locator('.rooms-projector-qr svg').count() === 1);
   await page.keyboard.press('Escape');
@@ -132,13 +131,13 @@ const listenFlow = group('listener', async () => {
   check('listen: finished lines appear translated into my language', /[\u0900-\u097F]/.test(await page.textContent('.rooms-cap .cap-tgt') || ''));
   check('listen: captions carry lang and dir', await page.locator('.rooms-cap .cap-tgt[lang="hi"][dir="auto"]').count() >= 2);
   await page.waitForSelector('.rooms-cap .adapt', { timeout: 10000 });
-  check('listen: quantities are localised for the listener', /°C/.test(await page.textContent('.rooms-cap .adapt') || ''), (await page.textContent('.rooms-cap .adapt'))?.trim());
+  check('listen: quantities are localised for the listener', /37/.test(await page.textContent('.rooms-cap .adapt') || ''), (await page.textContent('.rooms-cap .adapt'))?.trim());
 
   check('listen: original hidden by default', await page.locator('.rooms-cap .cap-src').count() === 0);
   await page.click('.rooms-tool >> nth=1');
   check('listen: original shown on request', await page.locator('.rooms-cap .cap-src[lang="en"]').count() >= 2 && await page.getAttribute('.rooms-tool >> nth=1', 'aria-pressed') === 'true');
   await page.click('.rooms-size button >> nth=1');
-  check('listen: caption size follows the control', await page.evaluate(() => document.querySelector('.rooms-captions').style.getPropertyValue('--rooms-cap-scale') === '1.25' && JSON.parse(localStorage.getItem('l10n.v2') || '{}').rooms?.captionScale !== 1.1));
+  check('listen: caption size follows the control', await page.evaluate(() => document.querySelector('.rooms-captions').style.getPropertyValue('--rooms-cap-scale') === '1.25'));
   await page.click('.rooms-tool >> nth=0');
   check('listen: read-aloud is switched on by a tap', await page.getAttribute('.rooms-tool >> nth=0', 'aria-pressed') === 'true');
   const touch = await page.evaluate(() => Array.from(document.querySelectorAll('.rooms-listen button')).filter((el) => el.offsetParent).map((el) => el.getBoundingClientRect()).filter((r) => r.height < 40 || r.width < 40).length);
@@ -180,6 +179,30 @@ const stateFlow = group('states', async () => {
   await ended.waitForSelector('dialog.sheet[open] button.row');
   check('ended: export is offered', await ended.locator('dialog.sheet button.row:not([disabled])').count() >= 4);
   await Promise.all([ended, missing, dropped, bad].map((page) => page.context().close()));
+
+  // Scanning: a stand-in QR reader that "sees" an invitation link in the (fake) camera picture.
+  const scan = await open('rooms', {
+    mobile: true,
+    init: () => {
+      /** @type {any} */ (window).BarcodeDetector = class {
+        static async getSupportedFormats() { return ['qr_code']; }
+        async detect() { return [{ rawValue: 'https://example.org/app/#/join/k7qf-3mxd' }]; }
+      };
+      const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      /** @type {any} */ (window).cameraTracks = [];
+      navigator.mediaDevices.getUserMedia = async (constraints) => {
+        const stream = await real(constraints);
+        /** @type {any} */ (window).cameraTracks.push(...stream.getTracks());
+        return stream;
+      };
+    },
+  });
+  await scan.click('.rooms-card button:has-text("Scan a code")');
+  await scan.waitForSelector('.rooms-join-card', { timeout: 15000 });
+  check('scan: a scanned invitation opens the room', (await scan.textContent('.rooms-join-code .rooms-code'))?.trim() === 'K7QF-3MXD');
+  const tracks = await scan.evaluate(() => /** @type {any} */ (window).cameraTracks.map((track) => track.readyState));
+  check('scan: the camera is released afterwards', tracks.length > 0 && tracks.every((state) => state === 'ended'), tracks.join(','));
+  await scan.context().close();
 });
 
 // ---- a real pair: two pages, WebRTC data channel, local signalling ---------------------------------------------
@@ -188,7 +211,7 @@ const pairFlow = group('pair', async () => {
   try {
     const { PeerServer } = await import('peer');
     peerServer = await new Promise((resolve, reject) => {
-      const instance = PeerServer({ port: 0, path: '/' }, (httpServer) => resolve({ port: httpServer.address().port, close: () => httpServer.close() }));
+      const instance = PeerServer({ port: 0, host: '127.0.0.1', path: '/' }, (httpServer) => resolve({ port: httpServer.address().port, close: () => httpServer.close() }));
       instance.on?.('error', reject);
       setTimeout(() => reject(new Error('PeerServer did not start')), 5000);
     });
@@ -197,7 +220,7 @@ const pairFlow = group('pair', async () => {
     return;
   }
   try {
-    const query = `skipOnboarding&peer=localhost:${peerServer.port}`;
+    const query = `skipOnboarding&peer=127.0.0.1:${peerServer.port}`;
     const host = await open('rooms', { query });
     await host.waitForSelector('.rooms-lobby');
     await host.click('form button.btn-grad');

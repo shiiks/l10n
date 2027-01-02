@@ -15,6 +15,10 @@
     "message": "This device has no voice for {language}, so the phrase can't be played here.",
     "description": "Note shown in place of the 'Listen' and 'Slowly' buttons when the device cannot speak the phrase's language. {language} is a language name, e.g. 'Tamil'."
   },
+  "voice.failed": {
+    "message": "The phrase couldn't be played just now. Try once more.",
+    "description": "Note under the 'Listen' and 'Slowly' buttons of the pronunciation coach when playing the phrase aloud failed for a reason other than a missing voice."
+  },
   "turn.title": {
     "message": "Your turn",
     "description": "Small heading above the microphone button in the pronunciation coach: now the user says the phrase."
@@ -99,6 +103,10 @@
     "message": "Listen and repeat",
     "description": "Small heading in the pronunciation coach shown instead of 'Your turn' when the app cannot listen to the user, so practice is by listening only."
   },
+  "only.readTitle": {
+    "message": "Read it aloud",
+    "description": "Small heading in the pronunciation coach shown when the device can neither play the phrase nor listen to the user: all that is left is reading the phrase aloud."
+  },
   "only.browser": {
     "message": "This browser can't recognise speech, so we can't check how you say it — play the phrase and repeat it aloud.",
     "description": "One-sentence explanation in the pronunciation coach when the browser has no speech recognition at all."
@@ -114,6 +122,10 @@
   "only.key": {
     "message": "Checking how you say it in {language} needs a speech service that isn't set up yet. Until then, play the phrase and repeat it aloud.",
     "description": "Explanation in the pronunciation coach when speech recognition for this language needs an API key that has not been entered. {language} is a language name. A button 'Set up in Settings' follows."
+  },
+  "only.nothing": {
+    "message": "This device can't play or recognise {language}, so there is nothing to check against here — read the phrase aloud at your own pace.",
+    "description": "One-sentence explanation in the pronunciation coach when the device has no voice for the phrase's language and no speech recognition for it either. {language} is a language name."
   },
   "only.settings": {
     "message": "Set up in Settings",

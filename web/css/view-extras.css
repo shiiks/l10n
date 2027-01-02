@@ -72,6 +72,7 @@ html.onboard-open, html.onboard-open body { overflow: hidden; }
 /* The language choice never scrolls out of reach: on a short screen it stays at the bottom edge of the step. */
 .onboard-langbtn { flex: none; inline-size: 100%; position: sticky; inset-block-end: 0; z-index: 2; box-shadow: var(--shadow-2); }
 .onboard-langbtn .langdot { color: var(--a); }
+.onboard .langbtn > .icon { display: block; flex: none; }   /* these buttons are full width: the chevron always fits */
 
 /* ---- step 2: who is talking ---- */
 .onboard-pair { display: grid; gap: var(--s-1); }
@@ -158,6 +159,8 @@ html.onboard-open, html.onboard-open body { overflow: hidden; }
 .practice-voice .btn .eq { block-size: 1rem; }
 .practice-note { display: flex; align-items: flex-start; gap: .6rem; color: var(--text-2); font-size: var(--fs-3); line-height: 1.5; }
 .practice-note .icon { flex: none; margin-block-start: .1rem; }
+.practice-voice-problem { flex: 1 1 100%; color: var(--text); }
+.practice-voice-problem .icon { color: var(--bad); }
 
 /* What was heard: a solid line under words that came across, a dotted one (and a warmer colour) under the rest. */
 .practice-word { text-decoration-line: underline; text-decoration-thickness: .09em; text-underline-offset: .32em; text-decoration-skip-ink: none; }

@@ -265,3 +265,7 @@ div.settings-row { cursor: default; flex-wrap: wrap; }
 .settings-picker-check { flex: none; color: var(--a); }
 .settings-picker-more { block-size: 1px; }
 .settings-picker-none { padding-block: var(--s-8); }
+
+/* Theme cards: the picture takes the full width; the check mark sits on its corner. */
+.settings-themes .settings-card { position: relative; }
+.settings-themes .settings-card-mark { position: absolute; inset-block-start: var(--s-2); inset-inline-end: var(--s-2); background: var(--surface); }

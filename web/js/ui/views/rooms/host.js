@@ -72,7 +72,7 @@ export async function startRoom(app, opts) {
     audience: host.totals, peak: 0, everJoined: false, inviteOpen: true,
     /** @type {any} */ session: null, /** @type {Array<() => void>} */ offs: [],
     /** @type {import('../../../types.js').SessionState} */ state: { phase: 'idle', side: null },
-    running: false, spoke: false, /** @type {any} */ micError: null, lastSignalToast: 0,
+    running: false, spoke: false, /** @type {any} */ micError: null, lastSignalToast: 0, /** @type {string|null} */ pendingLeave: null,
     /** @type {any[]} */ timers: [], /** @type {any[]} */ sampleGuests: [],
     /** @type {any} */ view: null,
   };
@@ -92,6 +92,8 @@ export async function startRoom(app, opts) {
     app.toast(t('rooms.host.signalLost'), { tone: 'warn', duration: 8000 });
   });
   live = room;
+  addEventListener('hashchange', guardRoute, true);
+  addEventListener('beforeunload', guardUnload);
   app.keepAwake();
   if (demo) {
     sampleAudience(room, opts.audience);
@@ -99,6 +101,30 @@ export async function startRoom(app, opts) {
     room.timers.push(setTimeout(() => { if (live === room && !room.running) toggleMic(); }, 1200));
   }
   return room;
+}
+
+/**
+ * Leaving the screen would cut every listener off, so moving to another part of the app asks first. Where the
+ * browser runs this (capture) listener before the router's, the router never sees the navigation; where it does
+ * not, the room screen is put back at once and then asks. Either way the room itself is untouched until "End room".
+ * @param {Event} event
+ */
+function guardRoute(event) {
+  const room = live;
+  if (!room || parseHash(location.hash).name === 'rooms') return;
+  event.stopImmediatePropagation();
+  const target = location.hash;
+  history.replaceState(null, '', '#/rooms');
+  if (room.view) { room.view.askLeave(target); return; }
+  room.pendingLeave = target;
+  appRef.router.replace('rooms');
+}
+
+/** Closing or reloading the page ends the room too: let the browser ask. @param {BeforeUnloadEvent} event */
+function guardUnload(event) {
+  if (!live) return;
+  event.preventDefault();
+  event.returnValue = '';
 }
 
 /** @param {any} room @param {number} [count] */
@@ -202,6 +228,8 @@ function teardown() {
   const room = live;
   if (!room) return null;
   live = null;
+  removeEventListener('hashchange', guardRoute, true);
+  removeEventListener('beforeunload', guardUnload);
   dropSession(room);
   for (const timer of room.timers) clearTimeout(timer);
   for (const guest of room.sampleGuests) { try { guest.leave(); } catch { /* already gone */ } }
@@ -425,25 +453,9 @@ export function mountHost(root, ctx, hooks) {
     else if (alive) hooks.onEnded();
   }
 
-  // Leaving the screen would cut every listener off, so a tap on another tab asks first. The capture phase runs
-  // before the router's own listener, which never sees the navigation unless the host agrees.
-  scope.on(window, 'hashchange', (event) => {
-    if (live !== room) return;
-    const next = parseHash(location.hash);
-    if (next.name === 'rooms') return;
-    event.stopImmediatePropagation();
-    const target = location.hash;
-    history.replaceState(null, '', '#/rooms');
-    confirmEnd(target);
-  }, true);
-  scope.on(window, 'beforeunload', (event) => {
-    if (live !== room) return;
-    event.preventDefault();
-    event.returnValue = '';
-  });
   scope.on(document, 'visibilitychange', () => { if (!document.hidden && live === room) app.keepAwake(); });
 
-  room.view = { line: renderLine, state: renderState, level: (rms) => mic.setLevel(rms), audience: renderAudience };
+  room.view = { line: renderLine, state: renderState, level: (rms) => mic.setLevel(rms), audience: renderAudience, askLeave: confirmEnd };
   scope.add(() => {
     alive = false;
     projector?.close();
@@ -455,4 +467,9 @@ export function mountHost(root, ctx, hooks) {
   renderInvite();
   renderAudience();
   renderState();
+  if (room.pendingLeave) {
+    const target = room.pendingLeave;
+    room.pendingLeave = null;
+    confirmEnd(target);
+  }
 }

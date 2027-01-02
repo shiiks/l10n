@@ -143,6 +143,7 @@ try {
   await page.waitForSelector('[data-provider="anthropic"] [data-verdict]');
   check('a rejected key shows the provider\'s words', await page.locator('[data-provider="anthropic"] [data-verdict="invalid"]').count() === 1
     && /invalid x-api-key/.test(await page.locator('[data-provider="anthropic"] .settings-provider-msg').innerText()));
+  check('one provider\'s verdict survives typing another provider\'s key', await page.locator('[data-provider="gemini"] [data-verdict="ok"]').count() === 1);
   check('key fields are hidden until shown', await page.locator('[data-sid="keys.gemini"]').getAttribute('type') === 'password');
   await page.locator('[data-provider="gemini"] button[aria-pressed]').click();
   check('show/hide reveals the key', await page.locator('[data-sid="keys.gemini"]').getAttribute('type') === 'text');

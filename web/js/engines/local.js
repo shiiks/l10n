@@ -45,7 +45,12 @@ export const ERROR_CODES = Object.freeze({
 });
 
 /** Default time limits in ms. Recognition and synthesis on a Pi are slow; probes must be quick. */
-const TIMEOUTS = Object.freeze({ info: 4000, health: 2500, probe: 1500, stt: 30000, translate: 20000, tts: 30000, connect: 6000, drain: 10000 });
+const TIMEOUTS = Object.freeze({
+  info: 4000, health: 2500, probe: 1500, stt: 30000, translate: 20000, tts: 30000,
+  connect: 6000,   // WebSocket handshake of a stream
+  accept: 200,     // after the handshake: how long the box has to refuse a stream before it counts as accepted
+  drain: 10000,    // after end(): how long the box has to finish pending utterances
+});
 /** `busy` answers are retried: the box queues little, and an interpreter must not drop an utterance lightly. */
 const RETRY = Object.freeze({ busy: 2, delayMs: 300, maxDelayMs: 2000 });
 
@@ -95,7 +100,11 @@ const REGISTRY_MODULE = './registry.js';
  * @property {(err: AppError) => void} [onError]
  *
  * @typedef {Object} BoxStream
- * @property {Promise<void>} ready              resolves when the socket is open; rejects with the AppError otherwise
+ * @property {Promise<void>} ready              resolves when the box has accepted the stream; rejects with the AppError
+ *                                              otherwise. A box can only refuse after the WebSocket handshake (a close
+ *                                              frame is the one error a browser can read), so "accepted" means: open,
+ *                                              and the box answered with an event or did not refuse within
+ *                                              `timeouts.accept`. Audio pushed meanwhile is not held back.
  * @property {Promise<void>} done               resolves when the stream has closed (never rejects)
  * @property {(samples: Float32Array|Int16Array) => boolean} push   16 kHz mono; re-framed to 100 ms frames
  * @property {() => Promise<void>} end          flush, ask the box to finish pending utterances, wait for it to close
@@ -965,6 +974,7 @@ export function createBox(options = {}) {
     /** @type {{id: string, rate: number}|null} */
     let speech = null;
     let openTimer = null;
+    let acceptTimer = null;
     let drainTimer = null;
     let settleReady;
     let failReady;
@@ -986,16 +996,23 @@ export function createBox(options = {}) {
       failReady(err);
       emit('onError', err);
     };
+    /** The box took the stream: it sent an event, outlived the refusal window, or closed it normally. */
+    const accept = () => {
+      clearTimeout(acceptTimer);
+      if (!failed) settleReady();   // a no-op once `ready` has settled
+    };
     const finish = () => {
       clearTimeout(openTimer);
+      clearTimeout(acceptTimer);
       clearTimeout(drainTimer);
       if (state === 'closed') return;
       setState('closed');
-      failReady(abortError());   // closed before it opened; a no-op once `ready` has settled
+      failReady(abortError());   // closed before the box accepted it; a no-op once `ready` has settled
       settleDone();
     };
 
     const onMessage = (data) => {
+      accept();
       if (typeof data !== 'string') {
         const pcm = toInt16(data);
         if (pcm && speech) emit('onAudio', { id: speech.id, rate: speech.rate, pcm });
@@ -1022,6 +1039,8 @@ export function createBox(options = {}) {
         fail(unreachable('network'));
       } else if ((state === 'open' || state === 'ending') && code !== 1000 && code !== 1001) {
         fail(unreachable('connection-lost'));
+      } else if (state === 'ending') {
+        accept();   // ended and closed normally inside the refusal window
       }
       finish();
     };
@@ -1056,7 +1075,7 @@ export function createBox(options = {}) {
           opened = true;
           setState('open');
           for (const samples of queued.splice(0)) transmit(samples);
-          settleReady();
+          acceptTimer = setTimeout(accept, timeouts.accept);
         };
         socket.onmessage = (event) => onMessage(event.data);
         socket.onerror = () => {};   // 'close' follows and carries the details

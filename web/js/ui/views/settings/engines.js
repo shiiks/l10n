@@ -374,8 +374,9 @@ function providerCard(app, scope, opts) {
     testBtn.disabled = !filled();
     mount(result, [testLine(outcome, provider)]);
   });
-  // Typing a different key makes the last verdict stale.
-  scope.add(store.subscribe('keys', () => { running += 1; paintState(); if (result.firstChild) mount(result, []); }));
+  // Typing a different key for THIS provider makes its last verdict stale; another provider's key does not.
+  const stale = () => { running += 1; paintState(); if (result.firstChild) mount(result, []); };
+  for (const field of opts.fields) scope.add(store.subscribe(field.path, stale));
   paintState();
 
   return h('div.settings-provider', { dataset: { provider: opts.id } }, [

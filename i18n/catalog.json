@@ -3456,6 +3456,20 @@
     "args": [],
     "plural": false
   },
+  "practice.only.nothing": {
+    "message": "This device can't play or recognise {language}, so there is nothing to check against here — read the phrase aloud at your own pace.",
+    "description": "One-sentence explanation in the pronunciation coach when the device has no voice for the phrase's language and no speech recognition for it either. {language} is a language name.",
+    "args": [
+      "language"
+    ],
+    "plural": false
+  },
+  "practice.only.readTitle": {
+    "message": "Read it aloud",
+    "description": "Small heading in the pronunciation coach shown when the device can neither play the phrase nor listen to the user: all that is left is reading the phrase aloud.",
+    "args": [],
+    "plural": false
+  },
   "practice.only.settings": {
     "message": "Set up in Settings",
     "description": "Button under the explanation that a speech service needs setting up; opens the engines section of Settings.",
@@ -3550,6 +3564,12 @@
   "practice.turn.title": {
     "message": "Your turn",
     "description": "Small heading above the microphone button in the pronunciation coach: now the user says the phrase.",
+    "args": [],
+    "plural": false
+  },
+  "practice.voice.failed": {
+    "message": "The phrase couldn't be played just now. Try once more.",
+    "description": "Note under the 'Listen' and 'Slowly' buttons of the pronunciation coach when playing the phrase aloud failed for a reason other than a missing voice.",
     "args": [],
     "plural": false
   },
