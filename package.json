@@ -2,17 +2,21 @@
   "name": "l10n",
   "version": "2.0.0",
   "private": true,
-  "description": "l10n — the live interpreter that localizes, not just translates",
+  "description": "l10n \u2014 the live interpreter that localizes, not just translates",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.mjs",
-    "test": "node --test test/unit/",
+    "build": "node scripts/i18n-build.mjs && node scripts/pwa-build.mjs",
+    "test": "node --test \"test/unit/*.test.js\"",
     "test:e2e": "node test/e2e/run.mjs",
+    "test:box": "node --test \"test/conformance/*.mjs\"",
     "typecheck": "tsc -p tsconfig.json",
     "i18n:build": "node scripts/i18n-build.mjs",
     "i18n:check": "node scripts/i18n-check.mjs",
-    "check": "npm run i18n:build && npm run i18n:check && npm run typecheck && npm test"
+    "pwa:build": "node scripts/pwa-build.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "check": "npm run typecheck && npm test && npm run i18n:check && node scripts/pwa-build.mjs --check"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.0.0",

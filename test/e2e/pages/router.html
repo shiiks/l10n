@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OutputRouter bench</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-inline-size: 46rem; margin: 2rem auto; padding-inline: 1rem; }
+  fieldset { border: 1px solid #8884; border-radius: 8px; margin-block: 1rem; padding: 0.75rem 1rem; }
+  label, button, select { font: inherit; margin-inline-end: 0.75rem; }
+  button { padding: 0.35rem 0.8rem; }
+  select { max-inline-size: 16rem; }
+  .row { margin-block: 0.5rem; }
+  pre { background: #8881; border-radius: 8px; padding: 0.75rem 1rem; white-space: pre-wrap; min-block-size: 6rem; }
+</style>
+</head>
+<body>
+<h1>OutputRouter bench</h1>
+<p>
+  Automated checks drive this page: <code>node test/e2e/router.spec.mjs</code>.<br>
+  By hand: two people put in one earbud each, press <em>Start audio</em>, choose <em>split</em> and play the tones —
+  A must hear only “Tone → A”, B only “Tone → B”, both hear “Tone → everyone”.
+</p>
+
+<button id="start" type="button">Start audio</button>
+<fieldset id="panel" disabled>
+  <legend>Routing</legend>
+  <div class="row">
+    <label><input type="radio" name="mode" value="default" checked> default</label>
+    <label><input type="radio" name="mode" value="split"> split (A left, B right)</label>
+    <label><input type="radio" name="mode" value="devices"> devices</label>
+    <label><input type="checkbox" id="swap"> swap ears</label>
+  </div>
+  <div class="row">
+    <label>A plays on <select id="sinkA"></select></label>
+    <label>B plays on <select id="sinkB"></select></label>
+    <button id="names" type="button">Show device names</button>
+  </div>
+  <div class="row">
+    <button type="button" data-tone="a">Tone → A</button>
+    <button type="button" data-tone="b">Tone → B</button>
+    <button type="button" data-tone="main">Tone → everyone</button>
+    <button id="sequence" type="button">A, then B</button>
+  </div>
+</fieldset>
+<pre id="log" aria-live="polite">Not started.</pre>
+
+<script type="module">
+  import { OutputRouter, classifyOutput, playTone } from '../../../web/js/audio/router.js';
+
+  // -------------------------------------------------------------------------------------------
+  // Helpers for the automated checks (test/e2e/router.spec.mjs calls them through page.evaluate)
+  // -------------------------------------------------------------------------------------------
+
+  const SAMPLE_RATE = 48000;
+
+  /** What one output channel carried between two moments (seconds). */
+  function measureChannel(data, from, to) {
+    const start = Math.max(0, Math.round(from * SAMPLE_RATE));
+    const end = Math.min(data.length, Math.round(to * SAMPLE_RATE));
+    let squares = 0;
+    let peak = 0;
+    let step = 0;     // the largest jump between neighbouring samples: a click is a jump as large as the signal
+    let min = Infinity;
+    let rising = 0;   // upward zero crossings → pitch
+    for (let i = start; i < end; i++) {
+      const value = data[i];
+      squares += value * value;
+      peak = Math.max(peak, Math.abs(value));
+      min = Math.min(min, value);
+      if (i > start) {
+        step = Math.max(step, Math.abs(value - data[i - 1]));
+        if (data[i - 1] < 0 && value >= 0) rising += 1;
+      }
+    }
+    const seconds = (end - start) / SAMPLE_RATE;
+    return { rms: Math.sqrt(squares / Math.max(1, end - start)), peak, step, min, hz: rising / seconds };
+  }
+
+  /**
+   * Build a graph on an OfflineAudioContext with a router in it, render it, and hand back a way to measure the result.
+   * `build(ctx, router)` may schedule changes during the render with `at(seconds, fn)`.
+   */
+  async function offline({ seconds = 0.75, channels = 2 } = {}, build) {
+    const ctx = new OfflineAudioContext(channels, Math.round(seconds * SAMPLE_RATE), SAMPLE_RATE);
+    const router = new OutputRouter(ctx);
+    const at = (time, change) => ctx.suspend(time).then(async () => { await change(); await ctx.resume(); });
+    const built = await build(ctx, router, at);
+    const buffer = await ctx.startRendering();
+    const measure = (from = 0, to = seconds) => Array.from({ length: buffer.numberOfChannels }, (_, channel) => measureChannel(buffer.getChannelData(channel), from, to));
+    return { ctx, router, buffer, built, measure };
+  }
+
+  /** A steady sine into `destination`. */
+  function sine(ctx, destination, { freq = 440, amp = 0.5 } = {}) {
+    const oscillator = new OscillatorNode(ctx, { frequency: freq });
+    const gain = new GainNode(ctx, { gain: amp });
+    oscillator.connect(gain).connect(destination);
+    oscillator.start();
+    return oscillator;
+  }
+
+  /** A constant level into `destination` — any gain change shows up sample by sample. */
+  function steady(ctx, destination, level = 1) {
+    const source = new ConstantSourceNode(ctx, { offset: level });
+    source.connect(destination);
+    source.start();
+    return source;
+  }
+
+  /** A stereo source that is silent on the left and a sine on the right. */
+  function rightOnly(ctx, destination, { freq = 440, amp = 0.5 } = {}) {
+    const merger = new ChannelMergerNode(ctx, { numberOfInputs: 2 });
+    const oscillator = new OscillatorNode(ctx, { frequency: freq });
+    const gain = new GainNode(ctx, { gain: amp });
+    oscillator.connect(gain).connect(merger, 0, 1);
+    merger.connect(destination);
+    oscillator.start();
+    return oscillator;
+  }
+
+  /** Every <audio> element the page creates from now on (the router's hidden elements in 'devices' mode). */
+  function watchAudioElements() {
+    const made = [];
+    const create = document.createElement.bind(document);
+    document.createElement = (tag, ...rest) => {
+      const element = create(tag, ...rest);
+      if (String(tag).toLowerCase() === 'audio') made.push(element);
+      return element;
+    };
+    return made;
+  }
+
+  /** RMS of what a MediaStream carries right now, listened to inside `ctx`. */
+  function streamMeter(ctx, stream) {
+    const analyser = new AnalyserNode(ctx, { fftSize: 2048 });
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const samples = new Float32Array(analyser.fftSize);
+    return () => {
+      analyser.getFloatTimeDomainData(samples);
+      return Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
+    };
+  }
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  window.bench = { OutputRouter, classifyOutput, playTone, SAMPLE_RATE, offline, sine, steady, rightOnly, watchAudioElements, streamMeter, sleep };
+
+  // -------------------------------------------------------------------------------------------
+  // Manual bench
+  // -------------------------------------------------------------------------------------------
+
+  const $ = (id) => document.getElementById(id);
+  const log = (...lines) => { $('log').textContent = lines.join('\n'); };
+  /** @type {OutputRouter|null} */
+  let router = null;
+
+  function report(result) {
+    const caps = router.capabilities();
+    log(
+      `mode in effect: ${router.mode}${router.swap ? ' (ears swapped)' : ''}`,
+      result?.reason ? `fell back from "${result.requested}": ${result.reason}${result.side ? ` (side ${result.side})` : ''}` : 'as requested',
+      `can split: ${caps.split}${caps.reasons.split ? ` (${caps.reasons.split})` : ''}   can use devices: ${caps.devices}${caps.reasons.devices ? ` (${caps.reasons.devices})` : ''}`,
+      `headphones likely: ${router.headphonesLikely()}`,
+      `context: ${router.context.state}, ${router.context.destination.maxChannelCount} output channel(s)`,
+    );
+  }
+
+  async function fillSinks() {
+    const outputs = await router.listOutputs();
+    for (const select of [$('sinkA'), $('sinkB')]) {
+      const chosen = select.value;
+      select.replaceChildren(new Option('system default', ''));
+      for (const device of outputs) {
+        if (!device.deviceId || device.deviceId === 'default') continue;
+        select.append(new Option(`${device.label || 'unnamed output'} [${device.kind}]`, device.deviceId));
+      }
+      select.value = [...select.options].some((option) => option.value === chosen) ? chosen : '';
+    }
+  }
+
+  async function apply() {
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    report(await router.setMode(mode, { swap: $('swap').checked, sinkA: $('sinkA').value, sinkB: $('sinkB').value }));
+  }
+
+  $('start').addEventListener('click', async () => {
+    if (!router) {
+      router = new OutputRouter(new AudioContext());
+      router.on('mode', report);
+      router.on('outputs', fillSinks);
+      window.bench.manualRouter = router;
+    }
+    await router.context.resume();
+    $('panel').disabled = false;
+    await fillSinks();
+    await apply();
+  });
+
+  $('names').addEventListener('click', async () => {
+    try {
+      // Browsers reveal device names only to pages that were given a microphone.
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach((track) => track.stop());
+    } catch (err) {
+      log(`microphone not granted: ${err.name}`);
+    }
+    await fillSinks();
+  });
+
+  for (const control of document.querySelectorAll('input[name="mode"], #swap, #sinkA, #sinkB')) control.addEventListener('change', apply);
+  for (const button of document.querySelectorAll('[data-tone]')) {
+    button.addEventListener('click', () => playTone(router, button.dataset.tone, { freq: { a: 523, b: 784, main: 659 }[button.dataset.tone], ms: 500 }));
+  }
+  $('sequence').addEventListener('click', async () => {
+    await playTone(router, 'a', { freq: 523, ms: 450 });
+    await playTone(router, 'b', { freq: 784, ms: 450 });
+  });
+
+  window.benchReady = true;
+</script>
+</body>
+</html>

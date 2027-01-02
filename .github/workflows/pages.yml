@@ -22,6 +22,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No bundling: this only regenerates the message catalogue, the web-app manifest and the offline file list.
+      - name: Build generated files
+        run: node scripts/i18n-build.mjs && node scripts/pwa-build.mjs
       - uses: actions/configure-pages@v5
         with:
           enablement: true   # turn Pages on for the repo if it isn't yet
