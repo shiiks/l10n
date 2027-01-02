@@ -806,7 +806,9 @@ export class Session extends Emitter {
     ear.finish = async () => {
       if (ear.dead) return;
       try { ear.handle?.stop(); } catch { /* already stopped */ }
-      if (ear.seg) await Promise.race([new Promise((resolve) => ear.waiters.push(resolve)), pause(this.timing.graceMs)]);
+      // With words on screen the final result is certainly coming; without, it may still (a short last word).
+      const wait = ear.seg ? this.timing.graceMs : this.timing.graceMs / 5;
+      await Promise.race([new Promise((resolve) => ear.waiters.push(resolve)), pause(wait)]);
       if (ear.seg && live()) { const seg = ear.seg; ear.seg = null; this._utterance(seg); }
     };
     ear.close = () => {

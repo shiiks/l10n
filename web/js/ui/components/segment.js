@@ -149,6 +149,7 @@ export async function openSegmentDetails(app, seg) {
   ]));
 
   if (seg.verify) {
+    /** @type {Array<string|HTMLElement>} */
     let diffNodes = [h('span', { dir: 'auto' }, seg.verify.back)];
     try {
       const { wordDiff } = await import('../../l10n/verify.js');

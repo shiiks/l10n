@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session harness</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-inline-size: 52rem; margin: 2rem auto; padding-inline: 1rem; }
+  audio { inline-size: 100%; margin-block: 0.5rem; }
+  pre { background: #8881; border-radius: 8px; padding: 0.75rem 1rem; white-space: pre-wrap; min-block-size: 12rem; }
+</style>
+</head>
+<body>
+<h1>Session harness</h1>
+<p>
+  A bare page around the real <code>Session</code>, engine registry, output router and capture, driven by
+  <code>node test/e2e/session.spec.mjs</code> through <code>window.l10n</code>. Query parameters:
+  <code>rtEndpoint</code> (Gemini Live mock, read by the realtime engine) and <code>bhashini</code> (config URL of
+  the Bhashini mock; requests for the real endpoint are sent there).
+</p>
+<audio id="media" controls preload="auto"></audio>
+<pre id="log" dir="auto"></pre>
+
+<script type="module">
+  import { Session } from '/web/js/pipeline/session.js';
+  import * as engines from '/web/js/engines/registry.js';
+  import { Store } from '/web/js/core/store.js';
+  import { MemoryDb } from '/web/js/core/db.js';
+  import { OutputRouter } from '/web/js/audio/router.js';
+  import { getAudioContext } from '/web/js/audio/capture.js';
+  import { BHASHINI_CONFIG_URL } from '/web/js/engines/bhashini.js';
+
+  const params = new URLSearchParams(location.search);
+  const bhashini = params.get('bhashini');
+  const store = new Store({ storage: null, session: null });   // nothing persists between runs
+  const ctx = getAudioContext();
+  const router = new OutputRouter(ctx);
+  const db = new MemoryDb();
+  const media = /** @type {HTMLAudioElement} */ (document.getElementById('media'));
+  const logEl = document.getElementById('log');
+
+  engines.configure({
+    audioContext: () => ctx,
+    fetchImpl: (input, init) => fetch(bhashini && String(input) === BHASHINI_CONFIG_URL ? bhashini : input, init),
+  });
+
+  // One "ear" per listener lane: the loudest moment heard on it since the last reset.
+  const peaks = { a: 0, b: 0, main: 0 };
+  const ears = Object.fromEntries(Object.keys(peaks).map((side) => {
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    router.node(side).connect(analyser);
+    return [side, analyser];
+  }));
+  const buffer = new Float32Array(1024);
+  setInterval(() => {
+    for (const [side, analyser] of Object.entries(ears)) {
+      analyser.getFloatTimeDomainData(buffer);
+      let sum = 0;
+      for (const sample of buffer) sum += sample * sample;
+      peaks[side] = Math.max(peaks[side], Math.sqrt(sum / buffer.length));
+    }
+  }, 40);
+
+  /** Everything the session emitted, in order: {type, at, payload}. 'level' events are only counted. */
+  const events = [];
+  const counts = { level: 0, loud: 0 };
+  const print = (line) => { logEl.textContent += `${line}\n`; };
+
+  window.l10n = {
+    Session, store, engines, router, db, ctx, media, events, counts, peaks,
+    /** @type {Session|null} */ session: null,
+
+    resetPeaks() { for (const side of Object.keys(peaks)) peaks[side] = 0; },
+
+    /**
+     * Make a session. `settings` are store paths to set first; `input.element: 'media'` stands for the page's
+     * <audio>; `rawMic` opens the microphone without echo cancellation, noise suppression and gain control, so
+     * that a fake microphone's signal arrives exactly as the file has it.
+     */
+    create(config, { settings = {}, rawMic = false } = {}) {
+      for (const [path, value] of Object.entries(settings)) store.set(path, value);
+      engines.resetInstances(store);
+      const input = config.input?.element === 'media' ? { ...config.input, element: media } : config.input;
+      const session = new Session({ ...config, input }, {
+        store, engines, db, router,
+        prefs: () => ({ locale: 'en-US', measurement: 'us', currency: 'USD', timeZone: 'America/New_York', numbering: 'western' }),
+        rates: () => null,
+        ...(rawMic ? { getUserMedia: () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }) } : {}),
+      });
+      events.length = 0;
+      counts.level = 0;
+      counts.loud = 0;
+      for (const type of ['segment', 'state', 'error', 'usage', 'route']) {
+        session.on(type, (payload) => {
+          const copy = JSON.parse(JSON.stringify(payload ?? null));
+          events.push({ type, at: Math.round(performance.now()), payload: copy });
+          if (type === 'segment') print(`segment #${copy.seq} ${copy.side} [${copy.t0}–${copy.t1}] ${copy.source.text} → ${copy.target.text}${copy.target.final ? '' : ' …'}`);
+          else print(`${type} ${JSON.stringify(copy)}`);
+        });
+      }
+      session.on('level', ({ rms }) => { counts.level += 1; if (rms > 0.01) counts.loud += 1; });
+      this.session = session;
+      return session.id;
+    },
+
+    /** Events of one type (payloads only). */
+    of(type) { return events.filter((event) => event.type === type).map((event) => event.payload); },
+    /** Final segments, one per id (the last emission wins). */
+    finals() {
+      const byId = new Map();
+      for (const seg of this.of('segment')) if (seg.target.final) byId.set(seg.id, seg);
+      return [...byId.values()];
+    },
+  };
+  window.harnessReady = true;
+</script>
+</body>
+</html>

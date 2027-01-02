@@ -21,7 +21,8 @@ const FORMATS = [
 export async function openExportSheet(app, opts) {
   const exportsMod = await import('../../l10n/exports.js');
   const segments = opts.segments.filter((seg) => seg.source?.text && seg.target?.text);
-  let which = 'both';
+  /** @type {'bilingual'|'target'|'source'} */
+  let which = 'bilingual';
 
   const body = h('div.stack');
   const sheet = app.openSheet({ title: t('common.export.title'), body });
@@ -54,9 +55,9 @@ export async function openExportSheet(app, opts) {
       h('p.muted', t('common.export.lead', { count: segments.length })),
       h('div.field', [
         h('span.label', t('common.export.which')),
-        h('div.seg', { role: 'group', 'aria-label': t('common.export.which') }, ['both', 'target', 'source'].map((value) => h('button', {
+        h('div.seg', { role: 'group', 'aria-label': t('common.export.which') }, /** @type {const} */ (['bilingual', 'target', 'source']).map((value) => h('button', {
           type: 'button', 'aria-pressed': String(which === value), onclick: () => { which = value; render(); },
-        }, t(`common.export.which.${value}`)))),
+        }, t(`common.export.which.${value === 'bilingual' ? 'both' : value}`)))),
       ]),
       h('div.list', FORMATS.map((format) => h('button.row', { type: 'button', disabled: !segments.length, onclick: () => save(format) }, [
         h('div.avatar-mark', [icon(format.icon)]),

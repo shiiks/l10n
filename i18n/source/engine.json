@@ -1,0 +1,12 @@
+{
+  "name.webspeech": { "message": "Browser speech recognition", "description": "Name of an engine: the speech recognition built into the browser." },
+  "name.whisper": { "message": "Whisper on this device", "description": "Name of an engine: the Whisper speech recognition model running inside the browser. 'Whisper' is a product name." },
+  "name.gemini": { "message": "Gemini", "description": "Name of an engine. Product name.", "notranslate": true },
+  "name.gemini-live": { "message": "Gemini Live", "description": "Name of an engine. Product name.", "notranslate": true },
+  "name.google": { "message": "Google Translate", "description": "Name of an engine. Product name.", "notranslate": true },
+  "name.claude": { "message": "Claude", "description": "Name of an engine. Product name.", "notranslate": true },
+  "name.bhashini": { "message": "Bhashini", "description": "Name of an engine. Product name.", "notranslate": true },
+  "name.device": { "message": "On-device translation", "description": "Name of an engine: translation models that run on the device itself." },
+  "name.browser": { "message": "Voices of this device", "description": "Name of an engine: the text-to-speech voices installed on the device." },
+  "name.box": { "message": "Your l10n box", "description": "Name of an engine: the user's own small offline computer that runs the engines on the local network. 'l10n' is the product name." }
+}

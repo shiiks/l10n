@@ -397,7 +397,10 @@ class I18n extends Emitter {
     this.emit('change', { locale: tag, dir: this.dir });
   }
 
-  /** Re-derive the formatting locale after a region/digits change without reloading messages. */
+  /**
+   * Re-derive the formatting locale after a region/digits change without reloading messages.
+   * @param {{region?: string, digits?: string}} change
+   */
   setFormatting({ region, digits }) {
     if (region !== undefined) this.region = region;
     if (digits !== undefined) this.digits = digits;

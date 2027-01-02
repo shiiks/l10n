@@ -6,7 +6,8 @@
 // Both texts are in the SAME language (`lang`, the source language). Three independent signals are combined:
 //   1. chrF   — character n-gram F-score: how much of the source wording survived (script-agnostic, no word lists);
 //   2. flags  — cheap, targeted detectors for the errors a similarity score is blind to: a changed number, a lost or
-//               added negation, a text that shrank or grew a lot, an empty answer;
+//               added negation, a text that shrank or grew a lot, an empty answer (plus `swapped`: two words that
+//               traded places);
 //   3. diff   — a word-level diff the UI renders so the user can see what moved.
 //
 // Everything here returns codes and data; the UI words them with t().
@@ -30,9 +31,18 @@
 /**
  * chrF score boundaries between the levels: `score >= ok` → 'ok', `score >= check` → 'check', below → 'risk'.
  *
- * Calibrated on 155 real NMT round trips (OPUS-MT; en/hi/es/ar/ur, each through a pivot language) that were judged by
- * hand; the judged subset is the table in test/unit/verify.test.js. See the note above `compare` for what the numbers
- * showed.
+ * Calibrated on 155 real NMT round trips (OPUS-MT; English, Hindi, Spanish, Arabic and Urdu sentences, each sent
+ * through a pivot language and back): 103 of a correct sentence and 52 of a deliberately wrong translation (a clause
+ * dropped, a number changed, polarity inverted, two roles swapped). With these values and the flags below
+ *   - 48 of the 52 wrong translations come out 'check' or 'risk' (the 4 misses are of the kinds listed as blind
+ *     spots at `compare`);
+ *   - 78 of the 103 correct sentences come out 'ok'. Read by hand, most of the other 25 are real engine mistakes
+ *     ("park" came back as "watch", a name or a clause got lost); about six are faithful but heavily reworded and
+ *     land in 'check';
+ *   - nothing that scored below 0.35 was a faithful round trip.
+ * An `ok` boundary of 0.50 would pass three more errors to gain two faithful paraphrases; 0.60 would send four
+ * faithful paraphrases to 'check' to catch two more errors. The hand-judged rows are the table in
+ * test/unit/verify.test.js.
  */
 export const THRESHOLDS = Object.freeze({ ok: 0.55, check: 0.35 });
 
@@ -43,8 +53,8 @@ const LEVELS = ['ok', 'check', 'risk'];
  * Allowed length ratio back/source (in code points), by the length of the longer text. Short texts swing a lot when
  * one polite word comes or goes, so they get the wide band; up to 20 code points a ratio means nothing at all.
  * The tighter band for longer texts is what catches a dropped clause whose remaining words came back verbatim
- * (chrF stays around 0.7 then): in the calibration data every such drop had a ratio ≤ 0.68, every faithful round trip
- * of a text longer than 40 code points stayed within 0.75..1.35, and both texts above 1.5 were mistranslations.
+ * (chrF stays around 0.7 then): in the calibration data every such drop had a ratio ≤ 0.68, the faithful round trips
+ * of texts longer than 40 code points stayed within roughly 0.75..1.35, and both texts above 1.5 were mistranslations.
  */
 const LENGTH_BANDS = [
   { longerThan: 40, min: 0.7, max: 1.5 },
@@ -110,7 +120,7 @@ const LOOKUP_FOLDS = /** @type {[RegExp, string][]} */ ([
   [/[\u2019\u02bc\u2018]/g, "'"], // typographic apostrophes: don’t = don't
   [/\u093c/g, ''], // Devanagari nukta: हज़ार = हजार, बग़ैर = बगैर
   [/\u0901/g, '\u0902'], // Devanagari chandrabindu → anusvara: पाँच = पांच
-  [/[\u064b-\u065f\u0670\u0640]/g, ''], // Arabic harakat, superscript alef, tatweel
+  [/[\u064b-\u0652\u0670\u0640]/g, ''], // Arabic harakat, superscript alef, tatweel (not the hamza/madda of أ إ آ)
   [/[\u064a\u0649]/g, '\u06cc'], // Arabic yeh / alef maksura → Farsi yeh (Urdu text arrives with either)
   [/\u0643/g, '\u06a9'], // Arabic kaf → keheh
   [/\u0647/g, '\u06c1'], // Arabic heh → heh goal
@@ -1011,6 +1021,16 @@ function lengthsDiffer(sourceLength, backLength) {
 }
 
 /**
+ * @param {number} score chrF, 0..1
+ * @param {number} warnings how many flags (and other warning signs) were raised
+ * @returns {VerifyLevel} the level the score earns, lowered one step per warning
+ */
+function levelFor(score, warnings) {
+  const byScore = score >= THRESHOLDS.ok ? 0 : score >= THRESHOLDS.check ? 1 : 2;
+  return LEVELS[Math.min(LEVELS.length - 1, byScore + warnings)];
+}
+
+/**
  * Did the round trip keep the meaning?
  *
  * `score` is the chrF of the two texts after every number has been written in plain ASCII digits (`plainNumbers`), so
@@ -1043,7 +1063,8 @@ export function compare(source, back, lang) {
   const returned = nfc(back).trim();
   const diff = wordDiff(original, returned, lang);
   if (!original || !returned) {
-    return { score: chrF(original, returned), level: original === returned ? 'check' : 'risk', flags: ['empty'], diff, swapped: null };
+    const score = chrF(original, returned);
+    return { score, level: levelFor(score, 1), flags: ['empty'], diff, swapped: null };
   }
 
   const sourceNumbers = findNumbers(original, lang);
@@ -1060,7 +1081,5 @@ export function compare(source, back, lang) {
 
   const swapped = findSwappedWords(original, returned, lang);
   const score = chrF(plainSource, plainBack);
-  const byScore = score >= THRESHOLDS.ok ? 0 : score >= THRESHOLDS.check ? 1 : 2;
-  const steps = byScore + flags.length + (swapped ? 1 : 0);
-  return { score, level: LEVELS[Math.min(LEVELS.length - 1, steps)], flags, diff, swapped };
+  return { score, level: levelFor(score, flags.length + (swapped ? 1 : 0)), flags, diff, swapped };
 }

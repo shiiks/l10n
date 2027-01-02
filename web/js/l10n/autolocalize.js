@@ -399,9 +399,9 @@ export function finishMessage(plan, translated, tag) {
  * @param {Object} opts
  * @param {string} opts.tag                 target locale
  * @param {(texts: string[], target: string, info: Array<{key: string}>) => Promise<string[]>} opts.translate
- *   same length and order out; `info` names the message each line belongs to
- * @param {Record<string, string>} [opts.existing]         earlier result for this locale…
- * @param {Record<string, string>} [opts.existingSource]   …and the English each of its messages was made from
+ *   (same length and order out; info names the message each line belongs to)
+ * @param {Record<string, string>} [opts.existing]         earlier result for this locale
+ * @param {Record<string, string>} [opts.existingSource]   the English that each message of `existing` was made from
  * @param {string[]} [opts.keep]            names never to translate (defaults to KEEP)
  * @param {(key: string) => string[]|boolean|undefined} [opts.keepFor]   for one message: more names to keep as
  *   written, or true when the whole message is a name and is copied as it is

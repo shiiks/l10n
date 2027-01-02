@@ -171,6 +171,12 @@ export const app = {
     this._wake = null;
   },
 
+  /** The name people know an engine by. @param {string} [id] registry id, e.g. 'webspeech' */
+  engineName(id) {
+    if (!id) return '';
+    return i18n.has(`engine.name.${id}`) ? t(`engine.name.${id}`) : id;
+  },
+
   /** Localised message for an error (AppError code, or anything thrown). @param {any} err */
   errorText(err) {
     const code = err?.code;
@@ -179,7 +185,8 @@ export const app = {
       return t(`error.${code}`, {
         ...data,
         language: data.lang ? i18n.langName(data.lang) : data.language || '',
-        engine: data.engine || '',
+        engine: this.engineName(data.engine),
+        model: data.model || '',
         url: data.url || '',
       });
     }

@@ -221,6 +221,21 @@ try {
   const heard = await page2.evaluate(() => window.bench.hear('left'));
   check('goAway: the translated speech keeps playing', heard.peak > 0.05 && Math.abs(heard.freq - 440) < 40, `peak RMS ${heard.peak.toFixed(3)} at ${heard.freq.toFixed(0)} Hz`);
   await page2.evaluate(() => window.bench.close('r'));
+
+  // The preview model recycles its connection every ~10 minutes and the client resumes the session by hand.
+  const earlier = connectionsOf(recycling).length;
+  await page2.evaluate((endpoint) => window.bench.open('p', { apiKey: 'bench-key', endpoint, model: 'gemini-3.5-live-translate-preview' }), recycling.url);
+  const p = await until(page2, 'p', (snapshot) => snapshot.stats.rollovers >= 1 && snapshot.turns.length >= 3, 15000);
+  const [original, replacement] = connectionsOf(recycling).slice(earlier);
+  const handleKey = 'l10n.rt.handle.gemini-3.5-live-translate-preview.p';
+  const storedHandle = await page2.evaluate((key) => JSON.parse(sessionStorage.getItem(key) || 'null')?.handle, handleKey);
+  check('preview model: the replacement resumes the session with the handle the service gave',
+    original.model === 'models/gemini-3.5-live-translate-preview' && original.fields.includes('sessionResumption') && original.fields.includes('contextWindowCompression')
+      && original.resumed === false && replacement?.resumed === true && storedHandle === 'resume-handle-1' && p.errors.length === 0 && p.stats.reconnects === 0,
+    `fields ${original.fields.join(',')}; replacement resumed: ${replacement?.resumed}`);
+  await page2.evaluate(() => window.bench.close('p'));
+  check('close() ends the session for good: the resume handle is forgotten',
+    (await page2.evaluate((key) => sessionStorage.getItem(key), handleKey)) === null);
   await sleep(300);
   const open = connectionsOf(recycling, (connection) => connection.closedAt === null).length + connectionsOf(mock, (connection) => connection.closedAt === null).length;
   check('close(): no connection is left open', open === 0, `${open} open`);

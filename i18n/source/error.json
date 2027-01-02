@@ -21,5 +21,20 @@
   "storage": { "message": "This browser is blocking storage, so history and settings won't be kept.", "description": "Warning: IndexedDB/localStorage unavailable (private mode)." },
   "room-not-found": { "message": "That room isn't open. Check the code or ask the host to start it.", "description": "Error when joining a room that does not exist." },
   "room-taken": { "message": "That room code is already in use. Try again.", "description": "Error: hosting failed because the code is taken." },
-  "timeout": { "message": "That took too long. Please try again.", "description": "Error: an operation timed out." }
+  "timeout": { "message": "That took too long. Please try again.", "description": "Error: an operation timed out." },
+  "local-only": { "message": "“On this device only” is switched on, and this step needs an online service. Choose an on-device engine, or switch the setting off in Settings.", "description": "Error: the privacy setting 'On this device only' forbids the cloud engine that would be needed. The quoted text is the name of that setting." },
+  "stt-failed": { "message": "The speech could not be understood. Please say it again.", "description": "Error: speech recognition failed for one utterance." },
+  "capture-failed": { "message": "The sound from this source could not be captured. Try again, or choose another source.", "description": "Error: capturing audio from the microphone, a tab or a file failed." },
+  "no-audio-track": { "message": "This source has no sound to listen to.", "description": "Error: the shared tab, file or stream carries no audio track." },
+  "bad-response": { "message": "The service sent an answer that could not be used. Please try again.", "description": "Error: a provider's reply was empty or not in the expected form." },
+  "bad-request": { "message": "The service did not accept the request. Check the engine and the model name in Settings.", "description": "Error: the provider rejected the request as invalid (for example an unknown option for the chosen model)." },
+  "provider-error": { "message": "The service reported an error. Please try again in a moment.", "description": "Error: the provider failed on its side (a 5xx answer)." },
+  "model-not-found": { "message": "The service does not know the model “{model}”. Check the model name in Settings.", "description": "Error: the configured model name does not exist at the provider. {model} is the model identifier, shown as typed." },
+  "account-restricted": { "message": "The service refused this account or region. Check your account with the provider.", "description": "Error: the provider blocks the account, project or region." },
+  "too-large": { "message": "That was too long to translate in one piece. Try a shorter passage.", "description": "Error: the text or audio exceeds what the engine accepts, or the answer was cut off." },
+  "refused": { "message": "The service declined to translate this.", "description": "Error: the provider's content filter refused the text." },
+  "empty-translation": { "message": "The translation came back empty. Please try again.", "description": "Error: the engine returned no text." },
+  "setup-degraded": { "message": "The live session started without some options. The translation still works.", "description": "Notice: the real-time session could not apply optional settings (for example the glossary) and continues without them." },
+  "no-sink-selection": { "message": "This browser cannot send sound to a chosen speaker or headset.", "description": "Error: the browser lacks audio output device selection." },
+  "script-load": { "message": "A part of the app could not be loaded. Check your connection and try again.", "description": "Error: downloading an engine library or model failed." }
 }

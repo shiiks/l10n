@@ -186,6 +186,8 @@ const STABLE_MS = 5000;
 const MAX_RECONNECTS = 6;
 const MAX_TRANSIENT_RETRIES = 3;
 const QUOTA_RE = /quota|resource.?exhausted|rate.?limit/i;
+/** Failures worth another attempt; anything else (a refused key, a rejected setup) would fail the same way again. */
+const TRANSIENT = ['network', 'timeout', 'overloaded'];
 
 /** @param {string} model  true for models that need the client to resume sessions (the 3.5 preview) */
 const usesManualResumption = (model) => /^gemini-3\.5-live-translate/.test(model);
@@ -322,6 +324,8 @@ export class RealtimeTranslator {
     /** @type {string|null} */ this.resumeHandle = null;
     /** @type {'full'|'minimal'} 'minimal' once the server rejected the optional setup fields */
     this.setupMode = 'full';
+    /** Which dropped fields the app has been told about (one 'setup-degraded' per set). */
+    this.degradedReported = '';
     /** @type {{value: string, expiresAt: number}|null} cached ephemeral token */
     this.token = null;
 
@@ -496,7 +500,7 @@ export class RealtimeTranslator {
           }
         } else if (closeCode === 1011 && QUOTA_RE.test(reason)) {
           throw new AppError('quota', 'Gemini quota exceeded', { engine: 'gemini-live', closeCode, reason });
-        } else if (err instanceof AppError && !['network', 'timeout'].includes(err.code)) {
+        } else if (err instanceof AppError && !TRANSIENT.includes(err.code)) {
           throw err; // the token endpoint said no: retrying will not change its mind
         } else if (transientTries < MAX_TRANSIENT_RETRIES) {
           const delayMs = 500 * 2 ** transientTries++;
@@ -690,9 +694,12 @@ export class RealtimeTranslator {
       const stale = this.link;
       if (stale) {
         // The old socket is healthy but the new settings never took effect: drop it so the ordinary reconnect
-        // applies them (it reads the current configuration).
-        err.data = { ...err.data, fatal: false, during: reason };
-        this._error(err);
+        // applies them (it reads the current configuration). A refusal that a retry cannot cure ends the session
+        // below and is reported there, once.
+        if (TRANSIENT.includes(err?.code)) {
+          err.data = { ...err.data, fatal: false, during: reason };
+          this._error(err);
+        }
         this.link = null;
         this.ready = false;
         this.streaming = false;
@@ -747,7 +754,7 @@ export class RealtimeTranslator {
       this._giveUp(new AppError('quota', 'Gemini quota exceeded', data));
       return;
     }
-    if (cause && !['network', 'timeout', 'overloaded'].includes(cause.code)) {
+    if (cause && !TRANSIENT.includes(cause.code)) {
       this._giveUp(cause); // refused credentials, a rejected setup: another attempt would fail the same way
       return;
     }
@@ -843,13 +850,15 @@ export class RealtimeTranslator {
     if (options.echoTarget !== undefined) this.cfg.echoTarget = Boolean(options.echoTarget);
     if (options.systemInstruction !== undefined) this.cfg.systemInstruction = String(options.systemInstruction || '').trim();
     if (options.voice !== undefined) this.cfg.voice = String(options.voice || '').trim();
+    const changed = before !== this._signature();
+    if (changed || options.force) {
+      this.setupMode = 'full'; // the new settings deserve a fresh try
+      this.degradedReported = '';
+      this.resumeHandle = null;
+      this._saveHandle();
+    }
     if (!this.active) return this.connect();
-    if (before === this._signature() && !options.force) return undefined;
-
-    this.setupMode = 'full'; // the new settings deserve a fresh try
-    this.degradedReported = '';
-    this.resumeHandle = null;
-    this._saveHandle();
+    if (!changed && !options.force) return undefined;
     const sameLanguage = previousTarget === this.cfg.target;
     // Not live yet (connecting, or between reconnect attempts): the socket being opened reads this configuration,
     // or is found stale by _afterSocketReady.
@@ -1018,7 +1027,9 @@ export class RealtimeTranslator {
     if (!fromRetiring) {
       const update = msg.sessionResumptionUpdate;
       if (update?.resumable && update.newHandle) { this.resumeHandle = update.newHandle; this._saveHandle(); }
-      if (msg.goAway) this._rollover('go-away', { graceful: true });
+      // A notice that arrives while a replacement is already being opened (a repeated goAway, or one during a
+      // settings change) needs nothing more.
+      if (msg.goAway && !this.rolling) this._rollover('go-away', { graceful: true });
     }
     const content = msg.serverContent;
     if (!content) return;

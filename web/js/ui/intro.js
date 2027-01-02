@@ -66,5 +66,5 @@ export async function showIntro(app, lang) {
       h('button.btn.btn-grad.btn-lg', { type: 'button', lang: card.lang, dir, onclick: close }, card.ok),
     ]),
   ]);
-  el.querySelector('.btn-grad')?.focus();
+  /** @type {HTMLElement|null} */ (el.querySelector('.btn-grad'))?.focus();
 }

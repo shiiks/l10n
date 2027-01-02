@@ -21,7 +21,8 @@ const END_GRACE_MS = 1500;
 
 /**
  * @typedef {Object} PlayOptions
- * @property {AudioContext} [context]      default: the app's shared context (audio/capture.js getAudioContext)
+ * @property {AudioContext} [context]      default: the destination's context, else the app's shared one
+ *                                         (audio/capture.js getAudioContext)
  * @property {AudioNode} [destination]     where the clip plays (default: context.destination), e.g. OutputRouter.node(side)
  * @property {AbortSignal} [signal]        aborting stops this clip (or removes it from the queue); the promise resolves
  * @property {number} [rate=1]             playback speed 0.5–2. This is resampling: pitch moves with speed, so ask
@@ -177,7 +178,8 @@ export function playAudio(data, opts = {}) {
   let buffer;
   try {
     try {
-      context = opts.context || getAudioContext();
+      // A destination node can only be fed from its own context.
+      context = opts.context || /** @type {AudioContext|undefined} */ (opts.destination?.context) || getAudioContext();
     } catch {
       throw new AppError('tts-failed', 'Web Audio is not available', { reason: 'not-supported' });
     }
@@ -200,6 +202,9 @@ export function playAudio(data, opts = {}) {
     void pump();
   });
 }
+
+/** The same under the name the offline-box client looks for (its clips are WAV files). */
+export const playWav = playAudio;
 
 /** Stop the clip that is playing and drop every queued one. Each pending playAudio() resolves. */
 export function cancelAudio() {

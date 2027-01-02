@@ -404,7 +404,7 @@ export async function openLocaleReview(app, tag) {
   let saving = Promise.resolve();
   const persist = () => {
     locale.updatedAt = Date.now();
-    saving = saving.then(() => writeDeviceLocale(db, store, locale, source)).catch((err) => console.warn('[selfloc] save failed', err));
+    saving = saving.then(async () => { await writeDeviceLocale(db, store, locale, source); }).catch((err) => console.warn('[selfloc] save failed', err));
     return saving;
   };
 

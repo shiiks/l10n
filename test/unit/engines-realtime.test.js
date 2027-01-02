@@ -745,6 +745,9 @@ describe('rollover', () => {
     assert.equal(FakeSocket.instances.length, 2, 'the replacement is opened at once');
     const next = FakeSocket.last();
     assert.equal(old.closedWith, null, 'the old socket stays open');
+    old.serverSend({ goAway: { timeLeft: '40s' } });
+    await flush();
+    assert.equal(FakeSocket.instances.length, 2, 'a repeated notice does not open a third socket');
     rt.sendSamples(tone());
     assert.equal(old.audio.length, 2, 'audio keeps going to the old socket until the swap');
 
@@ -768,8 +771,9 @@ describe('rollover', () => {
     await advance(6100);
     assert.deepEqual(old.closedWith, { code: 1000, reason: 'retired' });
     assert.equal(rt.retiring, null);
-    assert.deepEqual(stateNames(events), ['connecting', 'live', 'switching', 'live']);
+    assert.deepEqual(stateNames(events), ['connecting', 'live', 'switching', 'live'], 'one swap, although the notice came twice');
     assert.equal(events.states[2][1].reason, 'go-away');
+    assert.equal(FakeSocket.instances.length, 2);
     assert.equal(events.errors.length, 0);
     assert.equal(rt.stats.reconnects, 0);
     rt.close();
@@ -908,6 +912,20 @@ describe('restart', () => {
     await assert.rejects(rt.restart({ target: 'xx' }), (err) => err.code === 'unsupported-language');
     assert.equal(rt.cfg.target, 'fr');
     rt.close();
+  });
+
+  test('a restart the service refuses outright ends the session with one fatal error', async () => {
+    const { rt, events } = make();
+    const old = await connected(rt);
+    const pending = rt.restart({ target: 'fr' });
+    await flush();
+    FakeSocket.last().open();
+    FakeSocket.last().serverClose(1007, 'unsupported target language fr');
+    await pending;
+    assert.deepEqual(events.errors.map((err) => [err.code, err.data.fatal]), [['unsupported-language', true]]);
+    assert.equal(stateNames(events).at(-1), 'closed');
+    assert.ok(old.closedWith, 'the old session was not left running with the old language');
+    assert.equal(rt.active, false);
   });
 
   test('restart before connect() connects; after close() it is refused', async () => {

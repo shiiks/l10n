@@ -81,11 +81,12 @@ export function pickLanguage(app, opts = {}) {
 
   search.addEventListener('input', render);
   search.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') { list.querySelector('.langopt')?.click(); event.preventDefault(); }
-    if (event.key === 'ArrowDown') { list.querySelector('.langopt')?.focus(); event.preventDefault(); }
+    const first = /** @type {HTMLElement|null} */ (list.querySelector('.langopt'));
+    if (event.key === 'Enter') { first?.click(); event.preventDefault(); }
+    if (event.key === 'ArrowDown') { first?.focus(); event.preventDefault(); }
   });
   list.addEventListener('keydown', (event) => {
-    const options = Array.from(list.querySelectorAll('.langopt'));
+    const options = /** @type {HTMLElement[]} */ (Array.from(list.querySelectorAll('.langopt')));
     const index = options.indexOf(/** @type {any} */ (document.activeElement));
     if (event.key === 'ArrowDown' && index < options.length - 1) { options[index + 1].focus(); event.preventDefault(); }
     if (event.key === 'ArrowUp') { (index > 0 ? options[index - 1] : search).focus(); event.preventDefault(); }

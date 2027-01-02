@@ -11,9 +11,10 @@
  *     in flight at that moment is delivered afterwards.
  *   - A final is delivered once. Results are tracked per session by index, and the Android habit of flagging
  *     growing interim results as final (with confidence 0) is recognised.
- *   - Errors are AppError codes: 'mic-denied', 'mic-unavailable', 'unsupported-language', 'network', 'local-only',
- *     'not-supported', 'no-audio-track', 'stt-failed'. 'no-speech' and 'aborted' are part of normal operation and
- *     are never reported; neither is 'phrases-not-supported'.
+ *   - Errors are AppError codes. Listening ends with 'mic-denied', 'mic-unavailable', 'unsupported-language',
+ *     'local-only', 'not-supported' or 'no-audio-track'; it carries on, retrying, after 'network' and 'stt-failed'
+ *     (err.data.retrying is true). 'no-speech' and 'aborted' are part of normal operation and are never reported;
+ *     neither is 'phrases-not-supported'.
  *
  * Platform features, each feature-detected (state of January 2027):
  *
@@ -524,10 +525,14 @@ function listen(store, opts) {
         fail(new AppError('unsupported-language', `the recogniser does not support ${tag}`, { lang, tag, engine: 'webspeech' }));
         return;
       }
-      // Everything else may pass (the network came back, a microphone was plugged in): report it once per outage
-      // and keep trying.
+      if (code === 'audio-capture') {
+        fail(new AppError('mic-unavailable', 'no microphone could be opened', { reason: code, engine: 'webspeech' }));
+        return;
+      }
+      // Everything else may pass (the network comes back, the service recovers): report it once per outage and
+      // keep trying.
       failed = true;
-      const mapped = code === 'network' ? 'network' : code === 'audio-capture' ? 'mic-unavailable' : 'stt-failed';
+      const mapped = code === 'network' ? 'network' : 'stt-failed';
       if (outage !== mapped && !stopping) {
         outage = mapped;
         call(onError, new AppError(mapped, `speech recognition: ${code || 'error'}`, { reason: code, engine: 'webspeech', retrying: true }));

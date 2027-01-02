@@ -377,6 +377,7 @@ test('webspeech: error codes are mapped; fatal ones stop listening', async (t) =
     ['not-allowed', 'mic-denied'],
     ['service-not-allowed', 'mic-denied'],
     ['language-not-supported', 'unsupported-language'],
+    ['audio-capture', 'mic-unavailable'],
   ];
   fakeTimers(t);
   for (const [browserCode, appCode] of fatal) {
@@ -423,10 +424,12 @@ test('webspeech: a network outage is reported once and listening recovers by its
   rec.emitError('network');
   assert.equal(log.errors.length, 2, 'a new outage after a recovery is reported again');
 
+  // An error code this module does not know is reported the same way, under a code of its own.
   rec.emitEnd();
   mock.timers.tick(8000);
-  Recognition.last.emitError('audio-capture');
-  assert.equal(log.errors.at(-1).code, 'mic-unavailable');
+  Recognition.last.emitError('bad-grammar');
+  assert.equal(log.errors.at(-1).code, 'stt-failed');
+  assert.equal(log.errors.at(-1).data.reason, 'bad-grammar');
   assert.equal(log.errors.at(-1).data.retrying, true);
 });
 
@@ -1490,6 +1493,17 @@ test('tts-audio: plays bytes or base64 into the given destination, in order', as
   await flush();
   assert.equal(third.settled, true);
   assert.equal(audio.audioPlaying(), false);
+
+  // Without a context the clip plays in the destination's own context (a node cannot be fed from another one).
+  const other = new FakeAudioContext();
+  const routed = watch(audio.playWav(new Uint8Array([4, 4]), { destination: { name: 'right ear', context: other } }));
+  await flush();
+  assert.equal(other.sources.length, 1);
+  assert.equal(other.sources[0].connectedTo.name, 'right ear');
+  other.sources[0].finish();
+  await flush();
+  assert.equal(routed.settled, true);
+  assert.equal(audio.playWav, audio.playAudio, 'playWav is the name the offline-box client looks for');
 
   // data: URLs and URL-safe base64 are accepted.
   assert.deepEqual([...new Uint8Array(audio.toArrayBuffer('data:audio/wav;base64,AQID'))], [1, 2, 3]);

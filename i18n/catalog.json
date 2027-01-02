@@ -650,12 +650,107 @@
     "args": [],
     "plural": false
   },
+  "engine.name.bhashini": {
+    "message": "Bhashini",
+    "description": "Name of an engine. Product name.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "engine.name.box": {
+    "message": "Your l10n box",
+    "description": "Name of an engine: the user's own small offline computer that runs the engines on the local network. 'l10n' is the product name.",
+    "args": [],
+    "plural": false
+  },
+  "engine.name.browser": {
+    "message": "Voices of this device",
+    "description": "Name of an engine: the text-to-speech voices installed on the device.",
+    "args": [],
+    "plural": false
+  },
+  "engine.name.claude": {
+    "message": "Claude",
+    "description": "Name of an engine. Product name.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "engine.name.device": {
+    "message": "On-device translation",
+    "description": "Name of an engine: translation models that run on the device itself.",
+    "args": [],
+    "plural": false
+  },
+  "engine.name.gemini": {
+    "message": "Gemini",
+    "description": "Name of an engine. Product name.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "engine.name.gemini-live": {
+    "message": "Gemini Live",
+    "description": "Name of an engine. Product name.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "engine.name.google": {
+    "message": "Google Translate",
+    "description": "Name of an engine. Product name.",
+    "args": [],
+    "plural": false,
+    "notranslate": true
+  },
+  "engine.name.webspeech": {
+    "message": "Browser speech recognition",
+    "description": "Name of an engine: the speech recognition built into the browser.",
+    "args": [],
+    "plural": false
+  },
+  "engine.name.whisper": {
+    "message": "Whisper on this device",
+    "description": "Name of an engine: the Whisper speech recognition model running inside the browser. 'Whisper' is a product name.",
+    "args": [],
+    "plural": false
+  },
+  "error.account-restricted": {
+    "message": "The service refused this account or region. Check your account with the provider.",
+    "description": "Error: the provider blocks the account, project or region.",
+    "args": [],
+    "plural": false
+  },
+  "error.bad-request": {
+    "message": "The service did not accept the request. Check the engine and the model name in Settings.",
+    "description": "Error: the provider rejected the request as invalid (for example an unknown option for the chosen model).",
+    "args": [],
+    "plural": false
+  },
+  "error.bad-response": {
+    "message": "The service sent an answer that could not be used. Please try again.",
+    "description": "Error: a provider's reply was empty or not in the expected form.",
+    "args": [],
+    "plural": false
+  },
   "error.box-unreachable": {
     "message": "Can't reach the l10n box at {url}.",
     "description": "Error: the offline engine box did not answer. {url} is its address.",
     "args": [
       "url"
     ],
+    "plural": false
+  },
+  "error.capture-failed": {
+    "message": "The sound from this source could not be captured. Try again, or choose another source.",
+    "description": "Error: capturing audio from the microphone, a tab or a file failed.",
+    "args": [],
+    "plural": false
+  },
+  "error.empty-translation": {
+    "message": "The translation came back empty. Please try again.",
+    "description": "Error: the engine returned no text.",
+    "args": [],
     "plural": false
   },
   "error.file-unreadable": {
@@ -688,6 +783,12 @@
     "args": [],
     "plural": false
   },
+  "error.local-only": {
+    "message": "“On this device only” is switched on, and this step needs an online service. Choose an on-device engine, or switch the setting off in Settings.",
+    "description": "Error: the privacy setting 'On this device only' forbids the cloud engine that would be needed. The quoted text is the name of that setting.",
+    "args": [],
+    "plural": false
+  },
   "error.mic-denied": {
     "message": "Microphone access is blocked. Allow it in your browser's site settings to continue.",
     "description": "Error: the user or browser denied microphone permission.",
@@ -700,6 +801,14 @@
     "args": [],
     "plural": false
   },
+  "error.model-not-found": {
+    "message": "The service does not know the model “{model}”. Check the model name in Settings.",
+    "description": "Error: the configured model name does not exist at the provider. {model} is the model identifier, shown as typed.",
+    "args": [
+      "model"
+    ],
+    "plural": false
+  },
   "error.needs-gesture": {
     "message": "Tap once more to let the browser download the language pack.",
     "description": "Error: the browser requires a direct user tap before downloading an on-device language pack.",
@@ -709,6 +818,18 @@
   "error.network": {
     "message": "Can't reach the service. Check your connection.",
     "description": "Error: a network request failed.",
+    "args": [],
+    "plural": false
+  },
+  "error.no-audio-track": {
+    "message": "This source has no sound to listen to.",
+    "description": "Error: the shared tab, file or stream carries no audio track.",
+    "args": [],
+    "plural": false
+  },
+  "error.no-sink-selection": {
+    "message": "This browser cannot send sound to a chosen speaker or headset.",
+    "description": "Error: the browser lacks audio output device selection.",
     "args": [],
     "plural": false
   },
@@ -738,9 +859,21 @@
     "args": [],
     "plural": false
   },
+  "error.provider-error": {
+    "message": "The service reported an error. Please try again in a moment.",
+    "description": "Error: the provider failed on its side (a 5xx answer).",
+    "args": [],
+    "plural": false
+  },
   "error.quota": {
     "message": "The service's usage limit was reached. Check your plan, then try again.",
     "description": "Error: quota or rate limit exceeded at the provider.",
+    "args": [],
+    "plural": false
+  },
+  "error.refused": {
+    "message": "The service declined to translate this.",
+    "description": "Error: the provider's content filter refused the text.",
     "args": [],
     "plural": false
   },
@@ -756,15 +889,33 @@
     "args": [],
     "plural": false
   },
+  "error.script-load": {
+    "message": "A part of the app could not be loaded. Check your connection and try again.",
+    "description": "Error: downloading an engine library or model failed.",
+    "args": [],
+    "plural": false
+  },
   "error.session-lost": {
     "message": "The live session was lost. Tap the microphone to reconnect.",
     "description": "Error: a real-time session ended unexpectedly and retries failed.",
     "args": [],
     "plural": false
   },
+  "error.setup-degraded": {
+    "message": "The live session started without some options. The translation still works.",
+    "description": "Notice: the real-time session could not apply optional settings (for example the glossary) and continues without them.",
+    "args": [],
+    "plural": false
+  },
   "error.storage": {
     "message": "This browser is blocking storage, so history and settings won't be kept.",
     "description": "Warning: IndexedDB/localStorage unavailable (private mode).",
+    "args": [],
+    "plural": false
+  },
+  "error.stt-failed": {
+    "message": "The speech could not be understood. Please say it again.",
+    "description": "Error: speech recognition failed for one utterance.",
     "args": [],
     "plural": false
   },
@@ -777,6 +928,12 @@
   "error.timeout": {
     "message": "That took too long. Please try again.",
     "description": "Error: an operation timed out.",
+    "args": [],
+    "plural": false
+  },
+  "error.too-large": {
+    "message": "That was too long to translate in one piece. Try a shorter passage.",
+    "description": "Error: the text or audio exceeds what the engine accepts, or the answer was cut off.",
     "args": [],
     "plural": false
   },
