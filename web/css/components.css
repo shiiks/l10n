@@ -266,7 +266,12 @@ dialog.sheet.sheet-wide { width: min(100%, 48rem); }
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);
 }
-.topbar-title { font-size: var(--fs-5); font-weight: 760; letter-spacing: -.015em; }
+.topbar-title { font-size: var(--fs-5); font-weight: 760; letter-spacing: -.015em; flex: 1 1 auto; min-inline-size: 4.5rem; }
+.topbar-actions { flex: none; flex-wrap: nowrap; }
+.route { flex: 0 1 auto; min-inline-size: 0; }
+.route-label { max-inline-size: 11rem; }
+/* On a phone the title and the screen's own actions come first: the privacy route keeps its icon and colour. */
+@media (max-width: 34rem) { .route-label { display: none; } .route { padding-inline: .5rem; } }
 .topbar-brand { display: none; }
 @media (max-width: 860px) { .topbar-brand { display: block; width: 1.9rem; height: 1.9rem; flex: none; } }
 :root[data-contrast="high"] .topbar { background: var(--bg); backdrop-filter: none; }
@@ -333,6 +338,7 @@ dialog.sheet.sheet-wide { width: min(100%, 48rem); }
   isolation: isolate;
 }
 .mic:hover { filter: brightness(1.08); }
+.mic:disabled, .mic[aria-disabled="true"] { opacity: .45; filter: grayscale(.6); pointer-events: none; box-shadow: none; }
 .mic:active { transform: scale(.94); }
 .mic .icon { width: 2rem; height: 2rem; position: relative; z-index: 1; }
 .mic::before, .mic::after {

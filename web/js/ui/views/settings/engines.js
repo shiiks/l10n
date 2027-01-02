@@ -41,6 +41,20 @@ const KEY_LINKS = {
 };
 const TEST_TIMEOUT_MS = 12_000;
 
+/**
+ * The typed box address in its saved form, or '' when it cannot be an address. Stricter than the engine's own
+ * normalising: some browsers accept a host name with spaces and percent-encode it, which then fails as a request.
+ * @param {typeof import('../../../engines/local.js')} local @param {string} typed
+ */
+function boxAddress(local, typed) {
+  if (/\s/.test(typed.trim())) return '';
+  const url = local.normalizeBoxUrl(typed);
+  try { return url && !new URL(url).hostname.includes('%') ? url : ''; } catch { return ''; }
+}
+
+/** On-device translation, optional: named indirectly so this screen loads (and type-checks) in builds without it. */
+const MT_DEVICE_MODULE = '../../../engines/mt-device.js';
+
 /** Which of the three engine lists is open; remembered while the app runs. @type {'stt'|'mt'|'tts'} */
 let activeKind = 'stt';
 
@@ -105,8 +119,11 @@ export default {
       const local = places.length > 0 && places.every((where) => where === 'device' || where === 'box');
       mount(summary, [h('div.card.card-tint.settings-route-card', [
         h('div.settings-route-head', [
-          h('div.grow', [h('div.h-label', t('settings.engines.summary.title')), h('div.settings-route-pair', pair)]),
-          route ? statusChip(local ? 'ok' : 'info', local ? 'shield' : 'cloud', t(local ? 'settings.engines.summary.local' : 'settings.engines.summary.cloud')) : null,
+          h('div.settings-route-top', [
+            h('div.h-label', t('settings.engines.summary.title')),
+            route ? statusChip(local ? 'ok' : 'info', local ? 'shield' : 'cloud', t(local ? 'settings.engines.summary.local' : 'settings.engines.summary.cloud')) : null,
+          ]),
+          h('div.settings-route-pair', pair),
         ]),
         h('div.settings-stages', stages),
       ])]);
@@ -542,7 +559,7 @@ function boxGroup(app, scope) {
     onchange: async () => {
       const typed = input.value.trim();
       const local = await import('../../../engines/local.js').catch(() => null);
-      const url = typed && local ? local.normalizeBoxUrl(typed) : '';
+      const url = typed && local ? boxAddress(local, typed) : '';
       if (!typed || url) store.set('engines.boxUrl', url);
     },
     onkeydown: (event) => { if (event.key === 'Enter') { event.preventDefault(); connect(); } },
@@ -568,7 +585,7 @@ function boxGroup(app, scope) {
     if (mine !== run) return;
     const typed = input.value.trim();
     if (!typed) { fail(t('settings.box.empty'), [t('settings.box.emptyHint')]); input.focus(); return; }
-    const url = local ? local.normalizeBoxUrl(typed) : typed;
+    const url = local ? boxAddress(local, typed) : typed;
     if (!url) { fail(t('settings.box.badAddress'), [t('settings.box.emptyHint')]); input.focus(); return; }
     if (!local) { fail(t('settings.box.noClient'), []); return; }
     input.value = url;
@@ -652,7 +669,7 @@ async function packsGroup(app, scope) {
   const langs = [a, ...(b && b !== 'auto' && b !== a ? [b] : [])];
   const [speech, device] = await Promise.all([
     import('../../../engines/stt-webspeech.js').catch(() => null),
-    import('../../../engines/mt-device.js').catch(() => null),
+    import(MT_DEVICE_MODULE).catch(() => null),
   ]);
   const list = h('div.list');
 

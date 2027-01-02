@@ -18,6 +18,17 @@ let pairFilter = '';
 /** @type {any} */
 let practice;
 
+/** Load the practice screen once; a build without it simply has no "Say it yourself" buttons. */
+async function loadPractice() {
+  if (practice !== undefined) return;
+  try {
+    const mod = await import('../../practice.js');
+    practice = typeof mod?.openPractice === 'function' ? mod : null;
+  } catch {
+    practice = null;
+  }
+}
+
 /** @param {Phrase} phrase */
 const pairOf = (phrase) => `${phrase.source.lang}|${phrase.target.lang}`;
 
@@ -30,7 +41,11 @@ const usable = (value) => Boolean(value?.id && value.source?.text && value.targe
  */
 export default async function renderPhrases(panel, ctx) {
   const { app, scope, db } = ctx;
-  const [all, speaker] = await Promise.all([db.all('phrases', { index: 'createdAt', reverse: true }), createSpeaker(app, scope)]);
+  const [all, speaker] = await Promise.all([
+    db.all('phrases', { index: 'createdAt', reverse: true }),
+    createSpeaker(app, scope),
+    loadPractice(),
+  ]);
   /** @type {Phrase[]} */
   let phrases = all.filter(usable);
   /** @type {{dispose: () => void}|null} */
@@ -67,7 +82,7 @@ export default async function renderPhrases(panel, ctx) {
     const speakBtn = speaker.can(phrase.target.lang)
       ? h('button.btn.btn-ghost.btn-icon', { type: 'button', 'aria-label': t('library.phrases.speak'), title: t('library.phrases.speak'), onclick: () => speaker.speak(phrase.target.text, phrase.target.lang, speakBtn) }, [icon('volume')])
       : null;
-    const practiceBtn = practice === null ? null : h('button.btn.btn-ghost.btn-icon.library-practice', {
+    const practiceBtn = !practice ? null : h('button.btn.btn-ghost.btn-icon.library-practice', {
       type: 'button', 'aria-label': t('library.phrases.practice'), title: t('library.phrases.practice'), onclick: () => openPractice(phrase),
     }, [icon('speech')]);
     return h('article.card.library-phrase', { dataset: { id: phrase.id } }, [
@@ -160,10 +175,7 @@ export default async function renderPhrases(panel, ctx) {
 
   /** @param {Phrase} phrase */
   async function openPractice(phrase) {
-    if (practice === undefined) {
-      try { practice = await import('../../practice.js'); } catch { practice = null; }
-      if (typeof practice?.openPractice !== 'function') practice = null;
-    }
+    await loadPractice();
     if (!practice) {
       for (const button of panel.querySelectorAll('.library-practice')) button.remove();
       app.toast(t('library.phrases.practice.unavailable'));

@@ -73,7 +73,7 @@ export function defaultState() {
     },
     converse: { turn: 'auto', table: false },
     listen: { source: 'mic', from: 'auto', bilingual: true, captionScale: 1 },
-    text: { from: 'auto' },
+    text: { from: 'auto', to: '' },   // to: '' follows the other party's language of the conversation
     rooms: { name: '', lang: '', transport: 'peer', speak: false, captionScale: 1 },
     privacy: { history: true, rememberKeys: true, localOnly: false },
     rt: {},                      // runtime-only, never persisted

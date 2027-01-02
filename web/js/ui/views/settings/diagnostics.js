@@ -6,6 +6,9 @@ import { h, mount } from '../../../core/dom.js';
 import { t } from '../../../core/i18n.js';
 import { icon } from '../../icons.js';
 
+/** Built by another unit and optional here: named indirectly so this screen loads (and type-checks) without it. */
+const DIAGNOSTICS_MODULE = '../../diagnostics.js';
+
 export default {
   /** @param {HTMLElement} host @param {{app: typeof import('../../../app.js').app, scope: import('../../../core/dom.js').Scope, rerender: () => void}} sctx */
   async render(host, sctx) {
@@ -22,7 +25,7 @@ export default {
     ])]);
 
     let mod = null;
-    try { mod = await import('../../diagnostics.js'); } catch { mod = null; }
+    try { mod = await import(DIAGNOSTICS_MODULE); } catch { mod = null; }
     if (typeof mod?.renderDiagnostics !== 'function') {
       mount(host, [placeholder(t('settings.diagnostics.missing'), t('settings.diagnostics.missingHint'))]);
       return;

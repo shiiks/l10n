@@ -164,7 +164,7 @@ export default {
 /** Phones: every section with one line about what lives there. */
 function renderIndex() {
   return h('div.page', [
-    h('header.page-head', [h('h2.sr-only', t('settings.index.title')), h('p.lead.settings-lead', t('settings.index.lead'))]),
+    h('header.page-head', [h('h2.h-page', t('settings.index.title')), h('p.lead.settings-lead', t('settings.index.lead'))]),
     h('nav.card.settings-index', { 'aria-label': t('settings.nav.label') }, [
       h('div.list', SECTIONS.map((section) => h('a.row', { href: `#/settings/${section.id}`, dataset: { section: section.id } }, [
         h('div.avatar-mark', [icon(section.icon)]),

@@ -120,7 +120,8 @@ div.settings-row { cursor: default; flex-wrap: wrap; }
 
 /* ---- engines & keys --------------------------------------------------------------------------- */
 .settings-route-card { display: grid; gap: var(--s-4); }
-.settings-route-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s-3); }
+.settings-route-head { display: grid; gap: var(--s-2); }
+.settings-route-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .settings-route-pair { margin-block-start: .2rem; font-size: var(--fs-6); font-weight: 760; letter-spacing: -.01em; line-height: 1.25; }
 .settings-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: var(--s-2); }
 .settings-stage {
@@ -195,7 +196,7 @@ div.settings-row { cursor: default; flex-wrap: wrap; }
 .settings-needs .grow { flex: 1 1 12rem; }
 
 /* ---- appearance ------------------------------------------------------------------------------- */
-.settings-themes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.settings-themes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); }
 .settings-theme-art { display: flex !important; block-size: 4.75rem; margin-block-end: .35rem; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
 .settings-theme-pane { display: grid; flex: 1; align-content: center; gap: .35rem; padding: .5rem .7rem; background: Canvas; }
 .settings-theme-pane[data-scheme="light"] { color-scheme: light; }

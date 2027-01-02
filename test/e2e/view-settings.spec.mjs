@@ -44,8 +44,10 @@ async function openContext(options = {}) {
   page.on('pageerror', (err) => problems.push(`pageerror: ${err.message}`));
   page.on('console', (msg) => {
     if (msg.type() !== 'error' && msg.type() !== 'warning') return;
-    if (OPTIONAL.test(msg.location()?.url || '')) return;
-    problems.push(`console ${msg.type()}: ${msg.text()}`);
+    const from = msg.location()?.url || '';
+    if (OPTIONAL.test(from)) return;
+    if (from.startsWith('https://api.anthropic.com/') && /\b401\b/.test(msg.text())) return;   // the scripted "wrong key" answer
+    problems.push(`console ${msg.type()}: ${msg.text()} (${from})`);
   });
   return { context, page };
 }
@@ -171,7 +173,8 @@ try {
   check('three audio routes', await page.locator('[data-sid="audio.routing"] [role="radio"]').count() === 3);
   await page.locator('[data-sid="audio.duck"] [role="radio"]', { hasText: 'On' }).click();
   check('ducking is saved', (await saved(page)).audio?.duck === 'on');
-  check('a voice row per language', await page.locator('[data-voice]').count() >= 1);
+  await page.waitForSelector('[data-voice]');
+  check('a voice row per language', await page.locator('[data-voice]').count() === 2);
 
   // ---- appearance ------------------------------------------------------------------------------------------
   await go(page, 'settings/appearance');
@@ -208,7 +211,7 @@ try {
   await page.waitForSelector('dialog[open] [data-action="import-confirm"]');
   check('import previews what the file holds', /damaged/.test(await page.locator('dialog[open]').innerText()));
   await page.locator('[data-action="import-confirm"]').click();
-  await page.waitForFunction(() => /\b1 phrases?\b/.test(document.querySelector('.settings-where')?.textContent || ''));
+  await page.waitForFunction(() => /1 phrase,/.test(document.querySelector('.settings-where')?.textContent || ''));
   const after = await saved(page);
   check('import merges data and settings, never keys', after.features?.verify === false && after.keys?.gemini === 'AIza-test-key');
 

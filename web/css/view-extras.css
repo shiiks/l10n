@@ -3,7 +3,8 @@
 /* ================================================================================================
    Onboarding — a full-screen flow on phones, a card on larger screens
    ================================================================================================ */
-.onboard { padding: 0; overflow: hidden; background: var(--bg); color: var(--text); animation: fade var(--dur-2) both; }
+html.onboard-open, html.onboard-open body { overflow: hidden; }
+.onboard { padding: 0; overflow: hidden; grid-template-columns: minmax(0, 1fr); justify-items: center; background: var(--bg); color: var(--text); animation: fade var(--dur-2) both; }
 .onboard .onboard-glow { position: absolute; inset: 0; background: var(--grad-soft); opacity: 0; pointer-events: none; }
 .onboard .onboard-card {
   position: relative; display: flex; flex-direction: column; gap: 0;
@@ -34,6 +35,7 @@
 
 .onboard-foot { display: grid; gap: var(--s-4); flex: none; padding: var(--s-3) var(--s-5) calc(var(--s-5) + var(--safe-b)); }
 .onboard-ways { display: grid; gap: var(--s-1); }
+.onboard .onboard-start { background-origin: border-box; }   /* the gradient runs under the 1px border instead of repeating there */
 .onboard .onboard-dots i[aria-current="true"] { background: var(--a-fill); }
 
 /* ---- headings ---- */
@@ -66,9 +68,9 @@
 .onboard-hello.h4 { inset-block-start: 41%; inset-inline-end: 2%; animation-delay: -1s; font-size: var(--fs-4); }
 .onboard-hello.h5 { inset-block-end: 11%; inset-inline-start: 10%; animation-delay: -3s; }
 .onboard-hello.h6 { inset-block-end: 12%; inset-inline-end: 9%; animation-delay: -5s; opacity: .9; }
-.onboard-hello.h7, .onboard-hello.h8 { display: none; }
 @keyframes onboard-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-.35rem); } }
-.onboard-langbtn { flex: none; inline-size: 100%; }
+/* The language choice never scrolls out of reach: on a short screen it stays at the bottom edge of the step. */
+.onboard-langbtn { flex: none; inline-size: 100%; position: sticky; inset-block-end: 0; z-index: 2; box-shadow: var(--shadow-2); }
 .onboard-langbtn .langdot { color: var(--a); }
 
 /* ---- step 2: who is talking ---- */
@@ -107,7 +109,9 @@
 .onboard-promise-title { font-weight: 720; line-height: 1.35; }
 .onboard-promise-body { color: var(--text-2); font-size: var(--fs-3); line-height: 1.5; }
 
-/* ---- step 4: see it work ---- */
+/* ---- step 4: see it work — the conversation takes whatever height the screen has left ---- */
+.onboard[data-step="demo"] .onboard-step { flex: 1; min-block-size: 0; margin-block: 0; }
+.onboard[data-step="demo"] .onboard-demo { flex: 1; }
 .onboard-demo { display: flex; flex-direction: column; min-block-size: 0; border: 1px solid var(--line); border-radius: var(--r-xl); background: var(--surface-2); overflow: hidden; }
 .onboard-demo-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-block-size: 3.25rem; padding-inline: var(--s-4) var(--s-2); border-block-end: 1px solid var(--line); }
 .onboard-demo-state { display: inline-flex; align-items: center; gap: .5rem; min-inline-size: 0; color: var(--text-2); font-size: var(--fs-2); font-weight: 700; }
@@ -115,10 +119,10 @@
 .onboard .onboard-demo-toggle { min-block-size: 2.75rem; flex: none; }
 .onboard-stream {
   display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-3);
-  block-size: clamp(13rem, 40dvh, 20rem); overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth;
+  flex: 1 1 13rem; min-block-size: 13rem; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: smooth;
 }
 .onboard-stream:focus-visible { outline-offset: -3px; }
-.onboard .bubble { max-inline-size: 94%; }
+.onboard-stream .bubble { max-inline-size: 94%; }
 .onboard .bubble-actions { display: none; }
 .onboard .onboard-stream .say { font-size: var(--fs-5); }
 .onboard-demo-idle { display: grid; justify-items: center; gap: var(--s-3); margin: auto; padding: var(--s-4); max-inline-size: 32ch; text-align: center; color: var(--text-2); line-height: 1.5; }
@@ -130,11 +134,15 @@
 .onboard-langlist .langopt { inline-size: 100%; }
 
 /* Short screens: less air, smaller art. */
-@media (max-height: 40rem) {
+@media (max-height: 44rem) {
   .onboard-step { gap: var(--s-4); }
-  .onboard-hero { block-size: 9rem; }
-  .onboard-mark { inline-size: 5rem; block-size: 5rem; border-radius: 1.5rem; }
-  .onboard-stream { block-size: 11rem; }
+  .onboard-hero { block-size: 7.5rem; }
+  .onboard-mark { inline-size: 4.75rem; block-size: 4.75rem; border-radius: 1.4rem; }
+  .onboard-mark svg { inline-size: 3rem; block-size: 3rem; }
+  .onboard-hello.h3, .onboard-hello.h4 { display: none; }
+  .onboard-name { font-size: var(--fs-7); }
+  .onboard-title { font-size: var(--fs-6); }
+  .onboard-stream { flex-basis: 10rem; min-block-size: 10rem; }
 }
 
 /* ================================================================================================
@@ -161,7 +169,7 @@
 .practice-key i.is-missed { border-block-end: .2rem dotted var(--warn); }
 
 .practice-turn { display: grid; gap: var(--s-3); }
-.practice-stage { display: flex; align-items: center; gap: var(--s-5); padding: var(--s-3) var(--s-3); }
+.practice-stage { display: flex; align-items: center; gap: var(--s-6); padding: var(--s-4) var(--s-4); }
 .practice-live { display: grid; gap: .2rem; flex: 1; min-inline-size: 0; }
 .practice-status { font-weight: 650; line-height: 1.4; color: var(--text); }
 .practice-interim { min-block-size: 1.55em; color: var(--text-2); overflow-wrap: anywhere; }

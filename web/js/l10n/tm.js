@@ -6,8 +6,10 @@
  * Sentences are keyed by language pair and normalised text, so case, spacing, invisible characters and closing
  * punctuation do not matter. The one thing closing punctuation says is kept: «ठीक है?» and «ठीक है।» share their
  * words but must not share a translation, so an explicit question ends its key with `?` and is never answered
- * by, or for, an explicit statement. A sentence that closes with no punctuation at all (most speech
- * recognisers write none) could be either, and takes the question's translation when it has none of its own.
+ * by, or for, an explicit statement as an exact hit. A sentence that closes with no punctuation at all (most
+ * speech recognisers write none) could be either, and takes the question's translation when it has none of its
+ * own. A fuzzy lookup compares words only: it may offer the one for the other, but marked 'fuzzy' and scored
+ * below 1, never as the same sentence.
  *
  * Pure module: no DOM, no network, no ambient locale. Storage and the clock are injected.
  */
@@ -98,9 +100,20 @@ const WORDS_AND_CLOSE = new RegExp(`^([\\s\\S]*[^${TERMINAL} ])?([${TERMINAL} ]*
 const QUESTION_MARK = /[?\uFF1F\u061F\u2047-\u2049\u203D\u2E2E\u1367\uFE56\uFE16]/;
 
 /**
+ * Greek asks with ';' (U+037E, which NFC makes the ordinary semicolon). Closing a sentence after a Greek letter
+ * it is read as the question mark it is; anywhere else a semicolon stays what it was.
+ */
+const GREEK_QUESTION = new RegExp(`(\\p{Script=Greek}\\p{M}*)[${TERMINAL} ]*;[${TERMINAL} ;]*$`, 'u');
+
+/** The marks Spanish opens a question or exclamation with. They say nothing the closing mark does not, and are often left out. */
+const OPENING_MARKS = /^[\u00BF\u00A1 ]+/;
+
+/**
  * The form of a sentence used for matching: NFC, case-folded without a locale, invisible characters removed,
  * every run of Unicode whitespace one space, no closing sentence punctuation (. ! ? … । ॥ ۔ ؟ 。 ！ ？ and the
- * like, in any script). Text that is nothing but such punctuation normalises to ''.
+ * like, in any script; the Greek question mark ';' after Greek words) and no opening ¿ or ¡. Punctuation inside
+ * the sentence, and a closing quote or bracket with whatever it encloses, stay. Text that is nothing but
+ * sentence punctuation normalises to ''.
  * @param {unknown} text
  * @returns {string}
  */
@@ -116,7 +129,8 @@ export function normalize(text) {
 function readSentence(text) {
   const visible = stripInvisible(String(text ?? '').normalize('NFC'));
   const spaced = foldCase(visible).normalize('NFC').replace(WHITESPACE, ' ').trim();
-  const [, words = '', close = ''] = WORDS_AND_CLOSE.exec(spaced);
+  const sentence = spaced.replace(OPENING_MARKS, '').replace(GREEK_QUESTION, `$1${QUESTION}`);
+  const [, words = '', close = ''] = WORDS_AND_CLOSE.exec(sentence);
   return { words, ending: QUESTION_MARK.test(close) ? 'question' : close ? 'statement' : 'open' };
 }
 

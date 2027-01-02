@@ -78,7 +78,8 @@
 .rooms .rooms-line.is-interim { color: var(--text-3); }
 .rooms .rooms-line-tag { margin-inline-end: var(--s-2); vertical-align: .15em; }
 
-.rooms .rooms-dock { gap: var(--s-3); padding-block: var(--s-6) var(--s-4); background: linear-gradient(to top, var(--bg) 88%, color-mix(in srgb, var(--bg) 0%, transparent)); }
+.rooms .rooms-dock { gap: var(--s-3); padding-block: var(--s-3) var(--s-4); background: var(--bg); }
+.rooms .rooms-dock::before { content: ""; position: absolute; inset-inline: 0; inset-block-end: 100%; block-size: var(--s-8); background: linear-gradient(to top, var(--bg), color-mix(in srgb, var(--bg) 0%, transparent)); pointer-events: none; }
 .rooms .rooms-dock-problem { inline-size: min(100%, 36rem); }
 .rooms .rooms-dock-problem:empty { display: none; }
 .rooms .rooms-announce { display: flex; gap: var(--s-2); inline-size: min(100%, 36rem); }
@@ -90,13 +91,18 @@
 .rooms-projector[open] { display: grid; place-items: center; }
 .rooms-projector::backdrop { background: var(--bg); }
 .rooms-projector-close { position: absolute; inset-block-start: 3vmin; inset-inline-end: 3vmin; }
-.rooms-projector-body { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5vmin 8vmin; max-inline-size: 100%; }
-.rooms-projector-qr { padding: 2.5vmin; border-radius: 3vmin; box-shadow: var(--shadow-3); }
-.rooms-projector-qr svg { inline-size: min(62vmin, 80vw); block-size: auto; display: block; }
-.rooms-projector-text { display: grid; gap: 2.5vmin; justify-items: center; text-align: center; max-inline-size: min(100%, 50vmax); }
+.rooms-projector-body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: center; gap: 4vmin; max-inline-size: 100%; }
+.rooms-projector-qr { padding: 2vmin; border-radius: 3vmin; box-shadow: var(--shadow-3); }
+.rooms-projector-qr svg { inline-size: min(78vw, 46vh); block-size: auto; display: block; }
+.rooms-projector-text { display: grid; gap: 2.5vmin; justify-items: center; text-align: center; min-inline-size: 0; max-inline-size: 100%; }
 .rooms-projector-name { font-size: clamp(1.25rem, 3.6vmin, 3rem); font-weight: 700; color: var(--text-2); overflow-wrap: anywhere; }
-.rooms-projector-code { font-size: clamp(2.5rem, 11vmin, 9rem); line-height: 1; letter-spacing: .06em; white-space: nowrap; unicode-bidi: isolate; }
-.rooms-projector-line { font-size: clamp(1.125rem, 3.4vmin, 2.75rem); font-weight: 600; line-height: 1.35; color: var(--text-2); text-wrap: balance; }
+.rooms-projector-code { font-size: clamp(2rem, 12.5vw, 9rem); line-height: 1; letter-spacing: .06em; white-space: nowrap; unicode-bidi: isolate; }
+.rooms-projector-line { font-size: clamp(1.125rem, 3.4vmin, 2.75rem); font-weight: 600; line-height: 1.35; color: var(--text-2); text-wrap: balance; max-inline-size: 26ch; }
+@media (orientation: landscape) {
+  .rooms-projector-body { grid-template-columns: auto minmax(0, 1fr); gap: 7vmin; }
+  .rooms-projector-qr svg { inline-size: min(74vh, 40vw); }
+  .rooms-projector-code { font-size: clamp(2rem, 6.6vw, 10rem); }
+}
 
 /* ---- joining ----------------------------------------------------------------------------------------------- */
 .rooms .rooms-join { display: grid; place-items: center; flex: 1; padding: var(--s-4) var(--s-4) var(--s-10); }
@@ -116,9 +122,9 @@
 /* ---- listening --------------------------------------------------------------------------------------------- */
 .rooms .rooms-listen { display: flex; flex-direction: column; flex: 1; gap: var(--s-3); padding: var(--s-2) var(--s-4) var(--s-4); }
 .rooms .rooms-listen-head { display: grid; gap: var(--s-3); }
-.rooms .rooms-listen-title { display: flex; align-items: center; gap: var(--s-2) var(--s-3); }
+.rooms .rooms-listen-title { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .rooms .rooms-listen-title > * { flex: none; }
-.rooms .rooms-listen-title > .rooms-listen-name { flex: 0 1 auto; min-inline-size: 0; }
+.rooms .rooms-listen-title > .rooms-listen-id { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
 .rooms .rooms-listen-name { font-size: var(--fs-6); font-weight: 760; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
 .rooms .rooms-listen-tools { display: flex; align-items: center; gap: var(--s-2) var(--s-3); }
 .rooms .rooms-listen-tools[hidden] { display: none; }
@@ -140,7 +146,7 @@
 .rooms .rooms-listen-notice { display: grid; gap: var(--s-2); }
 .rooms .rooms-listen-notice:empty { display: none; }
 
-.rooms .rooms-captions { justify-content: flex-start; padding: var(--s-4) 0 var(--s-2); gap: var(--s-5); min-block-size: 0; flex: 1 1 auto; }
+.rooms .rooms-captions { justify-content: flex-start; padding: var(--s-4) 0 var(--s-2); gap: var(--s-5); min-block-size: 0; flex: 0 0 auto; }
 .rooms .rooms-captions[hidden] { display: none; }
 .rooms .rooms-captions .cap-tgt { font-size: calc(var(--fs-caption) * var(--rooms-cap-scale, 1)); overflow-wrap: anywhere; }
 .rooms .rooms-captions .cap-src { font-size: calc(var(--fs-4) * var(--rooms-cap-scale, 1)); margin-block-start: var(--s-1); }

@@ -111,7 +111,10 @@ export function statusText(state, ctx) {
     case 'listening':
       if (state.detail === 'reconnecting') return t('status.reconnecting');
       if (ctx.kind === 'converse' && !state.side && ctx.b !== 'auto') return t('status.listeningPair', { a: i18n.langName(ctx.a), b: i18n.langName(ctx.b) });
-      if (state.side) return t('status.listeningIn', { language: i18n.langName(state.side === 'a' ? ctx.a : ctx.b) });
+      {
+        const lang = state.side === 'a' ? ctx.a : state.side === 'b' ? ctx.b : '';
+        if (lang && lang !== 'auto') return t('status.listeningIn', { language: i18n.langName(lang) });
+      }
       return t('status.listening');
     case 'thinking': return t('status.thinking');
     case 'speaking': return t('status.speaking');

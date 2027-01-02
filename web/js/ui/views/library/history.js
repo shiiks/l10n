@@ -152,7 +152,7 @@ async function renderList(panel, ctx) {
     const run = ++searchRun;
     drawBanner();
     pager?.dispose();
-    foot.hidden = !sessions.length;
+    foot.hidden = !sessions.length || Boolean(query.trim());
     toolbar.hidden = !sessions.length;
     if (!sessions.length) {
       status.textContent = '';

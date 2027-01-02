@@ -370,7 +370,8 @@ export function mountHost(root, ctx, hooks) {
     }
     row.classList.toggle('is-interim', !line.final);
     mount(row, [line.typed ? h('span.chip.rooms-line-tag', { lang: i18n.locale }, [icon('keyboard'), t('rooms.host.announce.tag')]) : null, line.text]);
-    if (nearBottom) dock.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    // The dock is sticky, so it is always "in view": scroll the page itself to keep the newest words visible.
+    if (nearBottom) scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
   }
 
   // ---- microphone -----------------------------------------------------------------------------

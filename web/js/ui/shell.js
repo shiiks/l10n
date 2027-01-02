@@ -42,7 +42,7 @@ export function createShell(root, app) {
   let renderToken = 0;
 
   const title = h('h1.topbar-title.truncate');
-  const actions = h('div.cluster', { style: { '--gap': 'var(--s-1)' } });
+  const actions = h('div.cluster.topbar-actions', { style: { '--gap': 'var(--s-1)' } });
   const routeChip = h('button.route', { type: 'button', hidden: true });
   const offline = h('div.banner.banner-warn', { hidden: navigator.onLine, role: 'status', style: { margin: '0 var(--s-4)' } });
   const view = h('main.view#view', { tabindex: '-1' });
@@ -86,7 +86,8 @@ export function createShell(root, app) {
     const label = local
       ? t(places.includes('box') ? 'privacy.where.box' : 'privacy.route.device')
       : fmt.list(places.filter((where) => where !== 'device').map((where) => t(i18n.has(`privacy.short.${where}`) ? `privacy.short.${where}` : `privacy.where.${where}`)), 'unit');
-    mount(routeChip, [icon(local ? 'shield' : 'cloud'), h('span.truncate', { style: { maxWidth: '11rem' } }, label)]);
+    mount(routeChip, [icon(local ? 'shield' : 'cloud'), h('span.route-label.truncate', label)]);
+    routeChip.title = label;
     routeChip.setAttribute('aria-label', `${t('privacy.route.title')}: ${label}`);
     routeChip.onclick = () => openRouteSheet(app, route);
   }

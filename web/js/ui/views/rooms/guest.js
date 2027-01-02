@@ -39,11 +39,11 @@ const life = lifeline(() => teardown());
 /**
  * A sample speaker for demo mode: a real RoomHost on an in-page loopback network, fed by the scripted session.
  * @param {typeof import('../../../app.js').app} app @param {import('./shared.js').RoomsModules} mods
- * @param {string} code @param {string} knob '', 'waiting', 'ended', 'reconnecting' or 'notfound'
+ * @param {string} code @param {string} knob '', 'slow', 'waiting', 'ended', 'reconnecting' or 'notfound'
  * @param {() => string} listenerLang
  */
 async function sampleSpeaker(app, mods, code, knob, listenerLang) {
-  const hub = new mods.transports.LoopbackHub();
+  const hub = new mods.transports.LoopbackHub(knob === 'slow' ? { latencyMs: 2500 } : {});
   const transport = new mods.transports.LoopbackTransport(hub);
   if (knob === 'notfound') return { transport, restart() {}, stop() {}, languages: [] };
   const host = new mods.protocol.RoomHost(new mods.transports.LoopbackTransport(hub));
@@ -53,7 +53,8 @@ async function sampleSpeaker(app, mods, code, knob, listenerLang) {
   /** @type {any[]} */ const timers = [];
   let stopped = false;
   let started = false;
-  let languages = ['hi'];
+  /** @type {string[]} languages the scripted translator knows; learnt from the first sample session */
+  let languages = [];
   const finals = new Set();
   const later = (fn, ms) => timers.push(setTimeout(() => { if (!stopped) fn(); }, ms));
   const quiet = () => {
@@ -506,7 +507,7 @@ export async function mountGuest(root, ctx) {
     const now = h('div.rooms-now', { hidden: true });
     const leaveSlot = h('div');
     mount(root, h('div.rooms-listen', [
-      h('header.rooms-listen-head', [h('div.rooms-listen-title', [title, chip, h('span.grow'), leaveSlot]), tools]),
+      h('header.rooms-listen-head', [h('div.rooms-listen-title', [h('div.rooms-listen-id', [title, chip]), leaveSlot]), tools]),
       notice, captions, stateSlot, now,
     ]));
 

@@ -24,6 +24,8 @@
   --text-3: #6e7392;
   --on-fill: #ffffff;
   --scrim: rgba(12, 14, 30, .5);
+  --caption-plate: rgba(8, 9, 20, .78);   /* behind subtitles on video: the same in every theme */
+  --caption-ink: #ffffff;
 
   /* ---- semantic ---- */
   --ok: #0b8a5d;     --ok-soft: #e2f7ee;

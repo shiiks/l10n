@@ -23,7 +23,7 @@
 .library-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
 .library-toolbar-solo { display: none; }
 .library-search { flex: 1 1 14rem; min-width: 0; }
-.library-pair { display: inline-flex; max-width: 100%; }
+.library-pair { position: relative; display: inline-flex; max-width: 100%; }   /* anchors its screen-reader text, so scroll containers clip it */
 .library-pair-text { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1em .4em; }
 .library-pair-text .icon { color: var(--text-3); flex: none; }
 .library-facts { display: block; overflow: hidden; color: var(--text-3); font-size: var(--fs-2); line-height: 1.5; }
@@ -54,7 +54,8 @@
   .library-hero { grid-template-columns: minmax(0, 1fr) minmax(17rem, 22rem); }
 }
 
-.library-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+.library-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--s-3); }
+.library-memory-body .library-stats { align-items: stretch; }
 .library-stat { padding: var(--s-4); }
 .library-stats .stat-label { overflow-wrap: anywhere; }
 @media (max-width: 30rem) {
@@ -90,7 +91,7 @@
 .library-transcript { padding-inline: 0; }
 
 /* ---- phrasebook ---- */
-.library-filters { display: flex; gap: var(--s-2); overflow-x: auto; padding-block: 2px; scrollbar-width: none; contain: inline-size; }
+.library-filters { display: flex; gap: var(--s-2); overflow-x: auto; padding-block: 2px; scrollbar-width: none; contain: inline-size; position: relative; }
 .library-filters::-webkit-scrollbar { display: none; }
 .library-filter { flex: none; min-height: 2.75rem; padding-inline: .95rem; }
 .library-filter[aria-pressed="true"] { background: var(--a-soft); color: var(--a-ink); border-color: transparent; }

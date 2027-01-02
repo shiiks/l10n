@@ -177,12 +177,13 @@ function run(app, done) {
     welcome() {
       const mine = store.get('langs.a');
       // The user's own greeting sits next to the logo; the rest float around it.
-      const ordered = [...GREETINGS].sort((x, y) => Number(y[0] === mine) - Number(x[0] === mine)).slice(0, 8);
+      const ordered = [...GREETINGS].sort((x, y) => Number(y[0] === mine) - Number(x[0] === mine)).slice(0, 6);
       const entry = i18n.available.find((known) => known.tag === i18n.locale);
       const current = entry?.name || i18n.langName(i18n.locale);
       return [
         h('div.onboard-hero', { 'aria-hidden': 'true' }, [
-          ...ordered.map(([code, word], i) => h(`span.onboard-hello.h${i + 1}`, { lang: code, dir: 'auto' }, word)),
+          // The direction sits on an inner element: on the positioned one it would flip which edge "inline-start" is.
+          ...ordered.map(([code, word], i) => h(`span.onboard-hello.h${i + 1}`, [h('span', { lang: code, dir: 'auto' }, word)])),
           h('span.onboard-mark', [logoMark(64)]),
         ]),
         h('div.onboard-head.onboard-head-center', [
@@ -536,6 +537,9 @@ function run(app, done) {
   const shell = document.getElementById('app');
   shell?.setAttribute('inert', '');
   undo.push(() => shell?.removeAttribute('inert'));
+  // The page behind neither scrolls nor widens the layout while the flow is open.
+  document.documentElement.classList.add('onboard-open');
+  undo.push(() => document.documentElement.classList.remove('onboard-open'));
   document.addEventListener('keydown', onKey);
   undo.push(() => document.removeEventListener('keydown', onKey));
   el.addEventListener('pointerdown', onDown);
@@ -546,5 +550,6 @@ function run(app, done) {
 
   document.body.appendChild(el);
   render();
-  /** @type {HTMLElement|null} */ (el.querySelector('.onboard-next'))?.focus({ preventScroll: true });
+  // Focus starts on the heading: a screen reader announces the step, and Tab reaches the first control next.
+  /** @type {HTMLElement|null} */ (el.querySelector(`#${titleId}`))?.focus({ preventScroll: true });
 }

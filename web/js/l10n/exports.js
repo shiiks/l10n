@@ -295,6 +295,18 @@ const KANA_HOST = /[\p{L}\p{N}\p{M}\p{Pe}\p{Pf}]/u;
  */
 const continuesInKana = (before, after) => HIRAGANA.test(after) && KANA_HOST.test(before);
 
+const HAN_NUMERAL = /[〇一二三四五六七八九十百千万萬亿億两兩]/u;
+const HAN = /\p{Script=Han}/u;
+
+/**
+ * A number written in Han numerals reads on into its counter or unit: 三|点, 五|个, 二十|人. The word segmenter puts
+ * a boundary after the numeral; a line break there strands the number.
+ * @param {string} before
+ * @param {string} after
+ * @returns {boolean}
+ */
+const countsInHan = (before, after) => HAN_NUMERAL.test(before) && HAN.test(after);
+
 // ---------------------------------------------------------------------------------------------
 // Text → atoms
 // ---------------------------------------------------------------------------------------------
@@ -397,8 +409,8 @@ function tokenize(text, tag, starts) {
  * @property {number} start
  * @property {number} end
  * @property {string} gap
- * @property {boolean} weak       separable from the previous run only as a last resort: inside a long token, or
- *                                where kana continue a Japanese word
+ * @property {boolean} weak       separable from the previous run only as a last resort: inside a long token,
+ *                                where kana continue a Japanese word, or between a Han numeral and its counter
  * @property {string[]} words     folded words it contains
  * @property {boolean} endsBare   its last token is a word: no punctuation trails it
  */
@@ -418,7 +430,7 @@ function joinInseparable(tokens, text) {
       const before = lastChar(text.slice(previous.start, previous.end));
       const after = firstChar(text.slice(token.start, token.end));
       if (!mayBreakBetween(before, after)) bond = !previous.word && mayBreakInsideToken(before, after) ? 'weak' : 'none';
-      else if (continuesInKana(before, after)) bond = 'weak';
+      else if (continuesInKana(before, after) || countsInHan(before, after)) bond = 'weak';
     }
     if (bond === 'none') {
       const run = runs[runs.length - 1];
@@ -1214,7 +1226,8 @@ const wholeMs = (ms) => (typeof ms === 'number' && Number.isFinite(ms) ? Math.ro
  * One row per segment that has finished text, in the order given; a side that is not final stays empty.
  *
  * Transcripts carry what other people said, so a text cell that a spreadsheet would run as a formula (it starts
- * with = + - or @) is written with a leading apostrophe. Pass `formulas: true` to keep such cells as they are.
+ * with `=`, `+`, `-` or an at sign) is written with a leading apostrophe. Pass `formulas: true` to keep such cells as
+ * they are.
  *
  * @param {Iterable<Segment>} segments
  * @param {{bom?: boolean, formulas?: boolean}} [opts]   bom: start with a UTF-8 byte-order mark, which Excel needs
@@ -1223,6 +1236,7 @@ const wholeMs = (ms) => (typeof ms === 'number' && Number.isFinite(ms) ? Math.ro
 export function toCsv(segments, opts = {}) {
   /** @param {string} text */
   const cell = (text) => (!opts.formulas && FORMULA_START.test(text) ? `'${text}` : text);
+  /** @type {(string|number)[][]} */
   const rows = [CSV_HEADER];
   for (const segment of segments ?? []) {
     const source = finalText(segment?.source);

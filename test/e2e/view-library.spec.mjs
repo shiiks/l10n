@@ -117,6 +117,13 @@ try {
 
   // ---- Phrasebook ----------------------------------------------------------------------------------
   check('phrases: seven samples plus the line starred a moment ago', await waitCount('.library-phrase', 8), await count('.library-phrase'));
+  check('phrases: every card offers Hear it / Say it yourself / Copy / Remove where the device can', await count('.library-phrase .library-phrase-actions button') >= 8 * 2
+    && await count('.library-phrase .library-practice') === 8, await count('.library-phrase .library-practice'));
+  await page.click('.library-phrase >> nth=0 >> .library-practice');
+  await page.waitForSelector(sheet);
+  check('phrases: "Say it yourself" opens the practice sheet', true);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector(sheet, { state: 'detached' });
   await page.click('.library-filter >> nth=-1');   // English → Español
   check('phrases: a language-pair chip filters', await waitCount('.library-phrase', 2) && await page.getAttribute('.library-filter >> nth=-1', 'aria-pressed') === 'true');
   await page.click('.library-filter >> nth=0');

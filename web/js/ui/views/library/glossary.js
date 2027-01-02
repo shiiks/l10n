@@ -337,6 +337,7 @@ export default async function renderGlossary(panel, ctx) {
       if (issue) {
         problem.textContent = t(issue.key);
         issue.el.setAttribute('aria-invalid', 'true');
+        issue.el.closest('.field')?.appendChild(problem);   // the message sits under the field it is about
       }
       return issue;
     }
